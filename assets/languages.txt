@@ -1,0 +1,259 @@
+Langue|Language|语言|言語|언어|Idioma|Sprache|Lingua|Idioma|Язык
+Automatique|Automatic|自动|自動|자동|Automático|Automatisch|Automatico|Automático|Авто
+Ville météo|Weather location|天气地点|天気の地域|날씨 지역|Lugar del tiempo|Wetterort|Località meteo|Local do clima|Город прогноза
+Ville|City|城市|都市|도시|Ciudad|Stadt|Città|Cidade|Город
+Latitude|Latitude|纬度|緯度|위도|Latitud|Breitengrad|Latitudine|Latitude|Широта
+Longitude|Longitude|经度|経度|경도|Longitud|Längengrad|Longitudine|Longitude|Долгота
+Open-Meteo reçoit les coordonnées de la ville.|City coordinates are sent to Open-Meteo.|城市坐标会发送至 Open-Meteo。|都市の座標を Open-Meteo に送信します。|도시 좌표를 Open-Meteo로 전송합니다.|Open-Meteo recibe las coordenadas de la ciudad.|Open-Meteo erhält die Stadtkoordinaten.|Open-Meteo riceve le coordinate della città.|O Open-Meteo recebe as coordenadas da cidade.|Координаты города отправляются в Open-Meteo.
+Vérifie les coordonnées.|Check city and coordinates.|请检查城市和坐标。|都市と座標を確認してください。|도시 및 좌표를 확인하세요.|Revisa la ciudad y las coordenadas.|Ort und Koordinaten prüfen.|Verifica città e coordinate.|Confira a cidade e as coordenadas.|Проверьте город и координаты.
+Retour|Back|返回|戻る|뒤로|Volver|Zurück|Indietro|Voltar|Назад
+Enregistrer|Save|保存|保存|저장|Guardar|Speichern|Salva|Salvar|Сохранить
+Annuler|Cancel|取消|キャンセル|취소|Cancelar|Abbrechen|Annulla|Cancelar|Отмена
+Supprimer|Delete|删除|削除|삭제|Eliminar|Löschen|Elimina|Excluir|Удалить
+Modifier|Edit|编辑|編集|편집|Editar|Bearbeiten|Modifica|Editar|Изменить
+Planning|Schedule|日程|予定|일정|Horario|Zeitplan|Orario|Agenda|Расписание
+Réglages|Settings|设置|設定|설정|Ajustes|Einstellungen|Impostazioni|Ajustes|Настройки
+Studio|Studio|主页|ホーム|홈|Estudio|Studio|Studio|Estúdio|Студия
+Navigation principale|Navigation|主导航|ナビゲーション|탐색|Navegación|Navigation|Navigazione|Navegação|Навигация
+Heure réelle|Live|实时|現在|실시간|En vivo|Live|In diretta|Ao vivo|Сейчас
+Simulation|Simulation|模拟|シミュレーション|시뮬레이션|Simulación|Simulation|Simulazione|Simulação|Симуляция
+Panneau LED|LED panel|LED 屏幕|LED パネル|LED 패널|Panel LED|LED-Panel|Pannello LED|Painel LED|LED-панель
+Éteindre|Turn off|关闭|消灯|끄기|Apagar|Ausschalten|Spegni|Desligar|Выключить
+Allumer|Turn on|开启|点灯|켜기|Encender|Einschalten|Accendi|Ligar|Включить
+Aperçu du bandeau|LED preview|屏幕预览|LED プレビュー|LED 미리보기|Vista previa|LED-Vorschau|Anteprima LED|Prévia LED|Просмотр LED
+Je suis rentré|I'm home|我到家了|帰宅しました|집에 도착|Ya estoy en casa|Bin zu Hause|Sono a casa|Cheguei em casa|Я дома
+Date|Date|日期|日付|날짜|Fecha|Datum|Data|Data|Дата
+Heure simulée|Simulated time|模拟时间|仮の時刻|모의 시간|Hora simulada|Simulierte Zeit|Ora simulata|Hora simulada|Время симуляции
+Lecture accélérée|Fast forward|快速播放|早送り|빨리 감기|Avance rápido|Vorspulen|Avanti veloce|Avançar|Ускорить
+Pause|Pause|暂停|一時停止|일시 정지|Pausa|Pause|Pausa|Pausa|Пауза
+La simulation ne commande pas le panneau.|Simulation does not control the panel.|模拟不会控制实际屏幕。|シミュレーションはパネルに反映されません。|시뮬레이션은 패널에 표시되지 않습니다.|La simulación no controla el panel.|Die Simulation steuert das Panel nicht.|La simulazione non controlla il pannello.|A simulação não controla o painel.|Симуляция не управляет панелью.
+À venir|Up next|即将开始|次の予定|다음 일정|Próximamente|Demnächst|In arrivo|A seguir|Далее
+Demain|Tomorrow|明天|明日|내일|Mañana|Morgen|Domani|Amanhã|Завтра
+Rien de prévu|Nothing scheduled|暂无安排|予定なし|일정 없음|Sin eventos|Keine Termine|Nessun evento|Sem eventos|Нет событий
+Contenu|Content|内容|コンテンツ|콘텐츠|Contenido|Inhalte|Contenuto|Conteúdo|Содержимое
+Catégories|Categories|类别|カテゴリ|카테고리|Categorías|Kategorien|Categorie|Categorias|Категории
+Notifications|Notifications|通知|通知|알림|Notificaciones|Mitteilungen|Notifiche|Notificações|Уведомления
+Priorités|Priorities|优先级|優先順位|우선순위|Prioridades|Prioritäten|Priorità|Prioridades|Приоритеты
+Apparence|Appearance|外观|外観|화면|Apariencia|Darstellung|Aspetto|Aparência|Внешний вид
+Affichage LED|LED display|LED 显示|LED 表示|LED 표시|Pantalla LED|LED-Anzeige|Display LED|Tela LED|Экран LED
+Mode sombre|Dark mode|深色模式|ダークモード|다크 모드|Modo oscuro|Dunkelmodus|Modalità scura|Modo escuro|Тёмная тема
+Apps autorisées|Allowed apps|允许的应用|許可したアプリ|허용된 앱|Apps permitidas|Erlaubte Apps|App consentite|Apps permitidos|Разрешённые приложения
+Sur le bandeau|Show on panel|屏幕显示内容|パネルに表示|패널에 표시|Mostrar en panel|Auf dem Panel|Sul pannello|No painel|На панели
+Nom de l’app|App name|应用名称|アプリ名|앱 이름|Nombre de app|App-Name|Nome app|Nome do app|Название приложения
+Contact ou titre|Sender or title|发件人或标题|送信者または件名|보낸 사람 또는 제목|Contacto o título|Kontakt oder Titel|Contatto o titolo|Contato ou título|Контакт или заголовок
+Message|Message|消息|メッセージ|메시지|Mensaje|Nachricht|Messaggio|Mensagem|Сообщение
+Titre|Title|标题|件名|제목|Título|Titel|Titolo|Título|Заголовок
+App|App|应用|アプリ|앱|App|App|App|App|Приложение
+Tout|All|全部|すべて|전체|Todo|Alle|Tutto|Tudo|Все
+Exemple fictif|Example|虚构示例|表示例|예시|Ejemplo|Beispiel|Esempio|Exemplo|Пример
+Messages|Messages|信息|メッセージ|메시지|Mensajes|Nachrichten|Messaggi|Mensagens|Сообщения
+On se retrouve à 18 h ?|Meet at 18:00?|18:00 见吗？|18時に会う？|18시에 만날까?|¿A las 18:00?|Treffen um 18 Uhr?|Ci vediamo alle 18?|Nos vemos às 18h?|Встретимся в 18:00?
+Rechercher une app|Search apps|搜索应用|アプリを検索|앱 검색|Buscar apps|Apps suchen|Cerca app|Buscar apps|Поиск приложений
+Nouvelles apps|New apps|新应用|新しいアプリ|새 앱|Apps nuevas|Neue Apps|Nuove app|Novos apps|Новые приложения
+Tout cocher|Select all|全选|すべて選択|모두 선택|Seleccionar todo|Alle auswählen|Seleziona tutto|Selecionar tudo|Выбрать все
+Tout décocher|Clear all|取消全选|すべて解除|모두 해제|Desmarcar todo|Alle abwählen|Deseleziona tutto|Desmarcar tudo|Снять все
+Aucune app correspondante|No matching apps|没有匹配的应用|該当なし|검색 결과 없음|Sin resultados|Keine Treffer|Nessun risultato|Sem resultados|Нет совпадений
+Les apps sont ajoutées à leur première alerte.|Apps appear after their first alert.|首次收到通知后，应用会出现在此处。|最初の通知後にアプリが表示されます。|첫 알림 후 앱이 표시됩니다.|Las apps aparecen tras el primer aviso.|Apps erscheinen nach der ersten Meldung.|Le app appaiono al primo avviso.|Apps aparecem após o primeiro alerta.|Приложения появятся при первом уведомлении.
+La nuit, aucune alerte.|No alerts at night.|夜间不显示通知。|夜間は通知なし。|야간 알림 없음.|Sin alertas de noche.|Nachts keine Meldungen.|Niente avvisi di notte.|Sem alertas à noite.|Ночью нет уведомлений.
+Rétablir l’ordre par défaut|Reset order|恢复默认顺序|順序をリセット|순서 초기화|Restablecer orden|Reihenfolge zurücksetzen|Ripristina ordine|Redefinir ordem|Вернуть порядок
+Reporter l’alerte du matin|Defer morning alert|延迟早晨通知|朝の通知を延期|아침 알림 미루기|Posponer aviso matinal|Morgenmeldung verschieben|Rinvia avviso mattutino|Adiar alerta da manhã|Отложить утреннее уведомление
+Guide de connexion|Pairing guide|配对指南|接続ガイド|연결 가이드|Guía de conexión|Kopplungshilfe|Guida alla connessione|Guia de conexão|Инструкция
+Relier mon iPhone|Connect iPhone|连接 iPhone|iPhone を接続|iPhone 연결|Conectar iPhone|iPhone verbinden|Collega iPhone|Conectar iPhone|Подключить iPhone
+Confirmer mon iPhone|Confirm iPhone|确认 iPhone|iPhone を確認|iPhone 확인|Confirmar iPhone|iPhone bestätigen|Conferma iPhone|Confirmar iPhone|Подтвердить iPhone
+Arrêter|Stop|停止|停止|중지|Detener|Stoppen|Ferma|Parar|Остановить
+Oublier l’iPhone|Forget iPhone|忘记 iPhone|iPhone の登録解除|iPhone 지우기|Olvidar iPhone|iPhone entfernen|Dimentica iPhone|Esquecer iPhone|Забыть iPhone
+Rechercher un bandeau|Scan for panels|搜索屏幕|パネルを検索|패널 검색|Buscar panel|Panel suchen|Cerca pannello|Buscar painel|Найти панель
+Reconnecter le panneau|Reconnect panel|重新连接屏幕|パネルに再接続|패널 다시 연결|Reconectar panel|Panel neu verbinden|Ricollega pannello|Reconectar painel|Переподключить панель
+Tester le défilement · 12 s|Test scrolling · 12 s|滚动测试 · 12 秒|スクロールテスト · 12秒|스크롤 테스트 · 12초|Probar texto · 12 s|Lauftext testen · 12 s|Prova scorrimento · 12 s|Testar rolagem · 12 s|Тест прокрутки · 12 с
+Suspendre la connexion|Pause connection|暂停连接|接続を休止|연결 일시 중지|Pausar conexión|Verbindung pausieren|Sospendi connessione|Pausar conexão|Приостановить связь
+Autres appareils BLE|Other BLE devices|其他 BLE 设备|他の BLE 機器|다른 BLE 기기|Otros dispositivos BLE|Andere BLE-Geräte|Altri dispositivi BLE|Outros dispositivos BLE|Другие устройства BLE
+Diagnostic Bluetooth|Bluetooth diagnostics|蓝牙诊断|Bluetooth 診断|블루투스 진단|Diagnóstico Bluetooth|Bluetooth-Diagnose|Diagnostica Bluetooth|Diagnóstico Bluetooth|Диагностика Bluetooth
+Oublier le bandeau|Forget panel|忘记屏幕|パネルの登録解除|패널 지우기|Olvidar panel|Panel entfernen|Dimentica pannello|Esquecer painel|Забыть панель
+Luminosité de jour|Day brightness|日间亮度|昼の明るさ|주간 밝기|Brillo de día|Helligkeit tagsüber|Luminosità diurna|Brilho diurno|Дневная яркость
+Luminosité de nuit|Night brightness|夜间亮度|夜の明るさ|야간 밝기|Brillo de noche|Helligkeit nachts|Luminosità notturna|Brilho noturno|Ночная яркость
+Défilement|Scrolling|滚动速度|スクロール|스크롤|Desplazamiento|Laufgeschwindigkeit|Scorrimento|Rolagem|Прокрутка
+Ralentir|Slower|减速|遅く|느리게|Más lento|Langsamer|Più lento|Mais lento|Медленнее
+Accélérer|Faster|加速|速く|빠르게|Más rápido|Schneller|Più veloce|Mais rápido|Быстрее
+Réinitialiser l’affichage|Reset display|重置显示|表示をリセット|표시 초기화|Restablecer pantalla|Anzeige zurücksetzen|Ripristina display|Redefinir tela|Сбросить экран
+Aperçu de nuit|Night preview|夜间预览|夜のプレビュー|야간 미리보기|Vista nocturna|Nachtvorschau|Anteprima notte|Prévia noturna|Ночной вид
+Aperçu de jour|Day preview|日间预览|昼のプレビュー|주간 미리보기|Vista diurna|Tagesvorschau|Anteprima giorno|Prévia diurna|Дневной вид
+Semaine type|Weekly schedule|每周日程|週間予定|주간 일정|Semana típica|Wochenplan|Settimana tipo|Semana típica|План недели
+Jours sans cours|Days off|休息日|休みの日|쉬는 날|Días libres|Freie Tage|Giorni liberi|Dias livres|Выходные
+Vacances|Holidays|假期|休暇|방학|Vacaciones|Ferien|Vacanze|Férias|Каникулы
+Bulletin des vacances|Holiday weather time|假期天气播报时间|休暇中の天気予報時刻|방학 날씨 시간|Tiempo en vacaciones|Ferienwetter um|Meteo in vacanza|Clima nas férias|Прогноз на каникулах
+Périodes|Periods|时间段|期間|기간|Periodos|Zeiträume|Periodi|Períodos|Периоды
+Ajouter une période|Add period|添加时间段|期間を追加|기간 추가|Añadir periodo|Zeitraum hinzufügen|Aggiungi periodo|Adicionar período|Добавить период
+Nom|Name|名称|名前|이름|Nombre|Name|Nome|Nome|Название
+Premier jour de vacances|First day off|假期第一天|休暇初日|방학 시작일|Primer día libre|Erster Ferientag|Inizio vacanze|Início das férias|Начало каникул
+Reprise des cours|Classes resume|返校日期|授業再開|개학일|Regreso a clase|Schulbeginn|Ripresa lezioni|Volta às aulas|Возобновление занятий
+Retirer cette période|Remove period|移除时间段|期間を削除|기간 삭제|Quitar periodo|Zeitraum löschen|Rimuovi periodo|Remover período|Удалить период
+Jour de cours|School day|上课日|授業日|수업일|Día de clase|Schultag|Giorno di lezione|Dia de aula|Учебный день
+Début des cours|Classes start|上课时间|授業開始|수업 시작|Inicio de clases|Unterrichtsbeginn|Inizio lezioni|Início das aulas|Начало занятий
+Fin des cours|Classes end|放学时间|授業終了|수업 종료|Fin de clases|Unterrichtsende|Fine lezioni|Fim das aulas|Конец занятий
+Matières|Subjects|科目|科目|과목|Asignaturas|Fächer|Materie|Matérias|Предметы
+Libre|Free|休息|休み|휴일|Libre|Frei|Libero|Livre|Свободно
+Semaine|Week|周|週|주|Semana|Woche|Settimana|Semana|Неделя
+Dans la routine|Routine|日常安排|ルーティン|루틴|Rutina|Routine|Routine|Rotina|Распорядок
+Mes catégories|My categories|我的类别|マイカテゴリ|내 카테고리|Mis categorías|Meine Kategorien|Le mie categorie|Minhas categorias|Мои категории
+Ajouter une catégorie|Add category|添加类别|カテゴリを追加|카테고리 추가|Añadir categoría|Kategorie hinzufügen|Aggiungi categoria|Adicionar categoria|Добавить категорию
+Catégorie|Category|类别|カテゴリ|카테고리|Categoría|Kategorie|Categoria|Categoria|Категория
+Afficher sur le bandeau|Show on panel|在屏幕上显示|パネルに表示|패널에 표시|Mostrar en panel|Auf Panel anzeigen|Mostra sul pannello|Mostrar no painel|Показать на панели
+Horaire|Timing|时间安排|時間設定|시간 설정|Horario|Zeitplan|Orario|Horário|Время показа
+Heure fixe|Fixed time|固定时间|固定時刻|고정 시간|Hora fija|Feste Zeit|Ora fissa|Hora fixa|Точное время
+Heure|Time|时间|時刻|시간|Hora|Uhrzeit|Ora|Hora|Время
+Nom de la catégorie|Category name|类别名称|カテゴリ名|카테고리 이름|Nombre de categoría|Kategoriename|Nome categoria|Nome da categoria|Название категории
+Texte à afficher|Text to display|显示文本|表示テキスト|표시할 문구|Texto a mostrar|Anzeigetext|Testo da mostrare|Texto a exibir|Текст для показа
+Répétition|Repeat|重复|繰り返し|반복|Repetir|Wiederholen|Ripeti|Repetir|Повтор
+Jours actifs|Active days|生效日期|有効な曜日|활성 요일|Días activos|Aktive Tage|Giorni attivi|Dias ativos|Активные дни
+Durée en min|Minutes|时长（分钟）|時間（分）|시간(분)|Minutos|Minuten|Minuti|Minutos|Минуты
+Supprimer la catégorie|Delete category|删除类别|カテゴリを削除|카테고리 삭제|Eliminar categoría|Kategorie löschen|Elimina categoria|Excluir categoria|Удалить категорию
+Supprimer cette catégorie du planning ?|Delete this category?|删除此类别？|削除しますか？|삭제할까요?|¿Eliminar esta categoría?|Kategorie löschen?|Eliminare la categoria?|Excluir categoria?|Удалить категорию?
+Désactivé|Off|已关闭|オフ|꺼짐|Desactivado|Aus|Spento|Desativado|Выкл.
+Météo|Weather|天气|天気|날씨|Tiempo|Wetter|Meteo|Clima|Погода
+Emploi du temps|Timetable|课程表|時間割|시간표|Clases|Stundenplan|Lezioni|Aulas|Уроки
+Lecture|Reading|阅读|読書|독서|Lectura|Lesen|Lettura|Leitura|Чтение
+Coucher|Bedtime|就寝|就寝|취침|Dormir|Schlafenszeit|Riposo|Dormir|Отбой
+Horloge de vacances|Holiday clock|假期时钟|休暇中の時計|방학 시계|Reloj de vacaciones|Ferienuhr|Orologio vacanze|Relógio de férias|Часы на каникулах
+Horloge de nuit|Night clock|夜间时钟|夜間時計|야간 시계|Reloj nocturno|Nachtuhr|Orologio notturno|Relógio noturno|Ночные часы
+Horloge|Clock|时钟|時計|시계|Reloj|Uhr|Orologio|Relógio|Часы
+Nuit|Night|夜间|夜間|야간|Noche|Nacht|Notte|Noite|Ночь
+Maison|Home|在家|在宅|집|Casa|Zu Hause|Casa|Casa|Дома
+Cours|In class|上课中|授業中|수업 중|En clase|Unterricht|A lezione|Em aula|На занятиях
+Éteint|Off|已关闭|消灯|꺼짐|Apagado|Aus|Spento|Desligado|Выключено
+Arrêt manuel|Manually off|手动关闭|手動消灯|수동 꺼짐|Apagado manual|Manuell aus|Spento a mano|Desligado manualmente|Отключено вручную
+Heure seule|Clock only|仅时钟|時計のみ|시계만|Solo reloj|Nur Uhr|Solo orologio|Só relógio|Только часы
+Personnalisé|Custom|自定义|カスタム|사용자 설정|Personalizado|Eigene Inhalte|Personalizzato|Personalizado|Свои сообщения
+Rappels|Reminders|提醒事项|リマインダー|미리 알림|Recordatorios|Erinnerungen|Promemoria|Lembretes|Напоминания
+Rappels Apple|Apple Reminders|Apple 提醒事项|Apple リマインダー|Apple 미리 알림|Recordatorios Apple|Apple Erinnerungen|Promemoria Apple|Lembretes Apple|Напоминания Apple
+Temps de lire|Time to read|该阅读了|読書の時間|독서 시간|Hora de leer|Zeit zum Lesen|Ora di leggere|Hora de ler|Пора читать
+Au lit|Time for bed|该睡觉了|寝る時間|잘 시간|A dormir|Zeit fürs Bett|A letto|Hora de dormir|Пора спать
+Atelier|Workshop|实践课|実習|실습|Taller|Werkstatt|Laboratorio|Oficina|Практика
+Projet|Project|项目|プロジェクト|프로젝트|Proyecto|Projekt|Progetto|Projeto|Проект
+Design|Design|设计|デザイン|디자인|Diseño|Design|Design|Design|Дизайн
+Langues|Languages|语言课|語学|언어|Idiomas|Sprachen|Lingue|Idiomas|Языки
+Sciences|Science|科学|理科|과학|Ciencias|Naturwissenschaften|Scienze|Ciências|Науки
+Dessin|Art|美术|美術|미술|Dibujo|Kunst|Disegno|Desenho|Рисование
+Musique|Music|音乐|音楽|음악|Música|Musik|Musica|Música|Музыка
+Ciel dégagé|Clear|晴|快晴|맑음|Despejado|Klar|Sereno|Céu limpo|Ясно
+Plutôt dégagé|Mostly clear|晴间少云|晴れ|대체로 맑음|Mayormente despejado|Meist klar|Quasi sereno|Poucas nuvens|Малооблачно
+Partiellement nuageux|Partly cloudy|多云|晴れ時々曇り|구름 조금|Parcialmente nublado|Teils bewölkt|Poco nuvoloso|Parcialmente nublado|Переменная облачность
+Ciel couvert|Overcast|阴|曇り|흐림|Nublado|Bedeckt|Coperto|Nublado|Пасмурно
+Brouillard|Fog|雾|霧|안개|Niebla|Nebel|Nebbia|Nevoeiro|Туман
+Bruine|Drizzle|毛毛雨|霧雨|이슬비|Llovizna|Nieselregen|Pioviggine|Garoa|Морось
+Bruine verglaçante|Freezing drizzle|冻毛毛雨|着氷性の霧雨|어는 이슬비|Llovizna helada|Gefrierender Nieselregen|Pioviggine gelata|Garoa congelante|Ледяная морось
+Pluie|Rain|雨|雨|비|Lluvia|Regen|Pioggia|Chuva|Дождь
+Pluie verglaçante|Freezing rain|冻雨|着氷性の雨|어는 비|Lluvia helada|Eisregen|Pioggia gelata|Chuva congelante|Ледяной дождь
+Neige|Snow|雪|雪|눈|Nieve|Schnee|Neve|Neve|Снег
+Averses|Showers|阵雨|にわか雨|소나기|Chubascos|Schauer|Rovesci|Pancadas de chuva|Ливни
+Averses de neige|Snow showers|阵雪|にわか雪|소낙눈|Chubascos de nieve|Schneeschauer|Rovesci di neve|Pancadas de neve|Снегопад
+Orage|Thunderstorm|雷暴|雷雨|뇌우|Tormenta|Gewitter|Temporale|Trovoada|Гроза
+Orage avec grêle|Storm with hail|雷暴伴冰雹|雷雨とひょう|우박 동반 뇌우|Tormenta con granizo|Gewitter mit Hagel|Temporale con grandine|Trovoada com granizo|Гроза с градом
+Conditions non précisées|Unknown weather|天气未知|天気不明|날씨 불명|Tiempo desconocido|Wetter unbekannt|Meteo sconosciuto|Clima desconhecido|Нет данных
+Chargement de la météo…|Loading weather…|正在获取天气…|天気を取得中…|날씨 로딩 중…|Cargando el tiempo…|Wetter wird geladen…|Caricamento meteo…|Carregando clima…|Загрузка погоды…
+Météo indisponible.|Weather unavailable.|无法获取天气。|天気情報なし。|날씨 정보 없음.|Tiempo no disponible.|Wetter nicht verfügbar.|Meteo non disponibile.|Clima indisponível.|Погода недоступна.
+Planning actif|Schedule active|日程运行中|予定実行中|일정 실행 중|Horario activo|Zeitplan aktiv|Orario attivo|Agenda ativa|Расписание активно
+Allumage temporaire|Temporarily on|暂时开启|一時点灯|일시 켜짐|Encendido temporal|Kurzzeitig an|Accensione temporanea|Ligado temporariamente|Временно включено
+Arrêt programmé|Scheduled off|按计划关闭|予定で消灯|예약 꺼짐|Apagado programado|Geplant aus|Spegnimento programmato|Desligamento programado|Выключено по плану
+Commande indisponible|Control unavailable|控制不可用|操作不可|제어 불가|Control no disponible|Steuerung nicht verfügbar|Comando non disponibile|Controle indisponível|Управление недоступно
+Retour enregistré pour cette journée.|Home for the rest of today.|今天剩余时间保持在家模式。|本日は帰宅済みです。|오늘은 귀가 모드 유지.|En casa el resto del día.|Heute zu Hause.|A casa per oggi.|Em casa pelo resto do dia.|До конца дня дома.
+Disponible pour tes rappels et notifications.|Ready for reminders and notifications.|可显示提醒事项和通知。|リマインダーと通知を表示します。|미리 알림 및 알림 표시.|Listo para recordatorios y avisos.|Bereit für Erinnerungen und Mitteilungen.|Pronto per promemoria e notifiche.|Pronto para lembretes e notificações.|Готово к напоминаниям и уведомлениям.
+Bandeau éteint pendant les cours et les pauses.|Panel off during classes and breaks.|上课和课间关闭屏幕。|授業中と休み時間は消灯。|수업 및 쉬는 시간에 꺼짐.|Panel apagado durante clases y descansos.|Panel im Unterricht und in Pausen aus.|Spento durante lezioni e pause.|Desligado nas aulas e nos intervalos.|Панель выключена на уроках и переменах.
+Heure seule jusqu’au prochain changement du planning.|Clock until the next event.|显示时间直到下个日程。|次の予定まで時計を表示。|다음 일정까지 시계 표시.|Reloj hasta el próximo evento.|Uhr bis zum nächsten Termin.|Orologio fino al prossimo evento.|Relógio até o próximo evento.|Часы до следующего события.
+Aucune matière cette semaine.|No subjects this week.|本周没有课程。|今週の科目なし。|이번 주 수업 없음.|Sin clases esta semana.|Diese Woche keine Fächer.|Nessuna materia questa settimana.|Sem aulas nesta semana.|На этой неделе нет занятий.
+Selon le jour et les vacances|Based on weekday and holidays|按星期和假期设置|曜日と休暇に合わせる|요일과 방학에 따라|Según el día y las vacaciones|Je nach Wochentag und Ferien|In base al giorno e alle vacanze|Conforme o dia e as férias|По дням недели и каникулам
+Après le bulletin les jours de cours|After weather on school days|上课日天气播报后|授業日は天気の後|수업일 날씨 안내 후|Tras el tiempo en días de clase|An Schultagen nach dem Wetter|Dopo il meteo nei giorni di scuola|Após o clima nos dias de aula|После прогноза в учебные дни
+15 min avant le coucher ou 22 h 30|15 min before bed or 22:30|睡前 15 分钟或 22:30|就寝15分前または22:30|취침 15분 전 또는 22:30|15 min antes de dormir o 22:30|15 Min. vor dem Schlafen oder 22:30|15 min prima di dormire o 22:30|15 min antes de dormir ou 22:30|За 15 мин до сна или в 22:30
+Veilles de cours, selon le réveil|Before school days, based on wake time|上课前夜，根据起床时间|授業前日は起床時刻に合わせる|수업 전날 기상 시간 기준|Antes de clase, según la hora de despertar|Vor Schultagen nach Aufstehzeit|Prima dei giorni di scuola, secondo la sveglia|Véspera de aula, conforme o despertar|Перед учебным днём по времени подъёма
+Après le bulletin des vacances|After holiday weather|假期天气播报后|休暇中の天気の後|방학 날씨 안내 후|Tras el tiempo en vacaciones|Nach dem Ferienwetter|Dopo il meteo in vacanza|Após o clima nas férias|После прогноза на каникулах
+Au coucher ou à 22 h 45 en vacances|At bedtime or 22:45 on holidays|就寝时或假期 22:45|就寝時または休暇中の22:45|취침 시 또는 방학 22:45|Al dormir o 22:45 en vacaciones|Zur Schlafenszeit oder 22:45 in den Ferien|Al riposo o alle 22:45 in vacanza|Ao dormir ou às 22:45 nas férias|При отбое или в 22:45 на каникулах
+Cette heure remplace l’horaire automatique pour les jours concernés.|Overrides automatic time on applicable days.|在适用日期覆盖自动时间。|対象日の自動時刻を上書きします。|해당 날짜의 자동 시간 대신 적용.|Sustituye la hora automática esos días.|Ersetzt an diesen Tagen die automatische Zeit.|Sostituisce l’ora automatica in quei giorni.|Substitui o horário automático nesses dias.|Заменяет автоматическое время в эти дни.
+Enregistrement impossible.|Could not save.|保存失败。|保存できません。|저장 실패.|No se pudo guardar.|Speichern fehlgeschlagen.|Salvataggio non riuscito.|Falha ao salvar.|Не удалось сохранить.
+Modifications enregistrées|Changes saved|已保存|保存しました|저장됨|Cambios guardados|Gespeichert|Salvato|Alterações salvas|Сохранено
+Conflit horaire|Schedule conflict|时间冲突|時間が重複しています|시간 중복|Conflicto de horario|Zeitkonflikt|Orari sovrapposti|Conflito de horário|Конфликт времени
+Complète les horaires.|Fill in all times.|请填写所有时间。|時刻を入力してください。|시간을 모두 입력하세요.|Completa las horas.|Alle Zeiten eingeben.|Completa gli orari.|Preencha os horários.|Укажите всё время.
+Choisis une heure de bulletin avant 20 h.|Choose a time before 20:00.|请选择 20:00 之前的时间。|20時より前にしてください。|20시 이전을 선택하세요.|Elige antes de las 20:00.|Vor 20 Uhr wählen.|Scegli prima delle 20:00.|Escolha antes das 20h.|Выберите время до 20:00.
+Laisse deux minutes pour le bulletin et vérifie la fin des cours.|Allow 2 min for weather and check class end time.|为天气预留两分钟并检查放学时间。|天気用に2分空け、終了時刻を確認。|날씨에 2분을 두고 종료 시간을 확인하세요.|Deja 2 min al tiempo y revisa el fin de clases.|2 Min. fürs Wetter lassen und Schulende prüfen.|Lascia 2 min al meteo e verifica la fine delle lezioni.|Reserve 2 min para o clima e confira o fim das aulas.|Оставьте 2 мин для погоды и проверьте конец занятий.
+Vérifie le nom, le début et la reprise de chaque période.|Check names and date ranges.|请检查名称和日期范围。|名前と期間を確認。|이름과 기간을 확인하세요.|Revisa nombres y fechas.|Namen und Zeiträume prüfen.|Verifica nomi e date.|Confira nomes e datas.|Проверьте названия и даты.
+Limite chaque période à un an.|One year maximum per period.|每段最长一年。|各期間は1年以内です。|최대 1년.|Máximo un año por periodo.|Höchstens ein Jahr pro Zeitraum.|Massimo un anno per periodo.|Máximo de um ano por período.|Не более года на период.
+Deux périodes de vacances se chevauchent.|Holidays overlap.|假期重叠。|休暇が重複しています。|방학 기간 중복.|Vacaciones superpuestas.|Ferien überschneiden sich.|Vacanze sovrapposte.|Férias sobrepostas.|Каникулы пересекаются.
+Indique un nom, un texte et au moins un jour.|Enter name, text and at least one day.|请填写名称和文本，并至少选择一天。|名前、テキスト、曜日を指定。|이름, 문구, 요일을 입력하세요.|Indica nombre, texto y al menos un día.|Name, Text und mindestens einen Tag wählen.|Inserisci nome, testo e almeno un giorno.|Indique nome, texto e pelo menos um dia.|Укажите название, текст и хотя бы один день.
+Choisis une durée de 1 à 180 minutes, sans dépasser minuit.|Use 1–180 minutes ending by midnight.|时长为 1–180 分钟，不能跨越午夜。|1〜180分で日付をまたがないように設定。|1~180분, 자정 전 종료.|Usa 1–180 min sin pasar de medianoche.|1–180 Min., Ende bis Mitternacht.|1–180 min entro mezzanotte.|1–180 min até meia-noite.|1–180 минут до полуночи.
+Ce nom est déjà utilisé.|Name already in use.|该名称已被使用。|この名前は使用中です。|이미 사용 중인 이름.|Nombre en uso.|Name bereits vergeben.|Nome già usato.|Nome já utilizado.|Имя уже занято.
+Le titre peut être un nom ou un groupe. Les aperçus masqués sur l’iPhone peuvent manquer.|Titles may include names or groups. Hidden iPhone previews may be unavailable.|标题可能包含姓名或群名。iPhone 隐藏的预览可能无法显示。|名前やグループ名が表示されます。非公開のプレビューは表示できない場合があります。|이름이나 그룹이 표시될 수 있습니다. 숨긴 미리보기는 누락될 수 있습니다.|El título puede incluir nombres o grupos. Pueden faltar vistas ocultas.|Titel können Namen oder Gruppen enthalten. Verborgene Vorschauen können fehlen.|Il titolo può contenere nomi o gruppi. Le anteprime nascoste possono mancare.|O título pode mostrar nomes ou grupos. Prévias ocultas podem faltar.|Заголовок может содержать имя или группу. Скрытый текст может быть недоступен.
+Visible par tous pendant 30 s. Aucun historique. Les rappels autorisés gardent leur titre.|Visible to everyone for 30 s. No history. Allowed reminders show titles.|所有人均可看到，持续 30 秒。不保存历史。允许的提醒会显示标题。|30秒間、周囲の人に見えます。履歴なし。許可したリマインダーは件名も表示。|30초간 모두에게 표시됩니다. 기록 없음. 허용한 미리 알림은 제목을 표시합니다.|Visible para todos 30 s. Sin historial. Los recordatorios muestran el título.|30 s für alle sichtbar. Kein Verlauf. Erinnerungen zeigen den Titel.|Visibile a tutti per 30 s. Nessuna cronologia. I promemoria mostrano il titolo.|Visível a todos por 30 s. Sem histórico. Lembretes mostram o título.|Видно всем 30 с. Без истории. Напоминания показывают заголовок.
+Le contenu le plus haut passe en premier. Les catégories personnelles partagent le même rang.|Higher items come first. Custom categories share one rank.|越靠上优先级越高。自定义类别共用一个优先级。|上の項目が優先。カスタム項目は同順位です。|위쪽이 우선입니다. 사용자 카테고리는 같은 순위입니다.|Lo de arriba tiene prioridad. Las categorías propias comparten nivel.|Oben hat Vorrang. Eigene Kategorien teilen einen Rang.|Prima le voci in alto. Le categorie personali hanno pari priorità.|Os primeiros têm prioridade. Categorias pessoais têm o mesmo nível.|Выше в списке — выше приоритет. Свои категории имеют один уровень.
+Pendant la météo et les cours du jour, la dernière alerte moins prioritaire attend au maximum 20 minutes.|During weather and timetable, the latest lower-priority alert waits up to 20 min.|天气和课表显示期间，最近一条低优先级通知最多延迟 20 分钟。|天気や時間割の間、優先度が低い最新通知を最大20分保留。|날씨와 시간표 중 낮은 순위의 마지막 알림을 최대 20분 보류합니다.|Durante el tiempo y horario, el último aviso de menor prioridad espera hasta 20 min.|Bei Wetter und Stundenplan wartet die letzte nachrangige Meldung bis zu 20 Min.|Durante meteo e lezioni l’ultimo avviso meno urgente attende fino a 20 min.|Durante clima e aulas o último alerta de menor prioridade espera até 20 min.|При показе погоды и уроков последнее менее важное уведомление ждёт до 20 мин.
+Sur l’iPhone, ouvre nRF Connect et lance le scan. Pendant les 90 secondes de visibilité, cherche le service qui commence par 50584950. Le nom peut être absent. Touche Connect.|Scan in nRF Connect on iPhone. Within 90 s, find service 50584950… (possibly unnamed) and tap Connect.|在 iPhone 打开 nRF Connect 并扫描。90 秒内找到以 50584950 开头的服务（可能无名称），点按 Connect。|iPhone の nRF Connect でスキャンし、90秒以内に 50584950…（名前なしの場合あり）で Connect を押します。|iPhone의 nRF Connect로 스캔하세요. 90초 내에 50584950… 서비스(이름이 없을 수 있음)에서 Connect를 누르세요.|En nRF Connect del iPhone busca el servicio 50584950… en 90 s y pulsa Connect. Puede no tener nombre.|Auf dem iPhone in nRF Connect scannen. Innerhalb von 90 s beim Dienst 50584950… (evtl. ohne Namen) auf Connect tippen.|Su iPhone scansiona in nRF Connect. Entro 90 s tocca Connect sul servizio 50584950… anche senza nome.|No iPhone, use nRF Connect. Em até 90 s procure o serviço 50584950… (pode estar sem nome) e toque em Connect.|В nRF Connect на iPhone за 90 с найдите службу 50584950… (может быть без имени) и нажмите Connect.
+Confirme sur le téléphone Android uniquement si tu viens de lancer la connexion. Compare les codes de jumelage et autorise le partage des notifications sur l’iPhone. Ne valide aucun appareil inconnu.|Confirm only your own request on Android. Match both codes and allow notification sharing on iPhone. Reject unknown devices.|仅在 Android 上确认自己发起的连接。核对两台设备的配对码，并在 iPhone 允许共享通知。拒绝未知设备。|自分で開始した接続だけを Android で承認。コードを照合し、iPhone で通知共有を許可。不明な機器は拒否。|직접 요청한 연결만 Android에서 확인하세요. 양쪽 코드를 비교하고 iPhone 알림 공유를 허용하세요. 모르는 기기는 거부하세요.|Confirma solo tu solicitud en Android. Compara los códigos y permite compartir avisos en iPhone. Rechaza desconocidos.|Nur die eigene Anfrage auf Android bestätigen. Codes vergleichen, am iPhone Mitteilungen freigeben. Unbekannte Geräte ablehnen.|Conferma solo la tua richiesta su Android. Confronta i codici e consenti le notifiche su iPhone. Rifiuta dispositivi sconosciuti.|Confirme apenas seu pedido no Android. Compare os códigos e permita compartilhar notificações no iPhone. Recuse desconhecidos.|Подтвердите только свой запрос на Android. Сверьте коды и разрешите уведомления на iPhone. Отклоняйте незнакомые устройства.
+Garde la liaison ouverte. La reconnexion est automatique pour l’iPhone mémorisé. Arrêter suspend les tentatives. Les rappels sans alerte et les anciennes notifications ne sont pas importés.|Keep the link open. Saved iPhones reconnect automatically until stopped. Only new alerts appear.|保持连接。已保存的 iPhone 会自动重连，直到手动停止。仅显示新通知。|接続を維持してください。停止まで自動再接続。新しい通知のみ表示。|연결을 유지하세요. 중지 전까지 자동 재연결합니다. 새 알림만 표시합니다.|Mantén la conexión. Se reconecta hasta que lo detengas. Solo avisos nuevos.|Verbindung offen lassen. Automatische Wiederverbindung bis zum Stopp. Nur neue Meldungen.|Mantieni la connessione. Riconnessione automatica fino allo stop. Solo nuovi avvisi.|Mantenha a conexão. Reconecta automaticamente até parar. Apenas novos alertas.|Не закрывайте соединение. Автоподключение до остановки. Только новые уведомления.
+Panneaux iPixel Color Bluetooth. Le 64 × 16 a été testé, les autres formats sont expérimentaux. Ferme iPixel Color avant la recherche. Android 7 demande la localisation pour la recherche BLE.|Close iPixel Color before scanning. Android 7 requires location for BLE. Only 64 × 16 tested.|扫描前关闭 iPixel Color。Android 7 扫描蓝牙需要开启定位。仅实测 64 × 16 屏幕。|検索前に iPixel Color を閉じます。Android 7 は位置情報が必要。64 × 16 のみ実機確認済み。|검색 전 iPixel Color를 닫으세요. Android 7은 위치 권한 필요. 64 × 16만 실기 테스트.|Cierra iPixel Color. Android 7 requiere ubicación para BLE. Solo 64 × 16 probado.|Vor dem Scan iPixel Color schließen. Android 7 braucht Standort für BLE. Nur 64 × 16 getestet.|Chiudi iPixel Color. Android 7 richiede la posizione per BLE. Testato solo 64 × 16.|Feche o iPixel Color. Android 7 exige localização para BLE. Testado apenas em 64 × 16.|Закройте iPixel Color. Для BLE на Android 7 нужна геолокация. Проверено только 64 × 16.
+Une matière par ligne. L’heure est facultative. Pour alterner deux matières, écris « Dessin (A) / Musique (B) ».|One subject per line. Time optional. Alternate weeks with Art (A) / Music (B).|每行一门课，时间可选。单双周示例：美术 (A) / 音乐 (B)。|1行1科目。時刻は任意。隔週の例：美術 (A) / 音楽 (B)。|한 줄에 한 과목. 시간은 선택 사항. 격주 예시 미술 (A) / 음악 (B).|Una materia por línea. Hora opcional. Alterna con Dibujo (A) / Música (B).|Ein Fach pro Zeile. Zeit optional. Wechsel mit Kunst (A) / Musik (B).|Una materia per riga. Ora facoltativa. Alterna Disegno (A) / Musica (B).|Uma matéria por linha. Hora opcional. Alterne Desenho (A) / Música (B).|Один предмет на строку. Время необязательно. Чередование — Рисование (A) / Музыка (B).
+Chaque semaine, y compris en vacances. Les cours et la nuit restent prioritaires.|Weekly, including holidays. Classes and night take priority.|每周重复，假期也生效。上课和夜间模式优先。|休暇中も毎週繰り返します。授業と夜間を優先。|방학 포함 매주 반복. 수업과 야간 우선.|Semanal, incluso en vacaciones. Prioridad para clases y noche.|Wöchentlich, auch in Ferien. Unterricht und Nacht gehen vor.|Ogni settimana, anche in vacanza. Precedenza a lezioni e notte.|Toda semana, inclusive nas férias. Aulas e noite têm prioridade.|Еженедельно, включая каникулы. Уроки и ночь важнее.
+Garde au moins un champ ou désactive les apps dans Apps autorisées.|Select a field or disable apps in Allowed apps.|请至少选择一项，或在允许的应用中禁用应用。|項目を選ぶか許可アプリを解除してください。|항목을 선택하거나 앱 허용을 해제하세요.|Elige un campo o desactiva las apps.|Ein Feld wählen oder Apps deaktivieren.|Scegli un campo o disattiva le app.|Selecione um campo ou desative os apps.|Выберите поле или отключите приложения.
+Déconnecté|Disconnected|未连接|未接続|연결 안 됨|Desconectado|Getrennt|Disconnesso|Desconectado|Нет связи
+Connecté|Connected|已连接|接続済み|연결됨|Conectado|Verbunden|Connesso|Conectado|Подключено
+Connexion…|Connecting…|连接中…|接続中…|연결 중…|Conectando…|Verbinden…|Connessione…|Conectando…|Подключение…
+Connexion impossible|Connection failed|连接失败|接続失敗|연결 실패|Error de conexión|Verbindung fehlgeschlagen|Connessione fallita|Falha de conexão|Сбой связи
+Bluetooth désactivé|Bluetooth off|蓝牙已关闭|Bluetooth オフ|블루투스 꺼짐|Bluetooth apagado|Bluetooth aus|Bluetooth spento|Bluetooth desligado|Bluetooth выключен
+Prêt à rechercher|Ready to scan|可以扫描|検索可能|검색 준비 완료|Listo para buscar|Bereit zum Scannen|Pronto alla ricerca|Pronto para buscar|Готово к поиску
+Recherche…|Scanning…|扫描中…|検索中…|검색 중…|Buscando…|Suche…|Ricerca…|Buscando…|Поиск…
+Recherche terminée|Scan complete|扫描结束|検索完了|검색 완료|Búsqueda finalizada|Suche beendet|Ricerca conclusa|Busca concluída|Поиск завершён
+Arrêter la recherche|Stop scan|停止扫描|検索停止|검색 중지|Detener búsqueda|Suche stoppen|Interrompi ricerca|Parar busca|Остановить поиск
+Activer la localisation|Enable location|开启定位|位置情報をオン|위치 켜기|Activar ubicación|Standort aktivieren|Attiva posizione|Ativar localização|Включить геолокацию
+Ouvrir les permissions|Open permissions|打开权限设置|権限を開く|권한 설정|Abrir permisos|Berechtigungen öffnen|Apri autorizzazioni|Abrir permissões|Открыть разрешения
+Bandeau mémorisé|Saved panel|已保存屏幕|登録パネル|저장된 패널|Panel guardado|Gespeichertes Panel|Pannello salvato|Painel salvo|Сохранённая панель
+Reprendre la connexion|Resume connection|恢复连接|接続を再開|연결 재개|Reanudar conexión|Erneut verbinden|Riprendi connessione|Retomar conexão|Возобновить связь
+Reconnexion automatique activée|Auto-reconnect on|自动重连已开启|自動再接続オン|자동 재연결 켜짐|Reconexión automática|Automatisch verbinden|Riconnessione automatica|Reconexão automática|Автоподключение включено
+Reconnexion suspendue|Reconnection paused|重连已暂停|再接続を休止中|재연결 일시 중지|Reconexión en pausa|Verbindung pausiert|Riconnessione sospesa|Reconexão pausada|Связь приостановлена
+Connexion reçue · Confirme uniquement si tu viens de connecter ton iPhone|Confirm only if you just connected your iPhone|仅当你刚刚连接了自己的 iPhone 时才确认|自分で iPhone を接続した場合のみ承認|직접 iPhone을 연결한 경우만 확인|Confirma solo si acabas de conectar tu iPhone|Nur bei eigener iPhone-Anfrage bestätigen|Conferma solo se hai appena collegato il tuo iPhone|Confirme apenas se acabou de conectar seu iPhone|Подтверждайте только свой запрос iPhone
+Jumelage · Vérifie les codes sur les deux appareils|Compare both pairing codes|请核对两台设备的配对码|両方のコードを照合|두 기기의 코드 비교|Compara ambos códigos|Beide Codes vergleichen|Confronta i codici|Compare os códigos|Сверьте коды
+Autorise les notifications sur l’iPhone|Allow notifications on iPhone|请在 iPhone 上允许通知|iPhone で通知を許可|iPhone 알림 허용|Permite avisos en iPhone|Mitteilungen am iPhone erlauben|Consenti notifiche su iPhone|Permita notificações no iPhone|Разрешите уведомления на iPhone
+Bleu ciel|Sky blue|天蓝|空色|하늘색|Celeste|Himmelblau|Celeste|Azul claro|Голубой
+Menthe|Mint|薄荷绿|ミント|민트|Menta|Mint|Menta|Menta|Мятный
+Lilas|Lilac|淡紫|ライラック|라일락|Lila|Flieder|Lilla|Lilás|Сиреневый
+Rose|Pink|粉色|ピンク|분홍|Rosa|Rosa|Rosa|Rosa|Розовый
+Ambre|Amber|琥珀|琥珀色|호박색|Ámbar|Bernstein|Ambra|Âmbar|Янтарный
+Blanc|White|白色|白|흰색|Blanco|Weiß|Bianco|Branco|Белый
+Sport|Sport|运动|運動|운동|Deporte|Sport|Sport|Esporte|Спорт
+Programme la lecture avant le coucher.|Set reading before bedtime.|阅读时间应早于就寝时间。|読書は就寝前に設定。|취침 전 독서 설정.|Programa la lectura antes de dormir.|Lesen vor dem Schlafen einstellen.|Leggi prima di dormire.|Programe a leitura antes de dormir.|Чтение до сна.
+Programme l’emploi du temps avant le début des cours.|Show timetable before classes.|请在上课前显示课表。|授業前に時間割を表示。|수업 전 시간표 표시.|Muestra el horario antes de clase.|Stundenplan vor dem Unterricht zeigen.|Orario prima delle lezioni.|Mostre a agenda antes das aulas.|Покажите расписание до занятий.
+Bandeau LED|LED panel|LED 屏幕|LED パネル|LED 패널|Panel LED|LED-Panel|Pannello LED|Painel LED|LED-панель
+Connexion à l’iPhone|Connect iPhone|连接 iPhone|iPhone を接続|iPhone 연결|Conectar iPhone|iPhone verbinden|Collega iPhone|Conectar iPhone|Подключить iPhone
+Autres appareils|Other BLE devices|其他 BLE 设备|他の BLE 機器|다른 BLE 기기|Otros dispositivos BLE|Andere BLE-Geräte|Altri dispositivi BLE|Outros dispositivos BLE|Другие устройства BLE
+Exemple de défilement|LED preview|屏幕预览|LED プレビュー|LED 미리보기|Vista previa|LED-Vorschau|Anteprima LED|Prévia LED|Просмотр LED
+Mon planning|Schedule|日程|予定|일정|Horario|Zeitplan|Orario|Agenda|Расписание
+Journée|School day|上课日|授業日|수업일|Día de clase|Schultag|Giorno di lezione|Dia de aula|Учебный день
+Nouvelle catégorie|Add category|添加类别|カテゴリを追加|카테고리 추가|Añadir categoría|Kategorie hinzufügen|Aggiungi categoria|Adicionar categoria|Добавить категорию
+Ma catégorie|Category|类别|カテゴリ|카테고리|Categoría|Kategorie|Categoria|Categoria|Категория
+Météo du jour|Weather|天气|天気|날씨|Tiempo|Wetter|Meteo|Clima|Погода
+Auto|Automatic|自动|自動|자동|Automático|Automatisch|Automatico|Automático|Авто
+Bandeau éteint|Off|已关闭|消灯|꺼짐|Apagado|Aus|Spento|Desligado|Выключено
+Affichage et routine|Settings|设置|設定|설정|Ajustes|Einstellungen|Impostazioni|Ajustes|Настройки
+Horloge de vacances · luminosité de jour.|Day brightness|日间亮度|昼の明るさ|주간 밝기|Brillo de día|Helligkeit tagsüber|Luminosità diurna|Brilho diurno|Дневная яркость
+Horloge à luminosité réduite.|Night brightness|夜间亮度|夜の明るさ|야간 밝기|Brillo de noche|Helligkeit nachts|Luminosità notturna|Brilho noturno|Ночная яркость
+Rappel de lecture.|Time to read|该阅读了|読書の時間|독서 시간|Hora de leer|Zeit zum Lesen|Ora di leggere|Hora de ler|Пора читать
+Le planning continue. Allume le panneau pour reprendre la routine en cours.|Schedule active|日程运行中|予定実行中|일정 실행 중|Horario activo|Zeitplan aktiv|Orario attivo|Agenda ativa|Расписание активно
+Horloge de nuit désactivée.|Off|已关闭|消灯|꺼짐|Apagado|Aus|Spento|Desligado|Выключено
+Rappel du coucher.|Time for bed|该睡觉了|寝る時間|잘 시간|A dormir|Zeit fürs Bett|A letto|Hora de dormir|Пора спать
+Alerte temporaire · iPhone|Notifications|通知|通知|알림|Notificaciones|Mitteilungen|Notifiche|Notificações|Уведомления
+En pause|Pause|暂停|一時停止|일시 정지|Pausa|Pause|Pausa|Pausa|Пауза
+Choix enregistré|Changes saved|已保存|保存しました|저장됨|Cambios guardados|Gespeichert|Salvato|Alterações salvas|Сохранено
+Ordre enregistré|Changes saved|已保存|保存しました|저장됨|Cambios guardados|Gespeichert|Salvato|Alterações salvas|Сохранено
+Enregistrement impossible|Could not save.|保存失败。|保存できません。|저장 실패.|No se pudo guardar.|Speichern fehlgeschlagen.|Salvataggio non riuscito.|Falha ao salvar.|Не удалось сохранить.
+Enregistrement impossible. Réessaie.|Could not save.|保存失败。|保存できません。|저장 실패.|No se pudo guardar.|Speichern fehlgeschlagen.|Salvataggio non riuscito.|Falha ao salvar.|Не удалось сохранить.
+Choisis une heure de vacances avant 20 h.|Choose a time before 20:00.|请选择 20:00 之前的时间。|20時より前にしてください。|20시 이전을 선택하세요.|Elige antes de las 20:00.|Vor 20 Uhr wählen.|Scegli prima delle 20:00.|Escolha antes das 20h.|Выберите время до 20:00.
+Ordre incorrect.|Schedule conflict|时间冲突|時間が重複しています|시간 중복|Conflicto de horario|Zeitkonflikt|Orari sovrapposti|Conflito de horário|Конфликт времени
+Choisis une heure de vacances avant le passage en mode nuit.|Schedule conflict|时间冲突|時間が重複しています|시간 중복|Conflicto de horario|Zeitkonflikt|Orari sovrapposti|Conflito de horário|Конфликт времени
+iPhone connecté|Connected|已连接|接続済み|연결됨|Conectado|Verbunden|Connesso|Conectado|Подключено
+iPhone déconnecté|Disconnected|未连接|未接続|연결 안 됨|Desconectado|Getrennt|Disconnesso|Desconectado|Нет связи
+Bulletin météo|Weather|天气|天気|날씨|Tiempo|Wetter|Meteo|Clima|Погода
+Active la localisation Android pour détecter les appareils BLE.|Enable location|开启定位|位置情報をオン|위치 켜기|Activar ubicación|Standort aktivieren|Attiva posizione|Ativar localização|Включить геолокацию
+Autorise la localisation pour la recherche BLE dans les permissions de Pixel Studio.|Open permissions|打开权限设置|権限を開く|권한 설정|Abrir permisos|Berechtigungen öffnen|Apri autorizzazioni|Abrir permissões|Открыть разрешения
+Recherche arrêtée|Scan complete|扫描结束|検索完了|검색 완료|Búsqueda finalizada|Suche beendet|Ricerca conclusa|Busca concluída|Поиск завершён
+Préparation du Bluetooth…|Connecting…|连接中…|接続中…|연결 중…|Conectando…|Verbinden…|Connessione…|Conectando…|Подключение…
+Reconnexion · En attente de l’iPhone|Connecting…|连接中…|接続中…|연결 중…|Conectando…|Verbinden…|Connessione…|Conectando…|Подключение…
+Reconnexion · Liaison entrante|Connecting…|连接中…|接続中…|연결 중…|Conectando…|Verbinden…|Connessione…|Conectando…|Подключение…
+Recherche du service Apple…|Connecting…|连接中…|接続中…|연결 중…|Conectando…|Verbinden…|Connessione…|Conectando…|Подключение…
+Identification du panneau…|Connecting…|连接中…|接続中…|연결 중…|Conectando…|Verbinden…|Connessione…|Conectando…|Подключение…
+Bluetooth désactivé · Reprise automatique|Bluetooth off|蓝牙已关闭|Bluetooth オフ|블루투스 꺼짐|Bluetooth apagado|Bluetooth aus|Bluetooth spento|Bluetooth desligado|Bluetooth выключен
+Autres apps|Other apps|其他应用|他のアプリ|다른 앱|Otras apps|Andere Apps|Altre app|Outros apps|Другие приложения

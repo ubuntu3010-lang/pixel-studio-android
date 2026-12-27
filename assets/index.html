@@ -1,0 +1,141 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pixel Studio</title>
+<link rel="stylesheet" href="studio.css"></head><body>
+<main><header><button id="back" aria-label="Retour" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="title">Pixel Studio</h1><small id="subtitle"></small></div></header><small id="saved" role="status"></small>
+<div id="studio">
+<div class="tabs"><button id="real">Heure réelle</button><button id="demo">Simulation</button></div>
+<section class="hero">
+<div class="row" id="powerBar"><div><strong>Panneau LED</strong><small id="powerState" role="status"></small></div>
+<button id="power" role="switch" aria-label="Panneau LED" aria-checked="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v10 M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span>Éteindre</span></button></div><div class="row"><strong id="status"></strong><small id="clock"></small></div>
+<canvas id="led" width="512" height="128" aria-label="Aperçu du bandeau"></canvas><p id="caption"></p>
+<button id="home">Je suis rentré</button></section>
+<section id="controls" hidden><div class="row"><label for="day">Date</label><input type="date" id="day"></div>
+<input id="slider" type="range" min="0" max="1439" step="1" aria-label="Heure simulée">
+<button class="primary" id="play">Lecture accélérée</button>
+<p class="note">La simulation ne commande pas le panneau.</p></section>
+<small id="holiday"></small>
+<h2>À venir</h2><div id="next" class="group"></div></div>
+<div class="screen" id="calendar" data-title="Planning" hidden>
+<div class="row"><h2 id="weekLabel"></h2><button id="goEdit" data-route="editor">Modifier</button></div><div id="week" class="group"></div>
+</div>
+<div class="screen" id="preferences" data-title="Réglages" hidden>
+<section class="group">
+<button class="push" data-route="languages"><i class="tile globe"></i><span>Langue</span><small id="languageValue"></small></button>
+<button class="push" data-route="location"><i class="tile sun"></i><span>Ville météo</span><small id="cityValue"></small></button>
+</section>
+<section class="group"><button class="push" data-route="bluetooth"><i class="tile ble"></i><span>Bandeau LED</span><small id="radio"></small></button>
+<button class="push" data-route="phoneLink"><i class="tile phone"></i><span>iPhone</span><small id="appleStatus"></small></button>
+</section>
+<h2>Contenu</h2><section class="group"><button class="push" data-route="catalog"><i class="tile apps"></i><span>Catégories</span><small id="catCount"></small></button>
+<button class="push" data-route="notifications"><i class="tile bell"></i><span>Notifications</span><small id="notifValue"></small></button>
+<button class="push" data-route="priority"><i class="tile rank"></i><span>Priorités</span></button>
+</section>
+<h2>Apparence</h2><section class="group"><button class="push" data-route="display"><i class="tile led"></i><span>Affichage LED</span><small id="daySummary"></small></button>
+<label class="filterRow"><span><i class="tile moon"></i>Mode sombre</span><input id="theme" type="checkbox" role="switch"></label></section>
+<p class="note version">Pixel Studio · 0.31</p>
+</div>
+<div class="screen" id="languages" data-title="Langue" hidden><section class="group" id="languageRows"></section></div>
+<div class="screen" id="location" data-title="Ville météo" hidden>
+<section><label>Ville<input id="city" maxlength="40"></label>
+<label>Latitude<input id="lat" placeholder="−90 … 90"></label>
+<label>Longitude<input id="lon" placeholder="−180 … 180"></label></section>
+<p class="note">Open-Meteo reçoit les coordonnées de la ville.</p>
+<small id="regionError" role="alert"></small><button class="primary" id="saveCity">Enregistrer</button></div>
+<div class="screen" id="notifications" data-title="Notifications" hidden>
+<section class="group"><button class="push" data-route="appFilters"><i class="tile apps"></i><span>Apps autorisées</span><small id="appCount"></small></button>
+</section>
+<h2>Sur le bandeau</h2><section class="group"><label class="filterRow"><span>Nom de l’app</span><input id="showApp" type="checkbox" role="switch"></label><label class="filterRow"><span>Contact ou titre</span><input id="showTitle" type="checkbox" role="switch"></label><label class="filterRow"><span>Message</span><input id="showBody" type="checkbox" role="switch"></label></section>
+<p class="note">Le titre peut être un nom ou un groupe. Les aperçus masqués sur l’iPhone peuvent manquer.</p>
+   <h2>Exemple fictif</h2><section class="example"><i class="tile phone"></i><strong id="noticeSample" aria-live="polite"></strong></section>
+   <p class="note" id="noticeInfo" role="status"></p><p class="note">Visible par tous pendant 30 s. Aucun historique. Les rappels autorisés gardent leur titre.</p>
+</div>
+<div class="screen" id="appFilters" data-title="Apps autorisées" hidden>
+<input type="search" id="findApp" placeholder="Rechercher une app" aria-label="Rechercher une app"><section class="group"><label class="filterRow"><span>Nouvelles apps</span><input id="allowFuture" type="checkbox" role="switch"></label></section>
+<p class="note">Les apps sont ajoutées à leur première alerte.</p><div class="row actions"><button id="allowAll">Tout cocher</button><button id="blockAll">Tout décocher</button></div><section class="group" id="filterRows"></section><small id="filterFeedback" role="status"></small>
+</div>
+<div class="screen" id="priority" data-title="Priorités" hidden>
+<div class="fixedNight"><strong>1 · <span>Horloge de nuit</span></strong><small>La nuit, aucune alerte.</small></div>
+<p class="note">Le contenu le plus haut passe en premier. Les catégories personnelles partagent le même rang.</p><section class="group" id="rankRows"></section>
+<button id="defaultRanks">Rétablir l’ordre par défaut</button><small id="rankStatus" role="status"></small><section class="group"><label class="filterRow"><span>Reporter l’alerte du matin</span><input id="deferMorning" type="checkbox" role="switch"></label></section>
+<p class="note">Pendant la météo et les cours du jour, la dernière alerte moins prioritaire attend au maximum 20 minutes.</p><small id="deferFeedback" role="status"></small>
+</div>
+<div class="screen" id="phoneLink" data-title="iPhone" hidden>
+<section class="group"><p id="connection"></p><small id="appleAuto"></small><button class="push" data-route="appleHelp"><span>Guide de connexion</span></button>
+</section>
+<button id="appleStart" class="primary">Relier mon iPhone</button><button id="appleAllow" class="primary" hidden>Confirmer mon iPhone</button>
+    <button id="appleStop" hidden>Arrêter</button><button class="danger" id="appleForget" hidden>Oublier l’iPhone</button>
+</div>
+<div class="screen" id="appleHelp" data-title="Connexion à l’iPhone" hidden>
+<section>
+<p class="note">Sur l’iPhone, ouvre nRF Connect et lance le scan. Pendant les 90 secondes de visibilité, cherche le service qui commence par 50584950. Le nom peut être absent. Touche Connect.</p>
+<p class="note">Confirme sur le téléphone Android uniquement si tu viens de lancer la connexion. Compare les codes de jumelage et autorise le partage des notifications sur l’iPhone. Ne valide aucun appareil inconnu.</p>
+<p class="note">Garde la liaison ouverte. La reconnexion est automatique pour l’iPhone mémorisé. Arrêter suspend les tentatives. Les rappels sans alerte et les anciennes notifications ne sont pas importés.</p></section>
+</div>
+<div class="screen" id="bluetooth" data-title="Bandeau LED" hidden>
+<p class="note" id="radioDetail"></p><p class="note" id="remembered"></p><p class="note" id="searchTips">Panneaux iPixel Color Bluetooth. Le 64 × 16 a été testé, les autres formats sont expérimentaux. Ferme iPixel Color avant la recherche. Android 7 demande la localisation pour la recherche BLE.</p>
+<button id="radioSettings" hidden></button>
+<button class="primary" id="scan">Rechercher un bandeau</button>
+<button id="relink" class="primary" hidden>Reconnecter le panneau</button>
+<button id="tryLed" hidden>Tester le défilement · 12 s</button>
+<button id="drop" hidden>Suspendre la connexion</button>
+<div id="candidates"></div>
+<section class="group"><button class="push" data-route="otherList" id="nearby"><span>Autres appareils BLE</span></button>
+<button class="push" data-route="diagnostic" id="gatt"><span>Diagnostic Bluetooth</span></button>
+</section>
+<button class="danger" id="forget" hidden>Oublier le bandeau</button>
+</div>
+<div class="screen" id="otherList" data-title="Autres appareils" hidden>
+<div id="others"></div>
+</div>
+<div class="screen" id="diagnostic" data-title="Diagnostic Bluetooth" hidden>
+<section><pre id="report"></pre></section>
+</div>
+<div class="screen" id="display" data-title="Affichage LED" hidden>
+<section><small id="sampleMode"></small>
+<canvas id="sample" width="512" height="128" aria-label="Exemple de défilement"></canvas>
+<div id="colors"></div>
+<label class="row" for="dayLevel">Luminosité de jour<output id="dayValue"></output></label>
+<input type="range" min="5" max="100" step="5" id="dayLevel">
+<label class="row" for="nightLevel">Luminosité de nuit<output id="nightValue"></output></label>
+<input type="range" min="1" max="100" step="1" id="nightLevel">
+
+<div class="row speedLine"><span>Défilement</span><button aria-label="Ralentir" id="slower">−</button><output id="speed"></output><button aria-label="Accélérer" id="faster">+</button></div></section>
+<button id="resetDisplay">Réinitialiser l’affichage</button>
+</div>
+<div class="screen" id="editor" data-title="Mon planning" hidden>
+<h2>Semaine type</h2><div class="group" id="weekdays"></div><h2>Jours sans cours</h2><section class="group"><button class="push" data-route="holidays"><i class="tile sun"></i><span>Vacances</span></button>
+</section>
+
+</div>
+<div class="screen" id="dayEditor" data-title="Journée" hidden>
+<section id="dayContent"></section><p class="note">Une matière par ligne. L’heure est facultative. Pour alterner deux matières, écris « Dessin (A) / Musique (B) ».</p>
+</div>
+<div class="screen" id="holidays" data-title="Vacances" hidden>
+<section><label>Bulletin des vacances<input type="time" id="holidayTime"></label></section>
+<h2>Périodes</h2><section id="periods"></section><button id="add">Ajouter une période</button>
+</div>
+<div class="screen" id="catalog" data-title="Catégories" hidden>
+<h2>Dans la routine</h2><div id="choices" class="group"></div><h2>Mes catégories</h2><div class="group" id="personal"></div>
+<button id="newCategory" class="primary">Ajouter une catégorie</button>
+</div>
+<div class="screen" id="category" data-title="Catégorie" hidden>
+<section class="group"><label class="filterRow"><span>Afficher sur le bandeau</span><input id="catEnabled" type="checkbox" role="switch"></label></section>
+<h2>Horaire</h2><section class="group"><label class="filterRow"><span>Heure fixe</span><input id="useFixed" type="checkbox" role="switch"></label><label id="catWhen">Heure<input id="catTime" type="time"></label></section>
+<p class="note" id="catHint"></p>
+</div>
+<div class="screen" id="customEditor" data-title="Nouvelle catégorie" hidden>
+<section class="group"><label class="filterRow"><span>Afficher sur le bandeau</span><input id="customOn" type="checkbox" role="switch"></label></section>
+<h2>Contenu</h2><section><label>Nom de la catégorie<input id="customName" maxlength="36" placeholder="Sport"></label>
+<label>Texte à afficher<textarea rows="2" maxlength="160" id="customText" placeholder="…"></textarea></label></section>
+<h2>Répétition</h2><section><div id="customDays" role="group" aria-label="Jours actifs"></div>
+<div class="timePair"><label>Heure<input type="time" id="customTime"></label><label>Durée en min<input id="customDuration" type="number" min="1" max="180"></label></div></section>
+<p class="note">Chaque semaine, y compris en vacances. Les cours et la nuit restent prioritaires.</p>
+<button class="danger" id="deleteCustom">Supprimer la catégorie</button><div id="confirmDelete" hidden><p>Supprimer cette catégorie du planning ?</p><div class="row"><button id="keepCustom">Annuler</button><button class="danger" id="removeCustom">Supprimer</button></div></div>
+</div>
+<div id="formActions" hidden><p id="error" role="alert"></p><button id="save" class="primary">Enregistrer</button></div></main>
+<nav aria-label="Navigation principale"><button data-page="studio">Studio</button><button data-page="calendar">Planning</button><button data-page="preferences">Réglages</button></nav>
+<script src="planning.js"></script><script>
+function el(id){return document.getElementById(id);}
+</script><script src="i18n.js"></script><script src="filters.js"></script><script src="bluetooth.js"></script><script src="settings.js"></script><script src="priorities.js"></script><script src="categories.js"></script><script src="navigation.js"></script><script>
+var now=new Date(),sim=false,selected=now,m=morning(now),returned=false,timer=null,phase=0;
+var panel=el('led').getContext('2d');
+</script><script src="display.js"></script><script src="studio.js"></script></body></html>

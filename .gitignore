@@ -1,0 +1,14 @@
+# Local Android build and signing material
+build/
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+local.properties
+*.log
+# Rebuilt from the user's default timetable
+assets/lessons.json
+assets/transitions.json
+
+node_modules/
