@@ -26,22 +26,30 @@ public final class PixelFrame {
         int stride=p.block/p.scale;
         if(width<p.logicalWidth || width>p.limit || width%stride!=0 || pixels.length!=16*width)
             throw new IllegalArgumentException("Invalid raster for "+p.size());
-        int count=width/stride, top=(p.rows-16*p.scale)/2;
+        if(p.rows==16)return nativeRaster(pixels,width,color,speed,p);
+        int target=width*p.scale,top=(p.rows-16*p.scale)/2;
+        int[] output=new int[target*p.rows];
+        for(int y=0;y<16*p.scale;y++)for(int x=0;x<target;x++)
+            output[(y+top)*target+x]=pixels[y/p.scale*width+x/p.scale];
+        return nativeRaster(output,target,color,speed,p);
+    }
+
+    // One source pixel per addressable LED. No centering or scaling at transport time.
+    static byte[] nativeRaster(int[] pixels,int width,int color,int speed,PanelProfile p){
+        if(width<p.width||width>p.limit*p.scale||width%p.block!=0||pixels.length!=p.rows*width)
+            throw new IllegalArgumentException("Invalid native raster for "+p.size());
+        int count=width/p.block;
         ByteBuffer b=ByteBuffer.allocate(29+(4+p.rows*p.block/8)*count).order(ByteOrder.LITTLE_ENDIAN);
         b.position(15);
-        b.put((byte)count).put(new byte[]{0,1,1,(byte)(width>p.logicalWidth?1:0),(byte)speed,0});
+        b.put((byte)count).put(new byte[]{0,1,1,(byte)(width>p.width?1:0),(byte)speed,0});
         rgb(b,color);
         b.putInt(0);
-        for(int x=0;x<width;x+=stride){
+        for(int x=0;x<width;x+=p.block){
             b.put((byte)(p.rows==32?2:0));
             rgb(b,color);
             for(int y=0;y<p.rows;y++)for(int col=0;col<p.block;col+=8){
-                int bits=0;
-                if(y>=top && y<p.rows-top){
-                    int start=(y-top)/p.scale*width+x;
-                    for(int bit=0;bit<8;bit++)
-                        if((pixels[start+(col+bit)/p.scale]>>>24)>95)bits|=1<<bit;
-                }
+                int bits=0,start=y*width+x+col;
+                for(int bit=0;bit<8;bit++)if((pixels[start+bit]>>>24)>95)bits|=1<<bit;
                 b.put((byte)bits);
             }
         }

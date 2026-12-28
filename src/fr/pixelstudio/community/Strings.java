@@ -12,7 +12,7 @@ final class Strings {
     private static final String[] languages="fr en zh ja ko es de it pt ru".split(" ");
     private static boolean supported(String code){return Arrays.asList(languages).contains(code);}
     static synchronized void init(Context c){
-        choice=c.getSharedPreferences("region",0).getString("language","auto");
+        choice=c.getApplicationContext().getSharedPreferences("region",0).getString("language","auto");
         String next=supported(choice)?choice:Locale.getDefault().getLanguage();
         if(!supported(next))next="en";
         if(next.equals(tag))return;
@@ -30,7 +30,7 @@ final class Strings {
     }
     static synchronized boolean set(Context c,String code){
         if(!supported(code)&&!"auto".equals(code))return false;
-        c.getSharedPreferences("region",0).edit().putString("language",code).apply();
+        c.getApplicationContext().getSharedPreferences("region",0).edit().putString("language",code).apply();
         init(c);
         return true;
     }

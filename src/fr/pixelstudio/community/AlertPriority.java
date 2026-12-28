@@ -27,14 +27,24 @@ final class AlertPriority {
     }
     static final long MAX_AGE = 20 * 60_000L;
     static final class Alert {
-        final int id;
+        final String key,rank;
+        final boolean android;
         final String app, text;
         final long received;
         Alert(int id, String app, String text, long received) {
-            this.id=id;
+            this(false,String.valueOf(id),app,app,text,received);
+        }
+        Alert(boolean android,String key,String app,String rank,String text,long received){
+            this.android=android;
+            this.key=key;
+            this.rank=rank;
             this.app=app;
             this.text=text;
             this.received=received;
+        }
+        String kind(){return AlertPriority.kind(rank);}
+        boolean matches(boolean local,String token){
+            return android==local&&(token==null||key.equals(token));
         }
     }
     private Alert pending;
@@ -43,7 +53,7 @@ final class AlertPriority {
     }
     void defer(Alert alert) { pending=alert; }
     void clear() { pending=null; }
-    void remove(int id) { if(pending!=null && pending.id==id)clear(); }
+    void remove(int id) { if(pending!=null && pending.matches(false,String.valueOf(id)))clear(); }
     Alert peek() { return pending; }
     Alert transition(String mode, boolean allowed, long now) {
         if(pending==null)return null;

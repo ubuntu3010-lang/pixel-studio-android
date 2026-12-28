@@ -127,7 +127,9 @@ final class LedFont {
     }
     static int[] raster(String message){return raster(message,PanelProfile.DEFAULT);}
     static int[] raster(String message,PanelProfile profile){
-        int limit=profile.limit, stride=profile.block/profile.scale;
+        return raster(message,profile.logicalWidth,profile.block/profile.scale,profile.limit);
+    }
+    static int[] raster(String message,int minimum,int stride,int limit){
         String s=Normalizer.normalize(message.replace("œ","oe").replace("Œ","OE"),Normalizer.Form.NFD);
         int[] columns=new int[limit];
         int x=0;
@@ -154,11 +156,35 @@ final class LedFont {
             if(mark!=0)accent(columns,x+width/2,dotted?5:g.top,mark);
             x+=width+2;
         }
-        int used=Math.max(0,x-2),w=Math.max(profile.logicalWidth,(used+stride-1)/stride*stride);
+        int used=Math.max(0,x-2),w=Math.max(minimum,(used+stride-1)/stride*stride);
         int[] pixels=new int[w*16];
-        int left=w==profile.logicalWidth?(w-used)/2:0;
+        int left=w==minimum?(w-used)/2:0;
         for(int i=0;i<used;i++)for(int y=0;y<16;y++){
             if((columns[i]&(1<<y))!=0)pixels[y*w+left+i]=-1;
+        }
+        return pixels;
+    }
+    private static final int[][] TINY={
+        {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},{5,5,7,1,1},
+        {7,4,7,1,7},{7,4,7,5,7},{7,1,2,2,2},{7,5,7,5,7},{7,5,7,1,7}
+    };
+    // 32 columns cannot fit the full-size clock. Keep all six digits stationary.
+    static int[] narrowClock(int width,String time){
+        int[] pixels=new int[width*16];
+        int left=(width-(time.length()*4-1))/2;
+        for(int i=0;i<time.length();i++){
+            int x=left+4*i;
+            if(time.charAt(i)==':'){
+                pixels[(i==2?6:8)*width+x+1]=-1;
+                pixels[10*width+x+1]=-1;
+                continue;
+            }
+            int[] mask=TINY[time.charAt(i)-'0'];
+            int h=i<5?7:5;
+            for(int y=0;y<h;y++)for(int k=0;k<3;k++){
+                if((mask[(y*4+(h-1)/2)/(h-1)]&(4>>k))!=0)
+                    pixels[(12-h+y)*width+x+k]=-1;
+            }
         }
         return pixels;
     }

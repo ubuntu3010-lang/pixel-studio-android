@@ -19,3 +19,22 @@ javac -cp build/tests -d build/tests tests/PanelProfileTest.java
 java -ea -cp build/tests fr.pixelstudio.community.PanelProfileTest
 node tests/test-notification-fields.js
 node tests/test-languages.js
+javac -cp build/tests -d build/tests src/fr/pixelstudio/community/PanelArt.java src/fr/pixelstudio/community/LiveSession.java tests/LiveSessionTest.java
+java -ea -cp build/tests fr.pixelstudio.community.LiveSessionTest
+javac -cp build/tests -d build/tests src/fr/pixelstudio/community/AndroidAlert.java tests/AndroidAlertTest.java
+java -ea -cp build/tests fr.pixelstudio.community.AndroidAlertTest
+javac -d build/tests src/fr/pixelstudio/community/LinkPolicy.java tests/LinkPolicyTest.java
+java -ea -cp build/tests fr.pixelstudio.community.LinkPolicyTest
+javac -cp build/tests -d build/tests src/fr/pixelstudio/community/NightLight.java tests/NightLightTest.java
+java -ea -cp build/tests fr.pixelstudio.community.NightLightTest
+javac -cp build/tests -d build/tests src/fr/pixelstudio/community/RelayEvent.java tests/RelayEventTest.java
+java -ea -cp build/tests fr.pixelstudio.community.RelayEventTest
+javac -cp build/tests -d build/tests src/fr/pixelstudio/community/PanelWire.java tests/PanelWireTest.java
+java -ea -cp build/tests fr.pixelstudio.community.PanelWireTest
+javac -cp build/tests -d build/tests src/fr/pixelstudio/community/PanelLayout.java tests/PanelLayoutTest.java
+java -ea -cp build/tests fr.pixelstudio.community.PanelLayoutTest
+sdkjar="${ANDROID_HOME:-$HOME/Android/Sdk}/platforms/android-35/android.jar"
+if [ -f "$sdkjar" ]; then
+  javac -cp "build/tests:$sdkjar" -d build/tests src/fr/pixelstudio/community/PanelStore.java tests/PanelStoreTest.java
+  java -ea -cp "build/tests:$sdkjar" fr.pixelstudio.community.PanelStoreTest
+fi

@@ -2,20 +2,57 @@
 
 **English** · [简体中文](README.zh.md) · [Français](README.fr.md)
 
-**[Download the signed Android APK · 0.31](https://github.com/ubuntu3010-lang/pixel-studio-android/raw/refs/heads/main/downloads/PixelStudio-0.31.apk)** · [SHA-256](SHA256SUMS)
+**[Download the signed Android APK · 1.0 alpha 18](downloads/PixelStudio-1.0-alpha.18.apk)** · [SHA-256](SHA256SUMS)
 
-Preview build for Android 7 and compatible iPixel panels. Newer Android versions may restrict scanning and background tasks. Install the APK on the controller phone and open Pixel Studio Community once. No account is needed.
+Control Bluetooth LED panels from an Android phone, even when the phone is locked. Run a countdown on a classroom display while a second panel follows a daily schedule. Each panel keeps its own mode, brightness, and notification settings.
 
-Turn a spare Android phone into a controller for an iPixel LED panel. The phone keeps the schedule, sends updates over Bluetooth Low Energy (BLE) and can run with its screen locked. Once the app is installed, you can turn off your computer.
+- **Live** lets you show a clock, start a timer or stopwatch, keep score, send a message, or draw pixel art.
+- **Schedule** automates weather forecasts, timetables, reminders, and a dim night clock. Choose which Android or iPhone alerts to display.
+
+Pixel Studio works without a PC or an account and offers ten interface languages. The clock and schedule run locally. Weather forecasts require internet access.
+
+**Alpha compatibility** · Tested on Android 7 with an iPixel Color ACT1033 (64 × 16). Multiple panels were tested in simulation. iDotMatrix and CoolLEDX support is experimental. Newer Android versions may restrict scanning and background tasks.
 
 ![Two clock layouts showing the smaller seconds and separator on a 64 by 16 LED grid](docs/horloge.png)
+
+## Control each panel independently
+
+The first tab shows **Live** or **Schedule**. Switch under **Settings → Active mode**. Switching preserves the schedule, scores and drawings. Timers and stopwatches pause when you leave Live. Return to Live and tap Resume to continue.
+
+In **Panels**, tap the panel you want to control. A check mark identifies your selection. Tap it again to rename it or manage its connection. Each panel keeps its own mode, timers, drawings, schedule, brightness, notifications and power state. For instance, a timer can run on one panel while another follows its schedule. Additional panels start in Live. The controller shares its language, theme and phone pairings. Simultaneous connections depend on the phone. Multi-panel tests used simulated devices.
+
+## Compatible Bluetooth panels
+
+Use **Panels → Preview panel sizes** to compare clocks, messages and scores on ten formats without affecting the active panel. Numbers resize, seconds move below the time on narrow tall displays, and short phrases can wrap across two lines before scrolling. The drawing grid follows the usable panel resolution. The 64 × 20 model accepts 16 content rows. Legacy 64 × 16 drawings retain their proportions and remain unchanged until edited.
+
+- iPixel Color uses the size reported during synchronization. Only the ACT1033 64 × 16 has been tested on hardware.
+- [iDotMatrix](https://github.com/arfipod/open-idotmatrix/blob/main/docs/PROTOCOL.md) is experimental. Select an `IDM-` device and confirm the 32 × 32 model. The BLE name alone cannot establish its dimensions. The brightness command has a 5% minimum.
+- [CoolLEDX](https://github.com/UpDryTwist/coolledx-driver) is experimental. The manufacturer data must report 16 rows and 32–248 columns in multiples of eight. Each RGB channel is binary, so the palette and night dimming differ. The driver requires FFF1 acknowledged writes and sufficient negotiated MTU for each encoded packet.
+
+Both adapters support fixed and scrolling rasters, power and brightness. Reference packets and simulated displays were tested. GATT write success does not confirm the physical display. Close other controller apps before pairing.
+
+## Backups and reconnection
+
+Choose **Settings → Backup → Export** and pick a private folder. The app reads the JSON file back to verify it. It contains the schedule, holidays, custom text, priorities, city and coordinates, language, appearance, panel settings, drawing draft, notification preferences and app filters. The file is unencrypted. It covers the selected panel. Language and appearance apply to the entire app. Keep it out of public bug reports.
+
+**Import** checks the file and rebuilds the schedule before showing a preview. Export the current settings before choosing **Restore** to replace them. Bluetooth pairings, permissions, active sources, received alerts, mode and running timers do not transfer. Reconnect devices and enable sources separately on a new phone.
+
+The saved panel gets up to 8.5 seconds to connect before automatic iPhone reconnection starts. Retry from **Panels** without forgetting the panel.
+
+## Android notifications and reminders
+
+No iPhone is required. Select **Settings → Active mode → Schedule**, then **Settings → Android → This phone**. Choose notifications, reminders or both. Both switches default to off. Open Android settings and grant Pixel Studio notification access only if you want to use this feature. Android grants broad read access. To revoke it, return to that system screen.
+
+**Another phone** (experimental) — Install this build on both Android phones, select Schedule and pair the phones over Bluetooth. Open **Settings → Android → Another phone** on both. Choose **Receive here** on the controller and **Send from here** on the source. Select the trusted peer and matching alert types, then confirm on each phone. Only the sender needs notification access. App identity, allowed fields and reminder titles travel over Bluetooth. Select **Stop** on both phones to remove the link. The physical two-phone link still needs testing.
+
+Only new alerts are processed. A reminder needs a notification with a title. Silent task lists are not imported. The app uses the Android category and some common calendar and task app names to recognize reminders. Unrecognized alerts use the normal notification rules. Under **Settings → Notifications**, choose the visible fields and allowed apps. Android and iPhone have separate app lists. Text appears publicly on the panel for up to 30 seconds. No alert history is saved.
 
 ## What you need
 
 | Component | Requirements and limits |
 | --- | --- |
 | Android phone | The original setup was tested on Android 7. Keep the phone plugged in and within Bluetooth range for a clock that updates every second. Newer Android versions have not been verified. |
-| LED panel | The ACT1033, a 64 × 16 iPixel Color panel, was tested on hardware. Other [recognized sizes](src/fr/pixelstudio/community/PanelProfile.java) have only been simulated. Other Bluetooth protocols are unsupported. |
+| LED panel | The ACT1033, a 64 × 16 iPixel Color panel, was tested on hardware. Other [recognized sizes](src/fr/pixelstudio/community/PanelProfile.java) have only been simulated. See [Compatible Bluetooth panels](#compatible-bluetooth-panels) for driver details. |
 | Power | Power the panel and phone independently of the computer. The panel uses USB for power and Bluetooth for commands. |
 | Internet | Required for [Open-Meteo](https://open-meteo.com/) forecasts. The clock and schedule run locally. |
 | iPhone, optional | Needed only to mirror iPhone notifications and Apple Reminders alerts. The Android phone needs BLE advertising support for this feature. |
@@ -55,14 +92,16 @@ adb install -r build/PixelStudio.apk
 
 The Android package is `fr.pixelstudio.community`. This public build has been compiled and tested locally. The automated tests cover a year of schedule transitions, priorities, notification parsing, LED rendering and Bluetooth packet encoding. They do not test a physical Bluetooth connection.
 
+After building, run `python3 tests/test-release.py build/PixelStudio.apk` to check the packaged assets and sample data. To verify two simulated panels on a connected Android 7 test phone, run `bash tests/test-profiles.sh SERIAL`. It installs and then removes a separate test app without Bluetooth or network access.
+
 For the optional interface tests, run `npm install --no-save --package-lock=false jsdom@24` and `node tests/test-ui.cjs`. They exercise the WebView interface using mock phone and panel APIs. The development build uses a different signing key from the download.
 
 ## First run
 
-1. **Try the simulator.** In **Studio → Simulation**, choose a date and move the time slider. You can preview the routine without a panel. Simulation does not send its preview to the LEDs.
+1. **Try the simulator.** Choose **Settings → Active mode → Schedule**. In **Studio → Simulation**, choose a date and move the time slider. You can preview the routine without a panel. Simulation does not send its preview to the LEDs.
 2. **Set your schedule.** In **Schedule → Edit**, replace the sample timetable and enter holiday periods. Use `Art (A) / Music (B)` for alternating subjects. Weeks change on Monday, counting the week of January 3, 2000 as B.
 3. **Choose what appears.** Open **Settings → Categories** to set times or add a custom message. **Priorities** decides which item wins when events overlap. **LED display** controls color, day and night brightness, and scrolling speed.
-4. **Connect the panel.** Close other apps controlling the panel. Open **Settings → LED panel**, scan and select your device. On Android 7, enable location services and grant the location permission for BLE discovery.
+4. **Connect the panel.** Close other apps controlling the panel. Open **Panels**, scan and select your device. On Android 7, enable location services and grant the location permission for BLE discovery.
 5. **Connect an iPhone if desired.** Follow **Settings → iPhone → Pairing guide**. Under **Settings → Notifications**, select the allowed apps and the fields to display.
 
 ### Change the weather location
@@ -75,7 +114,7 @@ The phone stores the timetable, paired device information and preferences locall
 
 By default, ordinary notifications show only the app name. Allowed reminders show their title. You can opt in to showing a notification title or message. The title may contain a sender, group name or other text. Hidden iOS previews can limit what is available. Anyone near the panel can read the selected fields, and the last frame may remain visible if the connection drops.
 
-If the clock stops, check power, Bluetooth range and competing controller apps. Check the connection status in **Settings → LED panel**. If reporting an issue, include the panel model, resolution, Android version and steps to reproduce it. Remove device addresses, private schedules and notification text.
+If the clock stops, check power, Bluetooth range and competing controller apps. Check the connection status in **Panels**. If reporting an issue, include the panel model, resolution, Android version and steps to reproduce it. Remove device addresses, private schedules and notification text.
 
 ## Credits and usage
 

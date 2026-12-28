@@ -14,7 +14,7 @@ public final class Iphone extends Service implements Ancs.Sink {
     private static final UUID DATA=UUID.fromString("22eac6e9-24d6-4bb5-be44-b36ace7c7bfb");
     private static final UUID CONTROL=UUID.fromString("69d1d8f3-45e1-49a8-9821-9bbdfdaad9d9");
     private static final UUID CCC=UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
-    static volatile String status="Déconnecté", label="", mode="";
+    static volatile String status="Déconnecté";
     static volatile boolean running,confirm;
     private static volatile Iphone active;
     private final Handler ui=new Handler(Looper.getMainLooper());
@@ -26,104 +26,39 @@ public final class Iphone extends Service implements Ancs.Sink {
     private Ancs parser=new Ancs(this);
     private boolean closed,writing,ready;
     private byte[] waiting;
-    private final AlertPriority priority=new AlertPriority();
-    private final Runnable discard=priority::clear;
-    private void clearPending(){
-        ui.removeCallbacks(discard);
-        priority.clear();
-    }
-    static boolean deferEnabled(Context c){return prefs(c).getBoolean("deferMorning",true);}
-    private int shown;
-    private String shownApp;
-    static String shownKind(){
+    static void discardDetails(){
         Iphone i=active;
-        return AlertPriority.kind(i==null?null:i.shownApp);
-    }
-    static String order(Context c){
-        return AlertPriority.upgraded(c.getSharedPreferences("routine",0).getString("order",AlertPriority.DEFAULT));
-    }
-    private boolean silent(){
-        return "Nuit".equals(mode) || "Éteint".equals(mode) || "Heure seule".equals(mode)
-            || "Arrêt manuel".equals(mode) || !Routine.powered(this)
-            || ("Coucher".equals(mode) && Routine.bedtimeNight(this));
-    }
-    static int notificationFields(Context c){return prefs(c).getInt("fields",Ancs.APP);}
-    static boolean setFields(Context c,int fields){
-        if(fields<1||fields>7)return false;
-        if(!prefs(c).edit().putInt("fields",fields).commit())return false;
-        Iphone i=active;
-        if(i!=null)i.post(()->{
-            i.parser.discardDetails();
-            i.clearPending();
-            if(!label.isEmpty()&&!AppFilters.REMINDERS.equals(i.shownApp)){
-                i.ui.removeCallbacks(i.hide);
-                i.hide.run();
-            }
-        });
-        return true;
-    }
-    private boolean eligible(String app){
-        return !silent() && (allowed(app) || (AlertPriority.protectedMode(mode)&&deferEnabled(this)));
+        if(i!=null)i.parser.discardDetails();
     }
     public int fields(String app,String name){
-        if(silent() || !AppFilters.accept(this,app,name) || !eligible(app))return 0;
-        return notificationFields(this);
+        int fields=0;
+        for(PanelScope p:PanelScope.all(this))
+            if(p.alerts.eligible(p,app)&&AppFilters.accept(p,app,name))fields|=Alerts.fields(p);
+        return fields;
     }
-    public boolean remindersEnabled(){return eligible(AppFilters.REMINDERS) && AppFilters.enabled(this,AppFilters.REMINDERS);}
-    static void filtersChanged(){
-        Iphone i=active;
-        if(i!=null)i.post(()->{
-            AlertPriority.Alert alert=i.priority.peek();
-            if(alert!=null && (!deferEnabled(i)||!AppFilters.enabled(i,alert.app)))i.clearPending();
-            if(!label.isEmpty()&&!AppFilters.enabled(i,i.shownApp)){
-                i.ui.removeCallbacks(i.hide);
-                i.hide.run();
+    // ANCS fetches the union once. Never send that combined string to a panel.
+    public void details(int id,String app,int available,String name,String title,String body){
+        for(PanelScope p:PanelScope.all(this)){
+            int fields=available&Alerts.fields(p);
+            if(fields!=0&&p.alerts.eligible(p,app)&&AppFilters.enabled(p,app)){
+                String text=Ancs.composeFields(fields,name,title,body);
+                p.alerts.post(p,new AlertPriority.Alert(id,app,text,SystemClock.elapsedRealtime()));
             }
-        });
+        }
+    }
+    public boolean remindersEnabled(){
+        for(PanelScope p:PanelScope.all(this))
+            if(p.alerts.eligible(p,AppFilters.REMINDERS)&&AppFilters.enabled(p,AppFilters.REMINDERS))return true;
+        return false;
     }
     private final Runnable expire=()->end("Délai dépassé");
-    private final Runnable hide=()->{label="";notice();};
     private void post(Runnable action){ui.post(()->{
         if(!closed)try{action.run();}catch(RuntimeException e){end("Bluetooth indisponible");}
     });}
-    static void changeMode(String value){
-        mode=value;
-        Iphone i=active;
-        if(i==null)return;
-        if(Looper.myLooper()==i.ui.getLooper())i.applyMode();
-        else i.post(i::applyMode);
-    }
-    private void applyMode(){
-        if(!label.isEmpty()&&!allowed(shownApp)){
-            ui.removeCallbacks(hide);
-            hide.run();
-        }
-        AlertPriority.Alert pending=priority.peek();
-        if(pending==null)return;
-        boolean visible=allowed(pending.app) && !outRanked(pending.app);
-        AlertPriority.Alert next=priority.transition(mode,visible,SystemClock.elapsedRealtime());
-        if(next!=null && deferEnabled(this) && AppFilters.enabled(this,next.app)){
-            ui.removeCallbacks(discard);
-            showAlert(next);
-        }
-    }
-    private boolean outRanked(String app){
-        return !label.isEmpty() && !AlertPriority.kind(shownApp).equals(AlertPriority.kind(app))
-            && AlertPriority.wins(order(this),AlertPriority.kind(app),shownApp);
-    }
-    private boolean allowed(String app){
-        if(silent())return false;
-        return AlertPriority.wins(order(this),mode,app)||
-            ("Cours".equals(mode)&&getSharedPreferences("routine",0).getString("returned","").equals(today()));
-    }
     static String today(){
         java.text.SimpleDateFormat f=new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.ROOT);
         f.setTimeZone(TimeZone.getDefault());
         return f.format(new Date());
-    }
-    static boolean visibleAlert(){
-        Iphone i=active;
-        return i!=null && !label.isEmpty() && i.allowed(i.shownApp);
     }
     private void notice(){
         LedService.changed();
@@ -137,20 +72,32 @@ public final class Iphone extends Service implements Ancs.Sink {
     private void state(String value){status=value;notice();}
     private void timeout(long ms){ui.removeCallbacks(expire);if(ms>0)ui.postDelayed(expire,ms);}
     @Override public IBinder onBind(Intent i){return null;}
-    static SharedPreferences prefs(Context c){return c.getSharedPreferences("iphone",0);}
+    static SharedPreferences prefs(Context c){return c.getApplicationContext().getSharedPreferences("iphone",0);}
     static void resume(Context c){
-        if(!running && prefs(c).getBoolean("auto",false))
+        if(PanelScope.hasProgram(c)&&!running && prefs(c).getBoolean("auto",false))
             c.startService(new Intent(c,Iphone.class).setAction("resume"));
     }
     private boolean automatic, retrying, linked;
     private int attempts;
     private final Runnable restart=()->post(this::advertise);
+    private long waitUntil;
+    private final Runnable initialLink=()->post(this::waitForPanel);
+    private void startRadios(){
+        waitUntil=SystemClock.elapsedRealtime()+LinkPolicy.PANEL_WINDOW_MS;
+        ui.removeCallbacks(initialLink);
+        post(this::waitForPanel);
+    }
+    private void waitForPanel(){
+        int delay=LinkPolicy.phoneDelay(automatic&&LedService.automatic(this),LedService.anyReady(),
+                waitUntil-SystemClock.elapsedRealtime());
+        if(delay>0)ui.postDelayed(initialLink,delay);
+        else advertise();
+    }
     private void resetLink(){
-        clearPending();
+        Alerts.remove(this,false,null);
         ui.removeCallbacks(expire);
-        ui.removeCallbacks(hide);
         ui.removeCallbacks(restart);
-        label="";
+        ui.removeCallbacks(initialLink);
         LedService.changed();
         parser=new Ancs(this);
         waiting=null;
@@ -166,7 +113,7 @@ public final class Iphone extends Service implements Ancs.Sink {
         peer=null;
     }
     private void forget(String reason){
-        prefs(this).edit().clear().apply();
+        prefs(this).edit().remove("peer").remove("auto").apply();
         automatic=false;
         end(reason);
     }
@@ -191,10 +138,10 @@ public final class Iphone extends Service implements Ancs.Sink {
             IntentFilter filter=new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
             filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
             registerReceiver(bond,filter);
-            Routine.schedule(this);
+            Routine.scheduleAll(this);
             state("Préparation du Bluetooth…");
             if(!automatic)timeout(90000);
-            post(this::advertise);
+            startRadios();
         }
         return automatic?START_STICKY:START_NOT_STICKY;
     }
@@ -276,7 +223,7 @@ public final class Iphone extends Service implements Ancs.Sink {
                 if(bt==BluetoothAdapter.STATE_TURNING_OFF || bt==BluetoothAdapter.STATE_OFF){
                     retrying=true;resetLink();state("Bluetooth désactivé · Reprise automatique");
                 }else if(bt==BluetoothAdapter.STATE_ON && retrying){
-                    ui.removeCallbacks(restart);ui.postDelayed(restart,1500);
+                    ui.removeCallbacks(restart);startRadios();
                 }
                 return;
             }
@@ -362,33 +309,10 @@ public final class Iphone extends Service implements Ancs.Sink {
     public void invalid(){end("Réponse Apple non reconnue");}
     public void display(int id,String app,String text){
         timeout(0);
-        if(silent() || !AppFilters.enabled(this,app))return;
-        AlertPriority.Alert alert=new AlertPriority.Alert(id,app,text,SystemClock.elapsedRealtime());
-        if(outRanked(app))return;
-        if(allowed(app)){
-            clearPending();
-            showAlert(alert);
-        }else if(AlertPriority.protectedMode(mode) && deferEnabled(this)){
-            clearPending();
-            priority.defer(alert);
-            ui.postDelayed(discard,AlertPriority.MAX_AGE);
-        }
+        if(AppFilters.REMINDERS.equals(app)&&text.startsWith("Rappels"))text=Strings.tr("Rappels")+text.substring(7);
+        for(PanelScope p:PanelScope.all(this))p.alerts.post(p,new AlertPriority.Alert(id,app,text,SystemClock.elapsedRealtime()));
     }
-    private void showAlert(AlertPriority.Alert alert){
-        shownApp=alert.app;
-        shown=alert.id;
-        label="com.apple.reminders".equals(alert.app)&&alert.text.startsWith("Rappels")?Strings.tr("Rappels")+alert.text.substring(7):alert.text;
-        notice();
-        ui.removeCallbacks(hide);
-        ui.postDelayed(hide,30000);
-    }
-    public void remove(int id){
-        priority.remove(id);
-        if(id==shown && !label.isEmpty()){
-            ui.removeCallbacks(hide);
-            hide.run();
-        }
-    }
+    public void remove(int id){Alerts.remove(this,false,String.valueOf(id));}
     public void complete(){timeout(0);}
     private void end(String message){
         if(closed||retrying)return;
@@ -404,7 +328,7 @@ public final class Iphone extends Service implements Ancs.Sink {
         if(active==this){
             if(!closed)status="Déconnecté";
             closed=true;
-            active=null;running=false;confirm=false;label="";
+            active=null;running=false;confirm=false;
             ui.removeCallbacksAndMessages(null);
             unregisterReceiver(bond);
             resetLink();

@@ -21,7 +21,7 @@ function statusLabel(s){
  if(!s)return '';
  if(lang==='fr'||words[s])return tr(s);
  if(/^Recherche (terminée|arrêtée)/.test(s))return tr('Recherche terminée')+' · '+(s.match(/[0-9]+/)||['0'])[0];
- if(s.indexOf('Connecté · ')===0)return tr('Connecté')+' · '+s.split(' · ')[1]+(s.split(' · ').length>2?' ⚠':'');
+ if(s.indexOf('Connecté · ')===0)return tr('Connecté')+' · '+s.slice('Connecté · '.length).replace(' · expérimental',' ⚠');
  if(/^(Reconnexion|Recherche du service|Préparation|Identification)/.test(s))return tr('Connexion…');
  if(/^(Visible|Bluetooth désactivé)/.test(s))return s.indexOf('Visible')===0?'Pixel Studio · 90 s':tr('Bluetooth désactivé');
  return tr('Connexion impossible')+(s.match(/[0-9]+/) ? ' · '+s.match(/[0-9]+/)[0] : '');

@@ -3,6 +3,24 @@ package fr.pixelstudio.community;
 // Identifiers from iPixel's time-sync response. Never guess dimensions from a BLE name.
 final class PanelProfile {
     static final PanelProfile DEFAULT=new PanelProfile(0x83,64,16);
+    // Protocol-specific preference keys are outside the iPixel ID byte range.
+    static final PanelProfile IDOT=new PanelProfile(0x100,32,32);
+    static PanelProfile cool(int w,int h){
+        return h==16 && w>=32 && w<=248 && w%8==0 ? new PanelProfile(0x200+w,w,h) : null;
+    }
+    static PanelProfile stored(int id){
+        if(id==IDOT.type)return IDOT;
+        return id>=0x200?cool(id-0x200,16):identify(id);
+    }
+    static PanelProfile candidate(String name,byte[] manufacturer){
+        if(name==null)return null;
+        if(name.startsWith("IDM-"))return IDOT; // user must confirm the model
+        if(!name.startsWith("CoolLEDX")||manufacturer==null||manufacturer.length<9)return null;
+        return cool(manufacturer[8]&255,manufacturer[6]&255);
+    }
+    boolean cool(){return type>=0x200;}
+    boolean experimentalDriver(){return this==IDOT||cool();}
+    String family(){return cool()?"CoolLEDX":this==IDOT?"iDotMatrix":"iPixel";}
     final int type,width,height,rows,scale,logicalWidth,block,limit;
     private PanelProfile(int type,int width,int height){
         this.type=type;

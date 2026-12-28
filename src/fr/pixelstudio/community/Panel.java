@@ -11,24 +11,29 @@ import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.util.*;
 
 final class Panel {
     static final int ENABLE = 71, PERMISSION = 72;
     private static final String LOCATION = Manifest.permission.ACCESS_COARSE_LOCATION;
-    private final Activity host;
+    private final Main host;
+    private final PanelScope scope;
     private final WebView view;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
     private final SharedPreferences prefs;
-    private final Map<String,BluetoothDevice> found = new HashMap<>();
+    private final PanelStore store;
+    private final Map<String,Integer> found = new HashMap<>();
     private BluetoothLeScanner scanner;
     private ScanCallback scan;
     private final Runnable finishScan = () -> stop("Recherche terminée");
-    Panel(Activity host, WebView view) {
+    Panel(Main host, WebView view) {
         this.host = host;
         this.view = view;
-        prefs = host.getSharedPreferences("panel", Context.MODE_PRIVATE);
+        scope=PanelScope.of(host);
+        prefs=scope.getSharedPreferences("panel",0);
+        store=new PanelStore(host.getSharedPreferences("panel",0));
     }
 
     private void emit(String event, String... values) {
@@ -43,26 +48,72 @@ final class Panel {
         return Settings.Secure.getInt(host.getContentResolver(), Settings.Secure.LOCATION_MODE, 0) != 0;
     }
 
-    @JavascriptInterface public void status() {
-        main.post(() -> {
-            if(scan!=null)return;
-            String address=prefs.getString("address","");
-            emit("saved",address);
-            if(LedService.automatic(host)){
-                if(LedService.ready)emit("connected",LedService.status,address,LedService.report);
-                else emit("busy",LedService.status);
-                return;
+    @JavascriptInterface public int storageId(){return scope.id;}
+    private String previousFleet,previousSelection,previousReport;
+    @JavascriptInterface public void status(){publish(true);}
+    @JavascriptInterface public void poll(){publish(false);}
+    private void publish(boolean force){
+        main.post(()->{
+            if(host.isDestroyed())return;
+            JSONArray devices=new JSONArray();
+            String current=store.selected();
+            for(String a:store.addresses()){
+                PanelScope target=PanelScope.forAddress(host,a);
+                PanelLink link=LedService.link(a);
+                PanelProfile p=PanelProfile.stored(store.type(a));
+                String error=LedService.error(a);
+                String state=link!=null?link.status:error!=null?error:store.enabled(a)?"Connexion…":"En pause";
+                devices.put(new JSONArray().put(a).put(store.name(a)).put(p==null?"iPixel":p.family())
+                    .put(p==null?"":p.size()).put(store.enabled(a)).put(link!=null&&link.ready)
+                    .put(!Routine.powered(target)).put(state).put(Direct.active(target)).put(target.id+1));
             }
-            if(!address.isEmpty()){emit("idle","Reconnexion suspendue");return;}
-            if(LedService.status.startsWith("Panneau incompatible")){emit("idle",LedService.status);return;}
-            if (adapter == null || !host.getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE))
-                emit("idle","Bluetooth LE indisponible");
-            else if (!adapter.isEnabled()) emit("idle","Bluetooth désactivé");
-            else if (!locationOn()) emit("location","Active la localisation Android pour détecter les appareils BLE.");
-            else emit("idle","Prêt à rechercher");
+            PanelLink selected=LedService.link(current);
+            String data=devices.toString(),report=selected==null?"":selected.report;
+            if(!force&&data.equals(previousFleet)&&current.equals(previousSelection)&&report.equals(previousReport))return;
+            previousFleet=data;
+            previousSelection=current;
+            previousReport=report;
+            emit("fleet",data,current,report);
         });
     }
-
+    @JavascriptInterface public void selectPanel(String address){
+        main.post(()->{
+            if(host.isDestroyed()||!store.addresses().contains(address))return;
+            store.select(address);
+            if(scope!=PanelScope.of(host))host.changePanel();else status();
+        });
+    }
+    @JavascriptInterface public void renamePanel(String address,String name){
+        main.post(()->{store.rename(address,name);status();});
+    }
+    @JavascriptInterface public void mutePanel(String address,boolean muted){
+        main.post(()->{
+            if(!store.addresses().contains(address))return;
+            Routine.power(PanelScope.forAddress(host,address),!muted);
+            status();
+        });
+    }
+    @JavascriptInterface public void setConnection(String address,boolean on){
+        main.post(()->{
+            store.enable(address,on);
+            LedService.configure(host,address);
+            status();
+        });
+    }
+    @JavascriptInterface public void forget(String address){
+        main.post(()->{
+            if(!store.addresses().contains(address))return;
+            PanelScope old=PanelScope.forAddress(host,address);
+            store.forget(address);
+            LedService.configure(host,address);
+            PanelScope current=PanelScope.of(host);
+            if(old!=current)PanelScope.retire(old);
+            if(scope!=current)host.changePanel();else status();
+        });
+    }
+    @JavascriptInterface public void test(String address){
+        main.post(()->{PanelLink p=LedService.link(address);if(p!=null)p.test();});
+    }
     @JavascriptInterface public void location() {
         main.post(() -> host.startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)));
     }
@@ -72,36 +123,60 @@ final class Panel {
     }
     @JavascriptInterface public void search() { main.post(this::begin); }
     @JavascriptInterface public void cancel() { main.post(() -> stop("Recherche arrêtée")); }
-    @JavascriptInterface public void disconnect(){main.post(()->{LedService.pause(host,false);status();});}
-    @JavascriptInterface public void forget(){main.post(()->{LedService.pause(host,true);status();});}
-    @JavascriptInterface public void resume(){
-        main.post(()->{String a=prefs.getString("address","");if(!a.isEmpty()){stop("Recherche terminée");LedService.select(host,a);status();}});
-    }
-    @JavascriptInterface public void test(){LedService.test();}
     private PanelText renderer;
     private PanelProfile previewProfile=PanelProfile.DEFAULT;
     @JavascriptInterface public String dimensions(){
-        PanelProfile p=PanelProfile.identify(prefs.getInt("type",PanelProfile.DEFAULT.type));
+        PanelProfile p=PanelProfile.stored(store.type(store.selected()));
         previewProfile=p==null?PanelProfile.DEFAULT:p;
         return previewProfile.width+"x"+previewProfile.height;
+    }
+    // A format sample never changes previewProfile, preferences or the radio.
+    @JavascriptInterface public String example(int type,String label){
+        PanelProfile p=PanelProfile.stored(type);
+        if(p==null)return "";
+        if(renderer==null)renderer=new PanelText(host);
+        return android.util.Base64.encodeToString(renderer.message(label,0xffffff,40,p),android.util.Base64.NO_WRAP);
+    }
+    @JavascriptInterface public String fitArt(String bits){
+        PanelArt art=PanelArt.read(bits);
+        return art==null?"":art.fit(previewProfile);
+    }
+    @JavascriptInterface public String previewArt(String bits){
+        PanelArt art=PanelArt.read(bits);
+        if(art==null)return "";
+        return android.util.Base64.encodeToString(art.frame(0xffffff,40,previewProfile),android.util.Base64.NO_WRAP);
     }
     @JavascriptInterface public String preview(String text){
         if(renderer==null)renderer=new PanelText(host);
         return android.util.Base64.encodeToString(renderer.message(text,0xffffff,50,previewProfile),android.util.Base64.NO_WRAP);
     }
     @JavascriptInterface public int speed(){return prefs.getInt("speed",40);}
-    @JavascriptInterface public int nightLevel(){return prefs.getInt("night",1);}
-    @JavascriptInterface public void display(String color,int day,int night,double speed){
-        if(!color.matches("#[a-fA-F0-9]{6}")||day<1||day>100||night<1||night>100)return;
-        prefs.edit().putInt("color",android.graphics.Color.parseColor(color)).putInt("day",day)
-            .putInt("night",night).putInt("speed",Math.max(1,Math.min(100,(int)Math.round(50*speed)))).apply();
+    static double nightLevel(SharedPreferences prefs){
+        return NightLight.level(prefs.getInt("night",1),prefs.getInt("nightDivisor",NightLight.DEFAULT_DIVISOR));
+    }
+    static SharedPreferences.Editor nightSettings(SharedPreferences.Editor editor,double level){
+        return editor.putInt("night",Math.max(1,(int)level)).putInt("nightDivisor",NightLight.divisor(level));
+    }
+    @JavascriptInterface public double nightLevel(){return nightLevel(prefs);}
+    @JavascriptInterface public void nightTest(boolean start){
+        String address=store.selected();
+        main.post(()->{PanelLink p=LedService.link(address);if(p!=null)p.nightTest(start);});
+    }
+    @JavascriptInterface public int nightTestSeconds(){
+        PanelLink p=LedService.link(store.selected());
+        return p==null?0:p.nightTestSeconds();
+    }
+    @JavascriptInterface public void display(String color,int day,double night,double speed){
+        if(!color.matches("#[a-fA-F0-9]{6}")||day<1||day>100||!NightLight.valid(night))return;
+        nightSettings(prefs.edit(),night).putInt("color",android.graphics.Color.parseColor(color)).putInt("day",day)
+            .putInt("speed",Math.max(1,Math.min(100,(int)Math.round(50*speed)))).apply();
         LedService.changed();
     }
     void denied() { emit("denied","Autorise la localisation pour la recherche BLE dans les permissions de Pixel Studio."); }
 
     void begin() {
-        if (scan != null || LedService.automatic(host) || host.isDestroyed()) return;
-        if (adapter == null) { status(); return; }
+        if (scan != null || host.isDestroyed()) return;
+        if (adapter == null) { emit("idle","Bluetooth LE indisponible"); return; }
         if (!adapter.isEnabled()) {
             host.startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),ENABLE);
             return;
@@ -110,7 +185,7 @@ final class Panel {
             host.requestPermissions(new String[]{LOCATION},PERMISSION);
             return;
         }
-        if (!locationOn()) { status(); return; }
+        if (!locationOn()) { emit("location","Active la localisation Android pour détecter les appareils BLE."); return; }
         scanner = adapter.getBluetoothLeScanner();
         if (scanner == null) { emit("idle","Scanner indisponible. Réessaie dans un instant."); return; }
         found.clear();
@@ -123,14 +198,27 @@ final class Panel {
                 if (scan != this) return;
                 BluetoothDevice device = result.getDevice();
                 String address = device.getAddress();
+                if(store.addresses().contains(address))return;
                 ScanRecord record = result.getScanRecord();
                 String name = record == null ? null : record.getDeviceName();
                 if (name == null) name = device.getName();
                 if (name == null && found.containsKey(address)) return;
-                found.put(address,device);
+                PanelProfile candidate=PanelProfile.candidate(name,null);
+                if(record!=null && candidate==null){
+                    android.util.SparseArray<byte[]> data=record.getManufacturerSpecificData();
+                    for(int i=0;data!=null&&i<data.size()&&candidate==null;i++)
+                        candidate=PanelProfile.candidate(name,data.valueAt(i));
+                }
+                boolean cool=name!=null&&name.startsWith("CoolLEDX");
+                if(cool && candidate==null && found.containsKey(address)&&found.get(address)>0)return;
                 boolean service = record != null && record.getServiceUuids() != null &&
                         record.getServiceUuids().contains(new ParcelUuid(uuid("00fa")));
-                emit("device",address,name==null?"Sans nom":name,String.valueOf(result.getRssi()),String.valueOf(service));
+                // Never send an iPixel handshake to an unrecognized BLE peripheral.
+                boolean ipixel=name!=null&&name.matches("(?i).*(LED_BLE|ipixel|ACT1033).*");
+                int key=candidate!=null?candidate.type:!cool&&(ipixel||service)?0:-1;
+                found.put(address,key);
+                emit("device",address,name==null?"Sans nom":name,String.valueOf(result.getRssi()),
+                        String.valueOf(service),String.valueOf(key),candidate==null?"":candidate.family()+" · "+candidate.size());
             }
         };
         try {
@@ -150,11 +238,16 @@ final class Panel {
     static UUID uuid(String id) {
         return UUID.fromString("0000"+id+"-0000-1000-8000-00805f9b34fb");
     }
-    @JavascriptInterface public void connect(String address) {
+    @JavascriptInterface public void connect(String address,int key) {
         main.post(() -> {
-            if (LedService.automatic(host) || host.isDestroyed() || !found.containsKey(address)) return;
+            if (store.addresses().contains(address) || host.isDestroyed() || key<0 || !Integer.valueOf(key).equals(found.get(address))) return;
             stop("Recherche terminée");
-            LedService.select(host,address);
+            store.add(address,key);
+            PanelScope current=PanelScope.of(host);
+            Routine.schedule(current);
+            LedService.configure(host,address);
+            if(scope!=current){host.changePanel();return;}
+            emit("added",address);
             status();
         });
     }

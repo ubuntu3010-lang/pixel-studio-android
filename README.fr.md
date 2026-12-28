@@ -2,13 +2,50 @@
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[Télécharger l’APK Android signée · 0.31](https://github.com/ubuntu3010-lang/pixel-studio-android/raw/refs/heads/main/downloads/PixelStudio-0.31.apk)** · [SHA-256](SHA256SUMS)
+**[Télécharger l’APK Android signée · 1.0 alpha 18](downloads/PixelStudio-1.0-alpha.18.apk)** · [SHA-256](SHA256SUMS)
 
-Installe l’APK sur le téléphone Android et ouvre Pixel Studio Community une première fois. Dans **Réglages → Langue**, le globe donne accès à dix langues, dont le chinois simplifié. Par défaut, l’application suit la langue du téléphone et utilise l’anglais si elle ne la connaît pas. Les textes saisis restent dans leur langue d’origine. Certaines indications techniques restent en français.
+Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son écran est verrouillé. Tu peux lancer un minuteur sur un panneau pendant qu’un autre suit son planning. Chacun conserve son mode, sa luminosité et ses réglages de notifications.
 
-Un téléphone Android pilote un panneau LED iPixel par Bluetooth, même écran verrouillé. Le planning tourne sur le téléphone. Une fois l’application installée, le PC peut rester éteint.
+- **Direct** permet d’afficher l’heure, de lancer un minuteur ou un chronomètre, de compter les points, d’envoyer un message et de dessiner.
+- **Programme** automatise la météo, l’emploi du temps, les rappels et l’horloge de nuit. Tu choisis les notifications Android ou iPhone à afficher.
+
+Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et le planning fonctionnent hors ligne. La météo nécessite une connexion Internet.
+
+**Compatibilité de la version alpha** · Essais sur Android 7 avec un iPixel Color ACT1033 (64 × 16). Le pilotage simultané de plusieurs panneaux a été testé en simulation. Les pilotes iDotMatrix et CoolLEDX sont expérimentaux.
 
 ![Deux exemples de l'horloge sur une grille de 64 × 16 pixels](docs/horloge.png)
+
+## Piloter chaque panneau séparément
+
+Le premier onglet affiche **Direct** ou **Programme**. Le mode se choisit uniquement dans **Réglages → Mode actif**. Le planning et les réglages sont conservés. Quand tu passes à Programme, les compteurs se mettent en pause. Reviens dans Direct et touche **Reprendre** pour continuer.
+
+Dans **Panneaux**, touche le panneau à piloter. Une coche indique ta sélection. Touche à nouveau sa ligne pour le renommer ou gérer sa connexion. Chaque panneau conserve son mode, ses compteurs, ses dessins, ses horaires, sa luminosité, ses notifications et son état d’allumage. Tu peux lancer un minuteur sur un panneau pendant que l’autre suit son programme. Les panneaux supplémentaires démarrent en Direct. La langue, le thème et le jumelage des téléphones restent communs. Le nombre de connexions simultanées dépend du téléphone. Les essais à plusieurs panneaux sont simulés.
+
+## Panneaux Bluetooth compatibles
+
+Dans **Panneaux → Aperçu des formats**, compare l’horloge, un message et le score sur dix formats sans interrompre le panneau. Le rendu adapte la taille des chiffres et place les secondes en dessous sur les petits écrans hauts. Un message peut tenir sur deux lignes avant de devoir défiler. La grille du dessin suit les dimensions utilisables. Le modèle 64 × 20 accepte 16 lignes de contenu. Les anciens dessins 64 × 16 gardent leurs proportions et leur fichier d’origine jusqu’à la première modification.
+
+- iPixel Color communique sa taille à la synchronisation. Seul l’ACT1033 de 64 × 16 a été testé sur matériel.
+- [iDotMatrix](https://github.com/arfipod/open-idotmatrix/blob/main/docs/PROTOCOL.md) est expérimental. Vérifie que le modèle `IDM-` mesure bien 32 × 32 avant de confirmer. Le nom Bluetooth ne suffit pas à connaître sa taille. Le réglage matériel de luminosité démarre à 5 %.
+- [CoolLEDX](https://github.com/UpDryTwist/coolledx-driver) est expérimental. Le panneau doit annoncer 16 lignes et 32 à 248 colonnes par multiples de huit. Chaque canal de couleur est binaire, ce qui limite les couleurs et la gradation de nuit. Il faut une caractéristique FFF1 avec réponse et une taille de paquet Bluetooth suffisante.
+
+Les deux pilotes gèrent l’affichage fixe, le défilement, l’alimentation et la luminosité. Les tests comparent les trames à des références et simulent les écrans. Une écriture Bluetooth réussie ne garantit pas l’affichage physique.
+
+## Sauvegarde et reconnexion
+
+Ouvre **Réglages → Sauvegarde → Exporter** et choisis un dossier privé. Pixel Studio relit le fichier JSON après écriture. Le fichier contient le planning, les vacances, les catégories et leurs textes, les priorités, la ville et ses coordonnées, la langue, le thème, les réglages LED, le dessin en cours, les préférences de notification et les filtres des applications. Il est lisible en clair. Ne le joins jamais à un rapport public.
+
+**Importer** vérifie le fichier et recalcule les horaires avant d’afficher un aperçu. **Restaurer** remplace les réglages indiqués. Exporte ta configuration actuelle avant de la remplacer. Les jumelages, les autorisations, les sources actives, les alertes reçues, le mode et les compteurs en cours ne sont pas transférés. Sur un nouveau téléphone, reconnecte le panneau et active les sources voulues.
+
+Au démarrage, le panneau mémorisé a la priorité sur la reconnexion automatique de l’iPhone pendant 8,5 secondes au maximum. Si la connexion tarde, **Panneaux → Reconnecter le panneau** relance la tentative sans oublier l’appareil.
+
+## Notifications et rappels Android
+
+Aucun iPhone requis. Dans **Réglages → Mode actif**, choisis **Programme**. Ouvre **Réglages → Android → Ce téléphone** et coche **Notifications**, **Rappels** ou les deux. Les deux options sont désactivées par défaut. Le bouton **Ouvrir les réglages Android** permet d’accorder ou de retirer à Pixel Studio l’accès aux notifications du téléphone. Cette autorisation donne un accès étendu à leur contenu.
+
+**Autre téléphone** (expérimental) — Installe cette version sur les deux Android, active Programme et jumelle les téléphones en Bluetooth. Dans **Réglages → Android → Autre téléphone**, choisis **Recevoir ici** sur le pilote du bandeau et **Envoyer d’ici** sur l’autre appareil. Sélectionne le téléphone de confiance et les mêmes types d’alertes de chaque côté, puis confirme. Seul l’émetteur a besoin de l’accès aux notifications. L’identité de l’app, les champs autorisés et les titres des rappels passent par Bluetooth. Pour couper la liaison, touche **Arrêter** de chaque côté. Le transfert physique entre deux Android reste à valider.
+
+Seules les nouvelles alertes sont traitées. Un rappel doit produire une notification pour que son titre apparaisse. La reconnaissance utilise la catégorie Android et certaines applications de tâches et de calendrier. Les autres alertes suivent les règles des notifications ordinaires. Dans **Réglages → Notifications**, choisis les champs et les applications autorisées. Les listes Android et iPhone sont indépendantes. Le texte est visible par tous sur le panneau pendant 30 secondes au maximum. Aucun historique des alertes n’est enregistré.
 
 ## Ce que le panneau affiche
 
@@ -21,10 +58,10 @@ La nuit et pendant les cours, les notifications restent masquées. Le bouton d�
 
 ## Premier essai
 
-1. Dans **Studio → Simulation**, choisir une date et déplacer le curseur. Cette simulation ne commande pas les LED.
+1. Activer **Programme** dans **Réglages → Mode actif**. Dans **Studio → Simulation**, choisir une date et déplacer le curseur. Cette simulation ne commande pas les LED.
 2. Dans **Planning → Modifier**, remplacer la semaine fictive et ajouter les vacances. Pour alterner deux matières, utiliser par exemple `Dessin (A) / Musique (B)`. La semaine du lundi 3 janvier 2000 sert de repère B.
 3. Dans **Réglages → Catégories**, choisir les contenus et leurs horaires. **Priorités** détermine lequel s’affiche en cas de chevauchement.
-4. Alimenter le panneau et fermer les autres applications qui le pilotent. Dans **Réglages → Bandeau LED**, rechercher puis sélectionner le panneau. Sur Android 7, la détection Bluetooth LE nécessite la localisation.
+4. Alimenter le panneau et fermer les autres applications qui le pilotent. Dans **Panneaux**, rechercher puis sélectionner le panneau. Sur Android 7, la détection Bluetooth LE nécessite la localisation.
 5. Pour les alertes facultatives, suivre **Réglages → iPhone → Guide de connexion**, puis choisir les apps et les champs dans **Notifications**.
 
 ### Météo et fuseau horaire
@@ -45,7 +82,7 @@ La dernière commande est facultative et nécessite un appareil de test autoris�
 
 ## Compatibilité et limites
 
-Le projet cible Android 7 et un panneau ACT1033 de 64 × 16 LED. Les autres tailles reconnues par [PanelProfile.java](src/fr/pixelstudio/community/PanelProfile.java) ont uniquement été simulées. Les Android récents et les autres protocoles Bluetooth restent à valider. Une liaison interrompue peut laisser la dernière image affichée. L’horloge à la seconde est prévue pour un téléphone alimenté sur secteur.
+Le projet cible Android 7 et un panneau ACT1033 de 64 × 16 LED. Les autres tailles reconnues par [PanelProfile.java](src/fr/pixelstudio/community/PanelProfile.java) ont uniquement été simulées. Les versions récentes d’Android restent à valider. Une liaison interrompue peut laisser la dernière image affichée. L’horloge à la seconde est prévue pour un téléphone alimenté sur secteur.
 
 La version présentée ici utilise un planning d’exemple. Les tests locaux couvrent notamment une année de transitions, les priorités, les notifications simulées, la mise en page des caractères et l’encodage des trames. Ils ne remplacent pas un essai du matériel.
 

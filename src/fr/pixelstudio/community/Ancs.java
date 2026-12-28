@@ -11,6 +11,9 @@ final class Ancs {
         boolean remindersEnabled();
         int fields(String app,String name);
         void display(int id,String app,String label);
+        default void details(int id,String app,int fields,String name,String title,String body){
+            display(id,app,composeFields(fields,name,title,body));
+        }
         void remove(int id);
         void invalid();
         void complete();
@@ -129,12 +132,16 @@ final class Ancs {
     private void compose(String body){
         int allowed=selected&sink.fields(app,name);
         if(allowed==0){finish();return;}
+        sink.details(current,app,allowed,name,title,body);
+        finish();
+    }
+    static String composeFields(int allowed,String name,String title,String body){
         String text=(allowed&APP)!=0?name:"";
         if((allowed&TITLE)!=0 && title!=null&&!title.isEmpty())
             text+=text.isEmpty()?title:" · "+title;
         if((allowed&MESSAGE)!=0 && !body.isEmpty())
             text+=text.isEmpty()?body:" · "+body;
-        show(text.isEmpty()?"Notification iPhone":text);
+        return text.isEmpty()?"Notification iPhone":text;
     }
     private static String clean(String value){
         return value.replaceAll("[\\p{Cntrl}\\u202A-\\u202E\\u2066-\\u2069]"," ").trim();

@@ -27,7 +27,7 @@ final class AppFilters {
     static boolean enabled(Context c,String id){
         SharedPreferences p=prefs(c);
         String k=key(id);
-        return p.getBoolean("allow:"+k,initial.containsKey(k)||p.getBoolean("future",true));
+        return p.getBoolean("allow:"+k,initial.containsKey(k)||p.getBoolean(k.startsWith("android:")?"androidFuture":"future",true));
     }
     static synchronized boolean accept(Context c,String id,String name){
         String k=key(id);
@@ -50,24 +50,32 @@ final class AppFilters {
         }
         return all;
     }
-    static synchronized String list(Context c){
+    static synchronized String list(Context c,boolean local){
         JSONArray rows=new JSONArray();
-        for(Map.Entry<String,String> e:apps(c).entrySet())
+        for(Map.Entry<String,String> e:apps(c).entrySet())if(e.getKey().startsWith("android:")==local)
             rows.put(new JSONArray().put(e.getKey()).put(e.getValue()).put(enabled(c,e.getKey())));
-        return new JSONArray().put(prefs(c).getBoolean("future",true)).put(rows).toString();
+        return new JSONArray().put(prefs(c).getBoolean(local?"androidFuture":"future",true)).put(rows).toString();
     }
     static synchronized boolean set(Context c,String id,boolean allow){
         SharedPreferences.Editor edit=prefs(c).edit();
-        if("@all".equals(id)){
-            for(String key:apps(c).keySet())edit.putBoolean("allow:"+key,allow);
-            edit.putBoolean("future",allow);
-        }else if("@future".equals(id))edit.putBoolean("future",allow);
+        boolean local=id.startsWith("android:");
+        String future=local?"androidFuture":"future";
+        if("@all".equals(id)||"android:@all".equals(id)){
+            for(String key:apps(c).keySet())if(key.startsWith("android:")==local)edit.putBoolean("allow:"+key,allow);
+            edit.putBoolean(future,allow);
+        }else if("@future".equals(id)||"android:@future".equals(id))edit.putBoolean(future,allow);
         else if(apps(c).containsKey(id))edit.putBoolean("allow:"+id,allow);
         else return false;
         boolean ok=edit.commit();
         revision++;
-        Iphone.filtersChanged();
+        PanelScope.of(c).alerts.filtersChanged(c);
         return ok;
     }
-    static synchronized void clear(Context c){prefs(c).edit().clear().apply();revision++;}
+    static synchronized void forgetApple(Context c){
+        SharedPreferences.Editor edit=prefs(c).edit();
+        for(String key:prefs(c).getAll().keySet())
+            if((key.startsWith("allow:")||key.startsWith("name:"))&&!key.contains(":android:"))edit.remove(key);
+        edit.apply();
+        revision++;
+    }
 }

@@ -7,8 +7,34 @@ build/
 *.p12
 local.properties
 *.log
-# Rebuilt from the user's default timetable
+# Generated from the fictional example
 assets/lessons.json
 assets/transitions.json
 
 node_modules/
+
+# Personal exports, screenshots, local devices, credentials and editor state
+Pixel-Studio-*.json
+*.logcat
+*.heic
+*.HEIC
+*.hprof
+*.trace
+*.pfx
+*.key
+*.mobileprovision
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+*.bak
+*.zip
+/private/
+/backups/
+/screenshots/
+/local/
+/captures/
+/outputs/
+/work/
+!downloads/PixelStudio-1.0-alpha.18.apk
