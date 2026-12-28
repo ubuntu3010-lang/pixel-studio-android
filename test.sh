@@ -25,6 +25,7 @@ javac -cp build/tests -d build/tests src/fr/pixelstudio/community/AndroidAlert.j
 java -ea -cp build/tests fr.pixelstudio.community.AndroidAlertTest
 javac -d build/tests src/fr/pixelstudio/community/LinkPolicy.java tests/LinkPolicyTest.java
 java -ea -cp build/tests fr.pixelstudio.community.LinkPolicyTest
+bash tests/test-ble.sh
 javac -cp build/tests -d build/tests src/fr/pixelstudio/community/NightLight.java tests/NightLightTest.java
 java -ea -cp build/tests fr.pixelstudio.community.NightLightTest
 javac -cp build/tests -d build/tests src/fr/pixelstudio/community/RelayEvent.java tests/RelayEventTest.java

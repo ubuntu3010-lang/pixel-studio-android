@@ -14,6 +14,15 @@ public class LinkPolicyTest {
         assert LinkPolicy.connectionTimeout(0)==12000&&LinkPolicy.connectionTimeout(2)==16000;
         assert LinkPolicy.discoveryTimeout(0)==15000;
         assert LinkPolicy.discoveryTimeout(1)-LinkPolicy.discoveryDelay(1)>30000;
+        assert LinkPolicy.DISCONNECT_GRACE_MS<1000*LinkPolicy.retrySeconds(0);
+        LinkPolicy.Recovery first=new LinkPolicy.Recovery(),second=new LinkPolicy.Recovery();
+        first.failedIdentification();
+        assert !first.take();
+        first.failedIdentification();
+        assert first.pending()&&!second.pending();
+        assert first.take()&&!first.take();
+        first.failedIdentification();first.reset();first.failedIdentification();
+        assert !first.pending();
         int previous=0;
         for(int i=0;i<1000;i++){
             int delay=LinkPolicy.retrySeconds(i);

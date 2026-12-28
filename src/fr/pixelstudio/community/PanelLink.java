@@ -32,12 +32,16 @@ final class PanelLink {
     void start(long delay){later(delay);}
     void dispose(){active=false;close();ui.removeCallbacksAndMessages(null);}
     void radio(int state){
-        if(state==BluetoothAdapter.STATE_ON){retries=0;later(1500);}
+        if(state==BluetoothAdapter.STATE_ON){retries=0;recovery.reset();later(1500);}
         if(state==BluetoothAdapter.STATE_TURNING_OFF||state==BluetoothAdapter.STATE_OFF){
             close();status="Bluetooth désactivé";
         }
     }
     private final BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
+    private final LinkPolicy.Recovery recovery=new LinkPolicy.Recovery();
+    private boolean identifying,discovering;
+    private BluetoothGatt retiring;
+    private final Runnable releaseOld=this::releaseRetiring;
     private BluetoothGatt link;
     private BluetoothLeScanner scanner;
     private ScanCallback probe;
@@ -78,9 +82,7 @@ final class PanelLink {
     private long demoUntil;
     private String timeoutReason="Délai dépassé";
     private final Runnable connect=this::open, timeout=()->fail(timeoutReason);
-    private boolean uiPending;
     private void later(long delay){
-        uiPending=true;
         ui.removeCallbacks(connect);
         ui.postDelayed(connect,delay);
     }
@@ -91,13 +93,13 @@ final class PanelLink {
         ui.postDelayed(timeout,ms);
     }
     private void open(){
-        uiPending=false;
         if(!active||link!=null||probe!=null)return;
+        releaseRetiring();
         if(adapter==null||!adapter.isEnabled()){status="Bluetooth désactivé";return;}
         if(!BluetoothAdapter.checkBluetoothAddress(address)){unsupported("adresse");return;}
         // After a timeout, refresh Android's BLE discovery for this device only.
         // Never silently switch to a different panel. Keep direct GATT as fallback.
-        if(retries>0&&probeSaved(address))return;
+        if(!recovery.pending()&&retries>0&&probeSaved(address))return;
         connectSaved();
     }
     private boolean probeSaved(String address){
@@ -137,22 +139,39 @@ final class PanelLink {
         if(!active||link!=null||probe!=null)return;
         status="Connexion…";
         try{
-            link=adapter.getRemoteDevice(address).connectGatt(owner,false,callback,BluetoothDevice.TRANSPORT_LE);
-            if(link==null)fail("Connexion impossible");else deadline(LinkPolicy.connectionTimeout(retries));
+            boolean background=recovery.take();
+            if(background)Log.i(TAG,"Reprise automatique Android après identification bloquée");
+            link=adapter.getRemoteDevice(address).connectGatt(owner,background,callback,BluetoothDevice.TRANSPORT_LE);
+            if(link==null)fail("Connexion impossible");
+            else deadline(background?LinkPolicy.AUTO_CONNECT_MS:LinkPolicy.connectionTimeout(retries));
         }catch(RuntimeException e){fail("Bluetooth indisponible");}
     }
     private void fail(String why){
-        close();
+        boolean stalled=identifying;
+        if(stalled)recovery.failedIdentification();
+        close(stalled);
         if(!active)return;
         int seconds=LinkPolicy.retrySeconds(retries++);
+        if(recovery.pending()){
+            seconds=Math.max(seconds,LinkPolicy.RECOVERY_PAUSE_SECONDS);
+            Log.w(TAG,"Identification bloquée · Reprise ciblée du panneau");
+        }
         status=why+" · Nouvel essai dans "+seconds+" s";
         Log.w(TAG,status);
         later(1000*seconds);
     }
-    private void close(){
+    private void releaseRetiring(){
+        ui.removeCallbacks(releaseOld);
+        BluetoothGatt old=retiring;
+        retiring=null;
+        if(old!=null)try{old.close();}catch(RuntimeException ignored){}
+    }
+    private void close(){close(false);}
+    private void close(boolean waitForDisconnect){
+        releaseRetiring();
         stopProbe();
         tickAfter(0);
-        uiPending=false;
+        identifying=discovering=false;
         ui.removeCallbacks(timeout);ui.removeCallbacks(connect);
         ui.removeCallbacks(endDemo);
         demoUntil=0;
@@ -163,8 +182,10 @@ final class PanelLink {
         profile=null;wire=null;packets.clear();payloadSize=20;
         if(cpu.isHeld())cpu.release();
         if(old!=null){
-            try{old.disconnect();}catch(RuntimeException ignored){}
-            try{old.close();}catch(RuntimeException ignored){}
+            retiring=old;
+            try{old.disconnect();}catch(RuntimeException ignored){waitForDisconnect=false;}
+            if(waitForDisconnect)ui.postDelayed(releaseOld,LinkPolicy.DISCONNECT_GRACE_MS);
+            else releaseRetiring();
         }
     }
     private void post(BluetoothGatt g,Runnable action){
@@ -172,19 +193,29 @@ final class PanelLink {
     }
     private final BluetoothGattCallback callback=new BluetoothGattCallback(){
         public void onConnectionStateChange(BluetoothGatt g,int code,int state){
+            if(state==BluetoothProfile.STATE_DISCONNECTED)
+                ui.post(()->{if(g==retiring)releaseRetiring();});
             post(g,()->{
                 if(code!=0||state==BluetoothProfile.STATE_DISCONNECTED){fail("Liaison interrompue ("+code+")");return;}
-                if(state==BluetoothProfile.STATE_CONNECTED){
+                if(state==BluetoothProfile.STATE_CONNECTED&&!identifying&&!ready){
+                    identifying=true;
                     status="Identification du panneau…";
                     Log.i(TAG,"Liaison établie, identification du panneau");
-                    deadline(LinkPolicy.discoveryTimeout(retries),"Identification incomplète");
-                    ui.postDelayed(()->post(g,()->{if(!g.discoverServices())fail("Services indisponibles");}),
+                    int limit=LinkPolicy.discoveryTimeout(retries);
+                    if(owner.getSystemService(BatteryManager.class).isCharging())cpu.acquire(limit+2000);
+                    deadline(limit,"Identification incomplète");
+                    ui.postDelayed(()->post(g,()->{
+                        discovering=true;
+                        if(!g.discoverServices())fail("Services indisponibles");
+                    }),
                         LinkPolicy.discoveryDelay(retries));
                 }
             });
         }
         public void onServicesDiscovered(BluetoothGatt g,int code){
             post(g,()->{
+                if(!discovering)return;
+                discovering=false;
                 if(code!=0){fail("Erreur de découverte");return;}
                 BluetoothGattService srv=g.getService(Panel.uuid("00fa"));
                 report=Panel.inventory(g.getServices());
@@ -256,10 +287,16 @@ final class PanelLink {
             });
         }
     };
+    private void identified(){
+        identifying=false;
+        recovery.reset();
+        ready=true;retries=0;
+        if(cpu.isHeld())cpu.release();
+    }
     private void driverReady(){
         ui.removeCallbacks(timeout);
         status="Connecté · "+profile.size()+" · "+profile.family()+" · expérimental";
-        ready=true;retries=0;
+        identified();
         Log.i(TAG,profile.family()+" GATT "+profile.size());
         update();
     }
@@ -308,7 +345,7 @@ final class PanelLink {
             profile=PanelProfile.identify(result);
             if(profile==null){unsupported("type iPixel 0x"+Integer.toHexString(result)+" non pris en charge");return;}
             store.identified(address,profile.type);
-            ready=true;retries=0;
+            identified();
             status="Connecté · "+profile.size()+(profile==PanelProfile.DEFAULT?"":" · expérimental");
             Log.i(TAG,"iPixel "+profile.size()+" confirmé");
         }else if(cmd==0?(result!=3&&result!=1):result!=1){fail("Commande refusée ("+result+")");return;}

@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh.md) · [Français](README.fr.md)
 
-**[Download the signed Android APK · 1.0 alpha 18](downloads/PixelStudio-1.0-alpha.18.apk)** · [SHA-256](SHA256SUMS)
+**[Download the signed Android APK · 1.0 alpha 19](downloads/PixelStudio-1.0-alpha.19.apk)** · [SHA-256](SHA256SUMS)
 
 Control Bluetooth LED panels from an Android phone, even when the phone is locked. Run a countdown on a classroom display while a second panel follows a daily schedule. Each panel keeps its own mode, brightness, and notification settings.
 
@@ -37,7 +37,9 @@ Choose **Settings → Backup → Export** and pick a private folder. The app rea
 
 **Import** checks the file and rebuilds the schedule before showing a preview. Export the current settings before choosing **Restore** to replace them. Bluetooth pairings, permissions, active sources, received alerts, mode and running timers do not transfer. Reconnect devices and enable sources separately on a new phone.
 
-The saved panel gets up to 8.5 seconds to connect before automatic iPhone reconnection starts. Retry from **Panels** without forgetting the panel.
+The saved panel gets up to 8.5 seconds to connect before automatic iPhone reconnection starts.
+
+Starting with 1.0-alpha.19, if Bluetooth connects but panel identification fails twice, Pixel Studio asks Android to reconnect that panel in the background. If Android cannot establish the link within 35 seconds, direct retries resume. Bluetooth stays on for other devices. A manually paused panel stays paused until you reconnect it from **Panels**.
 
 ## Android notifications and reminders
 

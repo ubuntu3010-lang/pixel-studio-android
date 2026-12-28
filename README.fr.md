@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[Télécharger l’APK Android signée · 1.0 alpha 18](downloads/PixelStudio-1.0-alpha.18.apk)** · [SHA-256](SHA256SUMS)
+**[Télécharger l’APK Android signée · 1.0 alpha 19](downloads/PixelStudio-1.0-alpha.19.apk)** · [SHA-256](SHA256SUMS)
 
 Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son écran est verrouillé. Tu peux lancer un minuteur sur un panneau pendant qu’un autre suit son planning. Chacun conserve son mode, sa luminosité et ses réglages de notifications.
 
@@ -37,7 +37,9 @@ Ouvre **Réglages → Sauvegarde → Exporter** et choisis un dossier privé. Pi
 
 **Importer** vérifie le fichier et recalcule les horaires avant d’afficher un aperçu. **Restaurer** remplace les réglages indiqués. Exporte ta configuration actuelle avant de la remplacer. Les jumelages, les autorisations, les sources actives, les alertes reçues, le mode et les compteurs en cours ne sont pas transférés. Sur un nouveau téléphone, reconnecte le panneau et active les sources voulues.
 
-Au démarrage, le panneau mémorisé a la priorité sur la reconnexion automatique de l’iPhone pendant 8,5 secondes au maximum. Si la connexion tarde, **Panneaux → Reconnecter le panneau** relance la tentative sans oublier l’appareil.
+Au démarrage, le panneau mémorisé a la priorité sur la reconnexion automatique de l’iPhone pendant 8,5 secondes au maximum.
+
+Depuis la version 1.0-alpha.19, si la liaison Bluetooth s’établit mais que deux tentatives d’identification échouent, Pixel Studio demande à Android de reconnecter ce panneau en arrière-plan. Si la liaison ne se rétablit pas dans les 35 secondes, les essais directs reprennent. Le Bluetooth du téléphone reste actif. Une connexion suspendue manuellement reste en pause jusqu’à ce que tu choisisses **Panneaux → Reconnecter le panneau**.
 
 ## Notifications et rappels Android
 
