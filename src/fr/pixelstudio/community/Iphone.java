@@ -63,11 +63,11 @@ public final class Iphone extends Service implements Ancs.Sink {
     private void notice(){
         LedService.changed();
         if(closed)return;
-        Notification n=new Notification.Builder(this).setSmallIcon(android.R.drawable.stat_notify_chat)
+        Notification n=Platform.notice(this,"iphone","iPhone").setSmallIcon(android.R.drawable.stat_notify_chat)
           .setContentTitle("Pixel Studio · iPhone").setContentText(Strings.tr(status))
           .setContentIntent(PendingIntent.getActivity(this,41,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE))
           .setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_SECRET).setShowWhen(false).build();
-        startForeground(41,n);
+        Platform.foreground(this,41,n,"iphone");
     }
     private void state(String value){status=value;notice();}
     private void timeout(long ms){ui.removeCallbacks(expire);if(ms>0)ui.postDelayed(expire,ms);}
@@ -75,17 +75,27 @@ public final class Iphone extends Service implements Ancs.Sink {
     static SharedPreferences prefs(Context c){return c.getApplicationContext().getSharedPreferences("iphone",0);}
     static void resume(Context c){
         if(PanelScope.hasProgram(c)&&!running && prefs(c).getBoolean("auto",false))
-            c.startService(new Intent(c,Iphone.class).setAction("resume"));
+            Platform.launch(c,new Intent(c,Iphone.class).setAction("resume"),"iphone");
     }
     private boolean automatic, retrying, linked;
     private int attempts;
     private final Runnable restart=()->post(this::advertise);
     private long waitUntil;
     private final Runnable initialLink=()->post(this::waitForPanel);
+    private boolean serviceReady;
     private void startRadios(){
         waitUntil=SystemClock.elapsedRealtime()+LinkPolicy.PANEL_WINDOW_MS;
         ui.removeCallbacks(initialLink);
-        post(this::waitForPanel);
+        post(()->{
+            // Register local services before the outgoing panel is established.
+            // Delay the actual iPhone link and advertisement until the panel window ends.
+            if(automatic&&LedService.automatic(this)&&!LedService.anyReady()&&server==null){
+                BluetoothManager manager=getSystemService(BluetoothManager.class);
+                BluetoothAdapter adapter=manager.getAdapter();
+                if(adapter!=null&&adapter.isEnabled())registerService(manager,adapter);
+            }
+            waitForPanel();
+        });
     }
     private void waitForPanel(){
         int delay=LinkPolicy.phoneDelay(automatic&&LedService.automatic(this),LedService.anyReady(),
@@ -109,7 +119,7 @@ public final class Iphone extends Service implements Ancs.Sink {
         if(advertiser!=null)try{advertiser.stopAdvertising(adv);}catch(RuntimeException ignored){}
         if(server!=null)try{server.close();}catch(RuntimeException ignored){}
         server=null;
-        advertiser=null;
+        advertiser=null;serviceReady=false;
         peer=null;
     }
     private void forget(String reason){
@@ -119,6 +129,7 @@ public final class Iphone extends Service implements Ancs.Sink {
     }
     @Override public int onStartCommand(Intent intent,int flags,int id){
         Strings.init(this);
+        if(!Platform.allowed(this,"iphone")){stopSelf();return START_NOT_STICKY;}
         boolean resume=intent==null||"resume".equals(intent.getAction());
         if(resume && !prefs(this).getBoolean("auto",false)){if(!running)stopSelf();return START_NOT_STICKY;}
         if(intent!=null && "allow".equals(intent.getAction())){
@@ -137,7 +148,7 @@ public final class Iphone extends Service implements Ancs.Sink {
             automatic=prefs(this).getBoolean("auto",false);
             IntentFilter filter=new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
             filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
-            registerReceiver(bond,filter);
+            Platform.listen(this,bond,filter);
             Routine.scheduleAll(this);
             state("Préparation du Bluetooth…");
             if(!automatic)timeout(90000);
@@ -159,6 +170,10 @@ public final class Iphone extends Service implements Ancs.Sink {
             connect();
             if(client==null)return;
         }
+        if(server==null)registerService(manager,a);
+        else if(serviceReady)beginAdvertising();
+    }
+    private void registerService(BluetoothManager manager,BluetoothAdapter a){
         advertiser=a.getBluetoothLeAdvertiser();
         if(advertiser==null){if(automatic)return;end("Annonce Bluetooth indisponible");return;}
         server=manager.openGattServer(this,incoming);
@@ -176,19 +191,17 @@ public final class Iphone extends Service implements Ancs.Sink {
         public void onServiceAdded(int result,BluetoothGattService s){post(()->{
             if(server==null||ready||retrying)return;
             if(result!=0){if(!automatic)end("Service refusé");return;}
-            AdvertiseSettings cfg=new AdvertiseSettings.Builder().setConnectable(true).setTimeout(automatic?0:90000)
-              .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED).build();
-            AdvertiseData data=new AdvertiseData.Builder().addServiceUuid(new ParcelUuid(PIXEL)).build();
-            AdvertiseData scan=new AdvertiseData.Builder().addServiceData(new ParcelUuid(UUID.fromString("0000ffff-0000-1000-8000-00805f9b34fb")),
-                "Pixel Studio".getBytes(java.nio.charset.StandardCharsets.UTF_8)).build();
-            advertiser.startAdvertising(cfg,data,automatic?null:scan,adv);
+            serviceReady=true;
+            if(!automatic||peer!=null)beginAdvertising();
         });}
         public void onCharacteristicReadRequest(BluetoothDevice d,int id,int offset,BluetoothGattCharacteristic ch){
-            post(()->server.sendResponse(d,id,offset==0?0:BluetoothGatt.GATT_INVALID_OFFSET,offset,
-                "Pixel Studio".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            post(()->{if(server!=null)server.sendResponse(d,id,offset==0?0:BluetoothGatt.GATT_INVALID_OFFSET,offset,
+                "Pixel Studio".getBytes(java.nio.charset.StandardCharsets.UTF_8));});
         }
         public void onConnectionStateChange(BluetoothDevice d,int result,int connection){post(()->{
-            if(server==null||retrying)return;
+            if(server==null||retrying||(automatic&&peer==null))return;
+            // Keep panel connections outside the iPhone pairing flow.
+            if(LedService.isPanel(Iphone.this,d.getAddress()))return;
             if(connection==BluetoothProfile.STATE_CONNECTED && result==0){
                 if(automatic){
                     if(!d.equals(peer)){server.cancelConnection(d);return;}
@@ -215,6 +228,15 @@ public final class Iphone extends Service implements Ancs.Sink {
             }else if(d.equals(peer) && client==null)end("iPhone déconnecté");
         });}
     };
+    private void beginAdvertising(){
+            if(linked||ready||server==null||advertiser==null)return;
+            AdvertiseSettings cfg=new AdvertiseSettings.Builder().setConnectable(true).setTimeout(automatic?0:90000)
+              .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED).build();
+            AdvertiseData data=new AdvertiseData.Builder().addServiceUuid(new ParcelUuid(PIXEL)).build();
+            AdvertiseData scan=new AdvertiseData.Builder().addServiceData(new ParcelUuid(UUID.fromString("0000ffff-0000-1000-8000-00805f9b34fb")),
+                "Pixel Studio".getBytes(java.nio.charset.StandardCharsets.UTF_8)).build();
+            advertiser.startAdvertising(cfg,data,automatic?null:scan,adv);
+    }
     private final BroadcastReceiver bond=new BroadcastReceiver(){
         public void onReceive(Context c,Intent i){
             if(BluetoothAdapter.ACTION_STATE_CHANGED.equals(i.getAction())){
@@ -223,7 +245,7 @@ public final class Iphone extends Service implements Ancs.Sink {
                 if(bt==BluetoothAdapter.STATE_TURNING_OFF || bt==BluetoothAdapter.STATE_OFF){
                     retrying=true;resetLink();state("Bluetooth désactivé · Reprise automatique");
                 }else if(bt==BluetoothAdapter.STATE_ON && retrying){
-                    ui.removeCallbacks(restart);startRadios();
+                    ui.removeCallbacks(restart);retrying=false;startRadios();
                 }
                 return;
             }
@@ -280,6 +302,7 @@ public final class Iphone extends Service implements Ancs.Sink {
                     automatic=true;
                     prefs(Iphone.this).edit().putString("peer",peer.getAddress()).putBoolean("auto",true).apply();
                 }
+                android.util.Log.i("PixelSystem","ANCS subscribed");
                 state("iPhone connecté");send();
             }
         });}

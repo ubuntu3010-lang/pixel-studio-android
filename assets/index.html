@@ -78,10 +78,28 @@
 </section></div>
 <h2>Général</h2>
 <section class="group">
+<button class="push" data-route="permissions"><i class="tile preferences"></i><span>Autorisations</span><small id="accessSummary"></small></button>
 <button class="push" data-route="languages"><i class="tile globe"></i><span>Langue</span><small id="languageValue"></small></button>
 <label class="filterRow"><span><i class="tile moon"></i>Mode sombre</span><input id="theme" type="checkbox" role="switch"></label>
 <button class="push" data-route="backup"><i class="tile archive"></i><span>Sauvegarde</span></button></section>
-<p class="note version">Pixel Studio · α18</p>
+<p class="note version">Pixel Studio · α20</p>
+</div>
+<div class="screen" id="permissions" data-title="Autorisations" hidden>
+<section class="group">
+<button class="push" id="permitScan"><i class="tile ble"></i><span>Recherche Bluetooth</span><small id="accessScan"></small></button>
+</section>
+<p class="note" id="accessScanHelp"></p>
+<section class="group">
+<button class="push" id="permitNotify"><i class="tile bell"></i><span>Notifications Pixel Studio</span><small id="accessNotify"></small></button>
+</section>
+<p class="note">Affiche les alertes de Pixel Studio sur ce téléphone. Cet accès ne permet pas de lire les autres apps.</p>
+<div id="preciseRow" hidden>
+<section class="group">
+<button class="push" id="permitExact"><i class="tile clock"></i><span>Alarmes précises</span><small id="accessExact"></small></button>
+</section>
+<p class="note">Sans cette autorisation, Android peut retarder le programme.</p>
+</div>
+<button id="accessDetails" hidden>Ouvrir les permissions</button>
 </div>
 <div class="screen" id="languages" data-title="Langue" hidden><section class="group" id="languageRows"></section></div>
 <div class="screen" id="location" data-title="Ville météo" hidden>
@@ -122,6 +140,7 @@
 </div>
 <div class="screen" id="androidRemote" data-title="Autre téléphone" hidden>
 <p class="note" id="remoteConflict" hidden></p>
+<button id="peerPermission" hidden>Autoriser le Bluetooth</button>
 <div id="linkSetup">
 <div class="tabs" id="linkRoles"><button id="receiveHere">Recevoir ici</button><button id="sendFrom">Envoyer d’ici</button></div>
 <p class="note" id="linkHelp"></p>
@@ -167,6 +186,7 @@
 <div class="screen" id="phoneLink" data-title="iPhone" hidden>
 <section class="group"><p id="connection"></p><small id="appleAuto"></small><button class="push" data-route="appleHelp"><span>Guide de connexion</span></button>
 </section>
+<button id="appleAccess" hidden>Ouvrir les permissions</button>
 <button id="appleStart" class="primary">Relier mon iPhone</button><button id="appleAllow" class="primary" hidden>Confirmer mon iPhone</button>
     <button id="appleStop" hidden>Arrêter</button><button class="danger" id="appleForget" hidden>Oublier l’iPhone</button>
 </div>
@@ -204,6 +224,7 @@
 <strong>Aucun panneau enregistré</strong><p class="note">Ajoute un panneau pour y envoyer ton aperçu.</p></div>
 <section class="group" id="panelList" hidden></section>
 <p class="note" id="groupNote" hidden>Touche un panneau pour le sélectionner. Touche la ligne cochée pour gérer sa connexion.</p>
+<button id="restoreAccess" hidden>Autoriser le Bluetooth</button>
 <button class="primary" id="addPanel">Ajouter un panneau</button>
 <section class="group"><button class="push" data-route="formats"><i class="tile led"></i><span>Aperçu des formats</span></button></section>
 </div>

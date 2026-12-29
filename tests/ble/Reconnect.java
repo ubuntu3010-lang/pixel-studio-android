@@ -128,6 +128,11 @@ public class Reconnect {
         }
         System.out.println("PASS: 200 drops and retries across 10 failures, scan fallback, both notification/write orders");
         owner.permission=0;
+        state(current(),22,0);retry(0,2);
+        advance(LinkPolicy.connectionTimeout(1));retry(1,2);
+        advance(LinkPolicy.connectionTimeout(2));retry(2,2,true);
+        succeed(3);
+        System.out.println("PASS: two timed-out connections to a visible panel trigger Android background recovery");
         for(int i=0;i<100;i++){
             if(i%2==0){state(current(),133,0);advance(2000);assert bt.scanner.active!=null;}
             bt.enabled=false;panel.radio(13);panel.radio(10);
@@ -149,7 +154,7 @@ public class Reconnect {
         paused.dispose();assert stale.closed;
         state(stale,0,0);advance(60000);
         assert current()==stale&&Handler.events.isEmpty()&&PowerManager.held==0;
-        assert recoveries==302;
+        assert recoveries==303;
         System.out.println("PASS: 100 Bluetooth restarts, suspension during scan, no orphan sessions or locks");
         System.out.println("PASS: "+recoveries+" display recoveries, "+BluetoothDevice.opens+" virtual GATT sessions");
     }

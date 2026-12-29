@@ -94,6 +94,16 @@ final class Schedule {
         c.sendBroadcast(tick(c).putExtra("mode",mode)
                 .putExtra("at",slotStart).putExtra("resume",true));
     }
+    // Also evaluated by the connected panel. An inexact or delayed system alarm
+    // must not leave the previous text scrolling indefinitely.
+    synchronized long refreshBoundary(PanelScope p){
+        long now=System.currentTimeMillis();
+        if(nextAt>0 && now>=nextAt && !p.retired){
+            String current=schedule(p);
+            resumeContent(p,current);
+        }
+        return nextAt;
+    }
     synchronized String panelText(String mode){
         if("Lecture".equals(mode))return Strings.tr("Temps de lire");
         if("Coucher".equals(mode))return Strings.tr("Au lit");
@@ -146,6 +156,7 @@ final class Schedule {
         boolean direct=Direct.active(context);
         upgrade(context);
         if(direct){
+            nextAt=0;
             cancel(context);
             textValue=textMode="";requestedAt=-1;
             PanelScope.of(context).alerts.changeMode(context,Direct.MODE);
@@ -176,6 +187,12 @@ final class Schedule {
                         scheduled=current;
                         nextAt=at.getTimeInMillis();
                         current=effective(context,current);
+                        long end=DisplayWindow.until(current,slotStart,nextAt);
+                        if(end<=now){
+                            current=DisplayWindow.after(current,bedtimeNight(context));
+                            if(!current.equals(textMode))
+                                context.getSystemService(NotificationManager.class).cancel(notice(context));
+                        }else nextAt=end;
                         if(!current.equals(textMode)){textMode=current;textValue="";}
                         if(current.startsWith("Perso#")){
                             // Look up only the selected entry. Custom text stays out of logs and system notices.
@@ -194,7 +211,9 @@ final class Schedule {
                                 return current;
                             }
                         }
-                        arm(context, at.getTimeInMillis(), event.getString(1), 0);
+                        if(nextAt<at.getTimeInMillis())
+                            arm(context,nextAt,"Horloge",0);
+                        else arm(context, at.getTimeInMillis(), event.getString(1), 0);
                         return current;
                     }
                     current = event.getString(1);
@@ -210,11 +229,18 @@ final class Schedule {
                 .putExtra("mode", mode).putExtra("at", at);
         PendingIntent alarm = PendingIntent.getBroadcast(context, PanelScope.of(context).id, event, FLAGS);
         AlarmManager manager = context.getSystemService(AlarmManager.class);
-        if (isClock(mode) && request == 0 && at - System.currentTimeMillis() <= 60000) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm);
-            return;
+        if(Platform.precise(context)){
+            try{
+                if(isClock(mode)&&request==0&&at-System.currentTimeMillis()<=60000)
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,alarm);
+                else manager.setAlarmClock(new AlarmManager.AlarmClockInfo(at,open(context)),alarm);
+                return;
+            }catch(SecurityException revoked){
+                // Special access can change between the check and the scheduling call.
+                Log.w("PixelRoutine","Exact alarm access changed");
+            }
         }
-        manager.setAlarmClock(new AlarmManager.AlarmClockInfo(at, open(context)), alarm);
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,alarm);
     }
 
     private static PendingIntent open(Context context) {
@@ -294,7 +320,8 @@ final class Schedule {
             ("Bulletin météo".equals(title) && "Météo".equals(PanelScope.of(context).alerts.mode)))){
             textValue=text.replace(" · Open-Meteo",""); LedService.changed();
         }
-        Notification notification = new Notification.Builder(context)
+        if(!Platform.notifications(context))return;
+        Notification notification = Platform.notice(context,"routine",Strings.tr("Programme"))
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(Strings.tr(title)).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))

@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[Télécharger l’APK Android signée · 1.0 alpha 19](downloads/PixelStudio-1.0-alpha.19.apk)** · [SHA-256](SHA256SUMS)
+**[Télécharger l’APK Android signée · 1.0 alpha 20](downloads/PixelStudio-1.0-alpha.20.apk)** · [SHA-256](SHA256SUMS)
 
 Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son écran est verrouillé. Tu peux lancer un minuteur sur un panneau pendant qu’un autre suit son planning. Chacun conserve son mode, sa luminosité et ses réglages de notifications.
 
@@ -14,6 +14,16 @@ Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et
 **Compatibilité de la version alpha** · Essais sur Android 7 avec un iPixel Color ACT1033 (64 × 16). Le pilotage simultané de plusieurs panneaux a été testé en simulation. Les pilotes iDotMatrix et CoolLEDX sont expérimentaux.
 
 ![Deux exemples de l'horloge sur une grille de 64 × 16 pixels](docs/horloge.png)
+
+## Autorisations Android dans l’Alpha 20
+
+L’Alpha 20 cible Android 15 (API 35) et conserve Android 7 (API 24) comme minimum. Ouvre **Réglages → Autorisations** sur le téléphone qui pilote le panneau.
+
+- Sur Android 12 ou plus récent, autorise les appareils à proximité pour rechercher un panneau. Relier un iPhone nécessite aussi la diffusion Bluetooth. Sur Android 7 à 11, la recherche demande la localisation. Pixel Studio ne demande aucun accès à la localisation en arrière-plan.
+- **Notifications Pixel Studio** permet d’afficher les alertes de l’application sur le téléphone. Le panneau peut fonctionner sans cet accès. La lecture des notifications des autres applications reste séparée et désactivée par défaut.
+- En mode Programme sur Android 12 ou plus récent, autorise les **Alarmes précises** pour respecter les horaires. Sinon, Android peut décaler un rappel ou faire manquer un créneau court. Après avoir changé les autorisations, reviens dans Pixel Studio pour vérifier la connexion.
+
+Dans l’Alpha 20, les rappels de lecture et de coucher durent au maximum 30 secondes. Après un message temporaire, le panneau reprend l’heure, le programme ou l’outil Direct en cours. La météo conserve ses deux minutes et les messages personnalisés gardent leur durée configurée. Si la liaison Bluetooth se coupe, le dernier affichage peut rester visible jusqu’à la reconnexion.
 
 ## Piloter chaque panneau séparément
 
@@ -84,7 +94,7 @@ La dernière commande est facultative et nécessite un appareil de test autoris�
 
 ## Compatibilité et limites
 
-Le projet cible Android 7 et un panneau ACT1033 de 64 × 16 LED. Les autres tailles reconnues par [PanelProfile.java](src/fr/pixelstudio/community/PanelProfile.java) ont uniquement été simulées. Les versions récentes d’Android restent à valider. Une liaison interrompue peut laisser la dernière image affichée. L’horloge à la seconde est prévue pour un téléphone alimenté sur secteur.
+Le matériel testé associe Android 7 et un panneau ACT1033 de 64 × 16 LED. Les autres tailles reconnues par [PanelProfile.java](src/fr/pixelstudio/community/PanelProfile.java) ont uniquement été simulées. Les autorisations ont été testées sur un émulateur Android 15. La liaison avec un panneau physique reste à valider sur cette version. Une liaison interrompue peut laisser la dernière image affichée. L’horloge à la seconde est prévue pour un téléphone alimenté sur secteur.
 
 La version présentée ici utilise un planning d’exemple. Les tests locaux couvrent notamment une année de transitions, les priorités, les notifications simulées, la mise en page des caractères et l’encodage des trames. Ils ne remplacent pas un essai du matériel.
 

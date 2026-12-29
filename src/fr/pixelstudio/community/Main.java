@@ -2,6 +2,8 @@ package fr.pixelstudio.community;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Build;
+import android.content.Intent;
 import android.webkit.WebView;
 
 public class Main extends Activity {
@@ -60,6 +62,7 @@ public class Main extends Activity {
         scope=PanelScope.of(this);
         Strings.init(this);
         weather=Strings.tr(weather);
+        lastAccess=accessState();
         Routine.scheduleAll(this);
         Iphone.resume(this);
         AndroidLink.resume(this);
@@ -77,9 +80,71 @@ public class Main extends Activity {
             @Override public void onPageFinished(WebView view, String url){ publish(); }
         });
         preview.loadUrl("file:///android_asset/index.html"+(state!=null&&state.getBoolean("panels")?"#panels":""));
+        if(Build.VERSION.SDK_INT>=35)fitSystemBars();
         setContentView(preview);
     }
+    @android.annotation.TargetApi(35)
+    private void fitSystemBars(){
+        getWindow().getDecorView().setBackgroundColor(0xff151931);
+        preview.setOnApplyWindowInsetsListener((view,insets)->{
+            android.graphics.Insets edges=insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                    |android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());
+            android.view.ViewGroup.MarginLayoutParams lp=(android.view.ViewGroup.MarginLayoutParams)view.getLayoutParams();
+            if(lp.leftMargin!=edges.left||lp.topMargin!=edges.top||lp.rightMargin!=edges.right||lp.bottomMargin!=edges.bottom){
+                lp.setMargins(edges.left,edges.top,edges.right,edges.bottom);
+                view.setLayoutParams(lp);
+            }
+            return android.view.WindowInsets.CONSUMED;
+        });
+    }
+    private static final int REQUEST=72;
+    private Runnable onGranted;
+    private String requesting;
+    private String lastAccess;
+    private String accessState(){
+        java.util.Map<String,Boolean> state=new java.util.LinkedHashMap<>();
+        for(String action:new String[]{"scan","connect","iphone"})state.put(action,Platform.allowed(this,action));
+        state.put("notifications",Platform.notifications(this));
+        state.put("exact",Platform.precise(this));
+        state.put("nearby",Platform.nearby());
+        return new org.json.JSONObject(state).toString();
+    }
+    boolean ensure(String action,Runnable next){
+        if(Platform.allowed(this,action))return true;
+        if(requesting!=null||isFinishing()||isDestroyed())return false;
+        requesting=action;
+        onGranted=next;
+        requestPermissions(Platform.permissions(action),REQUEST);
+        return false;
+    }
+    private void accessChanged(){
+        if(isDestroyed())return;
+        String now=accessState();
+        if(!now.equals(lastAccess)){
+            lastAccess=now;
+            Routine.scheduleAll(this);
+            Iphone.resume(this);
+            AndroidLink.resume(this);
+        }
+        panel.status();
+        preview.evaluateJavascript("if(window.updateAccess)updateAccess()",null);
+    }
+    private void changeAccess(String action){
+        if(!"scan".equals(action)&&!"connect".equals(action)&&!"notify".equals(action)&&!"alarms".equals(action))return;
+        if(!"alarms".equals(action)&&!ensure(action,()->{}))return;
+        String screen=android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS;
+        if("alarms".equals(action)&&Platform.nearby())screen=android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM;
+        boolean alerts="notify".equals(action)&&Build.VERSION.SDK_INT>=26;
+        Intent intent=alerts?new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()):
+                new Intent(screen,android.net.Uri.parse("package:"+getPackageName()));
+        try{startActivity(intent);}catch(android.content.ActivityNotFoundException e){panel.permissions();}
+    }
     public final class Settings {
+        @android.webkit.JavascriptInterface public String systemAccess(){return accessState();}
+        @android.webkit.JavascriptInterface public void requestAccess(String action){
+            runOnUiThread(()->changeAccess(action));
+        }
         @android.webkit.JavascriptInterface public boolean direct(){return Direct.active(scope);}
         @android.webkit.JavascriptInterface public boolean clockSeconds(){return Direct.seconds(scope);}
         @android.webkit.JavascriptInterface public boolean setClockSeconds(boolean enabled){return Direct.setSeconds(scope,enabled);}
@@ -116,7 +181,10 @@ public class Main extends Activity {
         }
         @android.webkit.JavascriptInterface public boolean power(boolean enabled){return Routine.power(scope,enabled);}
         @android.webkit.JavascriptInterface public boolean powered(){return Routine.powered(scope);}
-        @android.webkit.JavascriptInterface public String effective(String mode){return Routine.effective(scope,mode);}
+        @android.webkit.JavascriptInterface public String effective(String mode){
+            if(DisplayWindow.reminder(mode)&&!Direct.active(scope))return scope.alerts.mode;
+            return Routine.effective(scope,mode);
+        }
         @android.webkit.JavascriptInterface public void iphone(String action) {
             runOnUiThread(()->{
                 android.content.Intent i=new android.content.Intent(Main.this,Iphone.class);
@@ -125,8 +193,9 @@ public class Main extends Activity {
                     if("forget".equals(action)){edit.remove("peer");for(PanelScope p:PanelScope.all(Main.this))AppFilters.forgetApple(p);}
                     edit.putBoolean("auto",false).apply();stopService(i);
                 }
+                if(("start".equals(action)||"allow".equals(action))&&!ensure("iphone",()->iphone(action)))return;
                 if("start".equals(action)&&Iphone.prefs(Main.this).contains("peer"))Iphone.prefs(Main.this).edit().putBoolean("auto",true).apply();
-                if("start".equals(action)||"allow".equals(action))startService(i.setAction(action));
+                if("start".equals(action)||"allow".equals(action))Platform.launch(Main.this,i.setAction(action),"iphone");
                 if("home".equals(action)){
                     scope.getSharedPreferences("routine",0).edit().putString("returned",Iphone.today()).apply();
                     getSystemService(android.app.NotificationManager.class).cancel(scope.notice());
@@ -209,14 +278,25 @@ public class Main extends Activity {
     @Override public void onActivityResult(int request,int result,android.content.Intent data) {
         super.onActivityResult(request,result,data);
         if(request==BackupFiles.EXPORT||request==BackupFiles.IMPORT)backups.result(request,result,data);
-        if(request==Panel.ENABLE && result==RESULT_OK) panel.begin();
+        if(request==Panel.ENABLE){
+            if(result==RESULT_OK)panel.begin();else panel.stopDisabled();
+        }
     }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] grants) {
         super.onRequestPermissionsResult(code,names,grants);
-        if(code==Panel.PERMISSION) {
-            if(grants.length>0 && grants[0]==0) panel.begin();
-            else panel.denied();
+        if(code!=REQUEST)return;
+        String action=requesting;
+        Runnable next=onGranted;
+        requesting=null;
+        onGranted=null;
+        if(action!=null&&next!=null){
+            if(grants.length>0&&Platform.allowed(this,action))next.run();
+            else{
+                if("scan".equals(action))panel.denied();
+                preview.evaluateJavascript("if(window.accessDenied)accessDenied("+org.json.JSONObject.quote(action)+")",null);
+            }
         }
+        accessChanged();
     }
     @Override public void onBackPressed(){
         preview.evaluateJavascript("typeof goBack==='function' && goBack()",result->{
@@ -233,5 +313,5 @@ public class Main extends Activity {
     }
     @Override public void onStop() { panel.stop("Recherche interrompue"); super.onStop(); }
     @Override public void onPause() { handler.removeCallbacks(refresh); preview.onPause(); preview.pauseTimers(); visible=false; super.onPause(); }
-    @Override public void onResume() { super.onResume();visible=true; preview.onResume(); preview.resumeTimers(); panel.status(); refresh.run(); }
+    @Override public void onResume() { super.onResume();visible=true; preview.onResume(); preview.resumeTimers(); accessChanged(); refresh.run(); }
 }

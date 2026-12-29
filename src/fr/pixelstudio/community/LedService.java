@@ -16,6 +16,9 @@ public final class LedService extends Service {
     private PanelStore store;
     private static final Map<String,String> errors=new HashMap<>();
     private static PanelStore store(Context c){return new PanelStore(c.getApplicationContext().getSharedPreferences("panel",0));}
+    static boolean isPanel(Context c,String address){
+        return link(address)!=null||store(c).addresses().contains(address);
+    }
     static boolean automatic(Context c){return store(c).any();}
     static PanelLink link(String address){
         LedService s=live;
@@ -28,7 +31,7 @@ public final class LedService extends Service {
         return false;
     }
     static void resume(Context c){
-        if(live==null&&automatic(c))c.startService(new Intent(c,LedService.class));
+        if(live==null&&automatic(c))Platform.launch(c,new Intent(c,LedService.class),"connect");
     }
     private final Runnable refresh=()->{
         if(live==this)for(PanelLink p:links.values())p.update();
@@ -68,15 +71,15 @@ public final class LedService extends Service {
         Strings.init(this);
         settings=getSharedPreferences("panel",0);store=new PanelStore(settings);
         live=this;
-        registerReceiver(radio,new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
+        Platform.listen(this,radio,new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
     }
     public int onStartCommand(Intent intent,int flags,int id){
         if(!store.any()){stopSelf();return START_NOT_STICKY;}
-        Notification n=new Notification.Builder(this).setContentTitle("Pixel Studio · "+Strings.tr("Panneau LED"))
+        Notification n=Platform.notice(this,"panel",Strings.tr("Panneau LED")).setContentTitle("Pixel Studio · "+Strings.tr("Panneau LED"))
             .setContentText("Pixel Studio").setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(PendingIntent.getActivity(this,42,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE))
-            .setPriority(Notification.PRIORITY_MIN).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET).build();
-        startForeground(42,n);
+            .setPriority(Notification.PRIORITY_LOW).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET).build();
+        if(!Platform.foreground(this,42,n,"connect"))return START_NOT_STICKY;
         Routine.scheduleAll(this);
         reconcile();
         return START_STICKY;

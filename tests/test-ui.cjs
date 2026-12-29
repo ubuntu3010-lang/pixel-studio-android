@@ -13,7 +13,9 @@ for(let [n,lang] of languages.entries()){
  w.addEventListener('error',e=>errors.push(e.message));
  w.HTMLCanvasElement.prototype.getContext=function(){return this.ctx||(this.ctx={fillRect(){},drawImage(){}})};
  w.Panel={cancel(){},search(){},fitArt:encoded=>encoded.split(':').pop(),example:()=>'',dimensions:()=>'64x16',preview:()=>'',nightLevel:()=>0.125,nightTestSeconds:()=>0,nightTest(){},speed:()=>40,display(){},status(){}};
+ let grants={nearby:true,connect:false,scan:false,notifications:false,exact:false,iphone:false},requests=[];
  w.Planning={
+ systemAccess:()=>JSON.stringify(grants),requestAccess:key=>requests.push(key),
  clockSeconds:()=>seconds,setClockSeconds:flag=>{seconds=flag;return true;},
  saveOrder:(next,events)=>{if(failRank)return false;assert(JSON.parse(events)['1']);rankSaved=next;return true;},
  relayState:()=>JSON.stringify(remote),pairedPhones:()=>JSON.stringify(peers),
@@ -35,6 +37,16 @@ for(let [n,lang] of languages.entries()){
  w.Panel.status=()=>statusChecks++;
  for(let s of w.document.scripts)w.eval(s.src?read(s.getAttribute('src')):s.textContent);
  const el=w.el;
+ w.navigate('preferences');w.openPage('permissions');
+ assert(el('preciseRow').hidden);
+ assert.equal(requests.length,0);
+ el('permitScan').click();w.accessDenied('scan');
+ assert(!el('accessDetails').hidden);
+ el('permitNotify').click();assert.deepEqual(requests,['scan','notify']);
+ grants.scan=grants.connect=grants.notifications=true;w.updateAccess();
+ assert(el('accessDetails').hidden&&el('peerPermission').hidden);
+ assert.equal(el('accessScan').textContent,w.tr('Autorisé'));
+ w.navigate('direct');
  assert(el('contentHeading').hidden&&el('routineSettings').hidden&&el('phoneSettings').hidden&&el('nightSettings').hidden);
  w.panelStorage.setItem('test','legacy');
  w.profileId=2;
@@ -111,6 +123,12 @@ for(let [n,lang] of languages.entries()){
  tabs[0].click();choose('timer');el('count').click();
  tabs[2].click();el('chooseRoutine').click();assert(el('replaceLive').hidden&&frame[0]==='timer');
  assert(!direct&&!frame[2]&&w.route==='preferences'&&el('chooseRoutine').classList.contains('active'));
+ w.openPage('permissions');assert(!el('preciseRow').hidden);
+ assert.equal(el('accessSummary').textContent,w.tr('Accès requis'));
+ el('permitExact').click();assert.deepEqual(requests,['scan','notify','alarms']);
+ grants.exact=true;w.updateAccess();assert.equal(el('accessSummary').textContent,'');
+ grants.nearby=false;w.updateAccess();assert(el('preciseRow').hidden);
+ w.goBack();
  assert.deepEqual(active(),['preferences']);
  for(let s of w.document.querySelectorAll('[data-route]')){
    s.click();assert.equal(w.route,s.dataset.route);w.goBack();

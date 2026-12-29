@@ -23,6 +23,9 @@ public class LinkPolicyTest {
         assert first.take()&&!first.take();
         first.failedIdentification();first.reset();first.failedIdentification();
         assert !first.pending();
+        assert LinkPolicy.writeTimeout(true,189)==6000&&LinkPolicy.writeTimeout(true,409)==6000;
+        assert LinkPolicy.writeTimeout(true,601)==24000&&LinkPolicy.writeTimeout(false,189)==24000;
+        assert LinkPolicy.writeTimeout(true,5500)==52000;
         int previous=0;
         for(int i=0;i<1000;i++){
             int delay=LinkPolicy.retrySeconds(i);

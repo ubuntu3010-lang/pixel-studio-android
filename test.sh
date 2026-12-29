@@ -19,7 +19,7 @@ javac -cp build/tests -d build/tests tests/PanelProfileTest.java
 java -ea -cp build/tests fr.pixelstudio.community.PanelProfileTest
 node tests/test-notification-fields.js
 node tests/test-languages.js
-javac -cp build/tests -d build/tests src/fr/pixelstudio/community/PanelArt.java src/fr/pixelstudio/community/LiveSession.java tests/LiveSessionTest.java
+javac -cp build/tests -d build/tests src/fr/pixelstudio/community/PanelArt.java src/fr/pixelstudio/community/DisplayWindow.java src/fr/pixelstudio/community/LiveSession.java tests/LiveSessionTest.java
 java -ea -cp build/tests fr.pixelstudio.community.LiveSessionTest
 javac -cp build/tests -d build/tests src/fr/pixelstudio/community/AndroidAlert.java tests/AndroidAlertTest.java
 java -ea -cp build/tests fr.pixelstudio.community.AndroidAlertTest

@@ -118,6 +118,8 @@ function render(){
  var date=new Date(),active=sim?selected:date,day=active.getDay(),minute=sim?m:date.getHours()*60+date.getMinutes();
  var back=sim?returned:panelStorage.getItem('returnDate')===date.toDateString();
  var state=dailyMode(active,minute,back);
+ // In the minute-by-minute simulation a brief reminder belongs to its start minute.
+ if(sim&&state==='Lecture'&&minute!==slots(active).read)state=vacation(active)?'Horloge':'Maison';
  var scheduled=state;
  el('powerBar').hidden=sim||direct;
  if(!sim&&!direct){
@@ -185,6 +187,7 @@ el('home').onclick=function(){if(page!=='studio'||(direct&&!sim))return;if(sim)r
 var phoneLabel='',phoneSource='iPhone',phoneKind='Notifications',previousApple='';
 function refreshApple(){
  if(direct)return;
+ if(!sim&&page==="studio"&&["Lecture","Coucher"].indexOf(el("status").dataset.mode)>=0&&Planning.effective(el("status").dataset.mode)!==el("status").dataset.mode)render();
  var raw=Planning.appleState();
  if(raw===previousApple)return;
  previousApple=raw;

@@ -39,7 +39,7 @@ final class PanelLink {
     }
     private final BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     private final LinkPolicy.Recovery recovery=new LinkPolicy.Recovery();
-    private boolean identifying,discovering;
+    private boolean identifying,discovering,seen;
     private BluetoothGatt retiring;
     private final Runnable releaseOld=this::releaseRetiring;
     private BluetoothGatt link;
@@ -64,15 +64,20 @@ final class PanelLink {
     private PowerManager.WakeLock cpu,clockLock;
     private long renewAt;
     private final Runnable clockTick=this::update;
-    private void tickAfter(long delay){
+    private void tickAfter(long delay){tickAfter(delay,false);}
+    private void tickAfter(long delay,boolean transientText){
         ui.removeCallbacks(clockTick);
         if(delay<=0){
             if(clockLock.isHeld())clockLock.release();
             return;
         }
-        // While charging, keep the CPU awake only during a live clock, with a bounded lease.
+        // Short messages need a bounded lease even on battery. Long scheduled
+        // text uses the same charging policy as the clock and a system alarm.
         long now=SystemClock.elapsedRealtime();
-        if(now>=renewAt||!clockLock.isHeld()){
+        if(transientText){
+            clockLock.acquire(delay+2000);
+            renewAt=0;
+        }else if(now>=renewAt||!clockLock.isHeld()){
             boolean charging=owner.getSystemService(BatteryManager.class).isCharging();
             if(charging){clockLock.acquire(90000);renewAt=now+60000;}
             else if(clockLock.isHeld())clockLock.release();
@@ -81,7 +86,11 @@ final class PanelLink {
     }
     private long demoUntil;
     private String timeoutReason="Délai dépassé";
-    private final Runnable connect=this::open, timeout=()->fail(timeoutReason);
+    private final Runnable connect=this::open, timeout=()->{
+        // A visible peripheral can stall even before Android reports CONNECTED.
+        if(seen&&!ready&&!identifying)recovery.failedIdentification();
+        fail(timeoutReason);
+    };
     private void later(long delay){
         ui.removeCallbacks(connect);
         ui.postDelayed(connect,delay);
@@ -95,6 +104,7 @@ final class PanelLink {
     private void open(){
         if(!active||link!=null||probe!=null)return;
         releaseRetiring();
+        if(!Platform.allowed(owner,"connect")){status="Accès requis";return;}
         if(adapter==null||!adapter.isEnabled()){status="Bluetooth désactivé";return;}
         if(!BluetoothAdapter.checkBluetoothAddress(address)){unsupported("adresse");return;}
         // After a timeout, refresh Android's BLE discovery for this device only.
@@ -103,7 +113,7 @@ final class PanelLink {
         connectSaved();
     }
     private boolean probeSaved(String address){
-        if(owner.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return false;
+        if(!Platform.allowed(owner,"scan"))return false;
         try{
             scanner=adapter.getBluetoothLeScanner();
             if(scanner==null)return false;
@@ -112,6 +122,7 @@ final class PanelLink {
                     if(!address.equals(result.getDevice().getAddress()))return;
                     ui.post(()->{
                         if(probe!=this)return;
+                        seen=true;
                         Log.i(TAG,"Bandeau mémorisé détecté");
                         stopProbe();
                         connectSaved();
@@ -171,7 +182,7 @@ final class PanelLink {
         releaseRetiring();
         stopProbe();
         tickAfter(0);
-        identifying=discovering=false;
+        identifying=discovering=seen=false;
         ui.removeCallbacks(timeout);ui.removeCallbacks(connect);
         ui.removeCallbacks(endDemo);
         demoUntil=0;
@@ -322,7 +333,7 @@ final class PanelLink {
             }
         }
         wire=packets.remove();
-        long limit=data.length>5100?52000:24000;
+        long limit=LinkPolicy.writeTimeout(profile==PanelProfile.DEFAULT,data.length);
         cpu.acquire(limit+2000);
         frame=data;sent=0;response=null;
         deadline(limit);
@@ -397,6 +408,7 @@ final class PanelLink {
     private byte[] raster;
     void update(){
         if(!active||!ready||link==null||frame!=null)return;
+        long end=Direct.MODE.equals(scope.alerts.mode)?0:scope.schedule.refreshBoundary(scope);
         String mode=scope.alerts.mode;
         if(!canTest()){
             demoUntil=0;
@@ -415,21 +427,32 @@ final class PanelLink {
         if(light!=level){send(PixelFrame.light(level));return;}
         if(Direct.MODE.equals(mode)){
             Direct.Frame f=Direct.frame(scope);
-            tickAfter(f.delay);
+            tickAfter(f.delay,"message".equals(f.tool));
             output(f.text,"art".equals(f.tool),1);
             return;
         }
         String message=scope.schedule.panelText(mode);
         AlertPriority.Alert alert=scope.alerts.visible(scope);
-        if(!night&&alert!=null)message=alert.text;
-        if(canTest()&&SystemClock.elapsedRealtime()<demoUntil)message="Pixel Studio  •  "+Strings.tr("Ciel dégagé")+"  •  18 °C";
+        long wait=DisplayWindow.remaining(end,System.currentTimeMillis());
+        boolean brief=DisplayWindow.reminder(mode);
+        if(!night&&alert!=null){
+            message=alert.text;
+            brief=true;
+            wait=Math.min(wait,scope.alerts.remaining());
+        }
+        long demoLeft=demoUntil-SystemClock.elapsedRealtime();
+        if(canTest()&&demoLeft>0){
+            message="Pixel Studio  •  "+Strings.tr("Ciel dégagé")+"  •  18 °C";
+            wait=Math.min(wait,demoLeft);
+            brief=true;
+        }
         if(message.isEmpty()){
             Calendar n=now();
             boolean seconds=Direct.seconds(scope);
-            tickAfter(LiveSession.clockDelay(seconds,n.getTimeInMillis()));
+            tickAfter(Math.min(wait,LiveSession.clockDelay(seconds,n.getTimeInMillis())));
             message=String.format(Locale.ROOT,seconds?"%02d:%02d:%02d":"%02d:%02d",
                 n.get(Calendar.HOUR_OF_DAY),n.get(Calendar.MINUTE),n.get(Calendar.SECOND));
-        }else tickAfter(0);
+        }else tickAfter(wait,brief);
         output(message,false,NightLight.divisor(requested));
     }
     private boolean wasArt;

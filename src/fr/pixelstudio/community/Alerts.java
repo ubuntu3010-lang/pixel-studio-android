@@ -11,6 +11,7 @@ final class Alerts {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final AlertPriority pending=new AlertPriority();
     private volatile AlertPriority.Alert shown;
+    private volatile long shownUntil;
     volatile String mode="";
     private final Runnable discard=pending::clear;
     private final Runnable hide=()->{shown=null;LedService.changed();};
@@ -48,9 +49,10 @@ final class Alerts {
         AlertPriority.Alert current=shown;
         return current!=null&&!current.kind().equals(a.kind())&&AlertPriority.wins(order(c),a.kind(),current.rank);
     }
+    long remaining(){return DisplayWindow.remaining(shownUntil,SystemClock.elapsedRealtime());}
     AlertPriority.Alert visible(Context c){
         AlertPriority.Alert a=shown;
-        return a!=null&&allowed(c,a.rank)&&AppFilters.enabled(c,a.app)?a:null;
+        return a!=null&&SystemClock.elapsedRealtime()<shownUntil&&allowed(c,a.rank)&&AppFilters.enabled(c,a.app)?a:null;
     }
     void changeMode(Context c,String next){
         mode=next;
@@ -80,9 +82,13 @@ final class Alerts {
     }
     private void show(AlertPriority.Alert a){
         clearPending();
+        long now=SystemClock.elapsedRealtime();
+        // Repeated updates of the same notification cannot extend its deadline.
+        if(shown==null||!shown.matches(a.android,a.key)||!shown.app.equals(a.app))
+            shownUntil=now+DisplayWindow.BRIEF_MS;
         shown=a;
         ui.removeCallbacks(hide);
-        ui.postDelayed(hide,30000);
+        ui.postDelayed(hide,Math.max(0,shownUntil-now));
         LedService.changed();
     }
     // A disconnected source must never remove another source's alert.

@@ -1,11 +1,9 @@
 package fr.pixelstudio.community;
 
-import android.Manifest;
 import android.app.Activity;
 import android.bluetooth.*;
 import android.bluetooth.le.*;
 import android.content.*;
-import android.content.pm.PackageManager;
 import android.os.*;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
@@ -15,8 +13,7 @@ import org.json.JSONArray;
 import java.util.*;
 
 final class Panel {
-    static final int ENABLE = 71, PERMISSION = 72;
-    private static final String LOCATION = Manifest.permission.ACCESS_COARSE_LOCATION;
+    static final int ENABLE = 71;
     private final Main host;
     private final PanelScope scope;
     private final WebView view;
@@ -62,7 +59,7 @@ final class Panel {
                 PanelLink link=LedService.link(a);
                 PanelProfile p=PanelProfile.stored(store.type(a));
                 String error=LedService.error(a);
-                String state=link!=null?link.status:error!=null?error:store.enabled(a)?"Connexion…":"En pause";
+                String state=link!=null?link.status:error!=null?error:!store.enabled(a)?"En pause":Platform.allowed(host,"connect")?"Connexion…":"Accès requis";
                 devices.put(new JSONArray().put(a).put(store.name(a)).put(p==null?"iPixel":p.family())
                     .put(p==null?"":p.size()).put(store.enabled(a)).put(link!=null&&link.ready)
                     .put(!Routine.powered(target)).put(state).put(Direct.active(target)).put(target.id+1));
@@ -95,6 +92,7 @@ final class Panel {
     }
     @JavascriptInterface public void setConnection(String address,boolean on){
         main.post(()->{
+            if(on&&!host.ensure("connect",()->setConnection(address,true)))return;
             store.enable(address,on);
             LedService.configure(host,address);
             status();
@@ -172,20 +170,21 @@ final class Panel {
             .putInt("speed",Math.max(1,Math.min(100,(int)Math.round(50*speed)))).apply();
         LedService.changed();
     }
-    void denied() { emit("denied","Autorise la localisation pour la recherche BLE dans les permissions de Pixel Studio."); }
+    void stopDisabled(){emit("idle","Bluetooth désactivé");}
+    void denied() { emit("denied",Platform.nearby()?"Accès requis":"Autorise la localisation pour la recherche BLE dans les permissions de Pixel Studio."); }
 
     void begin() {
         if (scan != null || host.isDestroyed()) return;
         if (adapter == null) { emit("idle","Bluetooth LE indisponible"); return; }
+        if(!host.ensure("scan",this::begin))return;
+        try{beginScan();}catch(SecurityException denied){denied();}
+    }
+    private void beginScan(){
         if (!adapter.isEnabled()) {
             host.startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),ENABLE);
             return;
         }
-        if (host.checkSelfPermission(LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            host.requestPermissions(new String[]{LOCATION},PERMISSION);
-            return;
-        }
-        if (!locationOn()) { emit("location","Active la localisation Android pour détecter les appareils BLE."); return; }
+        if (!Platform.nearby()&&!locationOn()) { emit("location","Active la localisation Android pour détecter les appareils BLE."); return; }
         scanner = adapter.getBluetoothLeScanner();
         if (scanner == null) { emit("idle","Scanner indisponible. Réessaie dans un instant."); return; }
         found.clear();
@@ -201,7 +200,7 @@ final class Panel {
                 if(store.addresses().contains(address))return;
                 ScanRecord record = result.getScanRecord();
                 String name = record == null ? null : record.getDeviceName();
-                if (name == null) name = device.getName();
+                if (name == null)try{name=device.getName();}catch(SecurityException denied){stop("Accès requis");denied();return;}
                 if (name == null && found.containsKey(address)) return;
                 PanelProfile candidate=PanelProfile.candidate(name,null);
                 if(record!=null && candidate==null){

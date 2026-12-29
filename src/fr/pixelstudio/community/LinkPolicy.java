@@ -7,6 +7,12 @@ final class LinkPolicy {
     static int phoneDelay(boolean panelWanted,boolean ready,long remaining){
         return panelWanted&&!ready&&remaining>0?(int)Math.min(250,remaining):0;
     }
+    // Keep a short raster from blocking its replacement for the whole alert.
+    // The longer budgets remain necessary for large rasters and other drivers.
+    static int writeTimeout(boolean smallPanel,int bytes){
+        if(smallPanel&&bytes<=600)return 6000;
+        return bytes>5100?52000:24000;
+    }
     static int connectionTimeout(int failures){
         return failures<2?12000:16000;
     }

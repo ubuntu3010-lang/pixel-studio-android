@@ -2,6 +2,7 @@ var remembered='',scanning=false,fleet=[],lastList='';
 function defaultPanelName(d){return d[2]+' '+(d[9]||fleet.indexOf(d)+1);}
 function panelLabel(d){return d[1]||defaultPanelName(d);}
 function panelState(d){
+ if(d[7]==='Accès requis')return tr(d[7]);
  if(!d[4])return d[7].indexOf('Panneau incompatible')===0?tr('Connexion impossible'):tr('En pause');
  if(!d[5])return d[7]==='Bluetooth désactivé'?tr('Bluetooth désactivé'):tr('Connexion…');
  return d[6]?tr('Éteint'):tr('Connecté');
@@ -64,6 +65,7 @@ function panelEvent(event,a,b,c,service,key,label){
    var reset=remembered!==b;
    remembered=b;
    fleet=JSON.parse(a);
+   if(route==='panels'||route==='preferences')updateAccess();
    if(lastList!==a+'|'+b){lastList=a+'|'+b;panelList();}
    var item=fleet.filter(function(d){return d[0]===remembered;})[0];
    window.liveConnection=item?panelState(item):tr('Déconnecté');

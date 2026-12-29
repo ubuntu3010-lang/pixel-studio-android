@@ -9,7 +9,7 @@ function peerChoices(){
  box.textContent='';
  if(!list||!list.some(function(row){return row[0]===selectedPeer;}))selectedPeer='';
  el('emptyPeers').hidden=!!(list&&list.length);
- el('emptyPeers').textContent=list?tr('Aucun Android jumelé.'):tr('Bluetooth désactivé');
+ el('emptyPeers').textContent=list?tr('Aucun Android jumelé.'):systemGrants().connect?tr('Bluetooth désactivé'):tr('Accès requis');
  (list||[]).forEach(function(row,index){
    var b=document.createElement('button');
    var duplicate=list.some(function(other){return row[1]===other[1]&&row[0]!==other[0];});

@@ -75,7 +75,7 @@ final class LiveSession {
                 base=value(now);started=now;running=!running;break;
             case "message":
                 if(input.trim().isEmpty()||input.length()>100)return false;
-                message=input.trim();until=now+30000;break;
+                message=input.trim();until=now+DisplayWindow.BRIEF_MS;break;
             case "dismiss":message="";until=0;break;
             case "art":
                 PanelArt art=PanelArt.read(input);

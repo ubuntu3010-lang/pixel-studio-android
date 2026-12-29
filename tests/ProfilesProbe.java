@@ -16,8 +16,12 @@ public final class ProfilesProbe extends BroadcastReceiver {
         String original=routine.getString("events",null);
         for(String mode:new String[]{"Météo","Emploi du temps","Cours","Maison","Lecture","Coucher","Nuit","Horloge"}){
             routine.edit().putString("events",week(mode)).apply();
-            check(mode.equals(Routine.schedule(b))&&mode.equals(b.alerts.mode),"mode "+mode);
-            if("Lecture".equals(mode)||"Coucher".equals(mode))
+            String actual=Routine.schedule(b);
+            boolean expired=DisplayWindow.reminder(mode)&&!mode.equals(actual);
+            if(expired){
+                check(DisplayWindow.after(mode,true).equals(actual)&&b.schedule.panelText(actual).isEmpty(),"expired "+mode);
+            }else check(mode.equals(actual)&&mode.equals(b.alerts.mode),"mode "+mode);
+            if(!expired&&DisplayWindow.reminder(mode))
                 check(!b.schedule.panelText(mode).isEmpty(),"missing reminder");
             if("Nuit".equals(mode)||"Coucher".equals(mode)||"Cours".equals(mode)){
                 b.alerts.post(b,new AlertPriority.Alert(8,"test","sample",0));
@@ -53,6 +57,7 @@ public final class ProfilesProbe extends BroadcastReceiver {
                 store.add("B",0x100);store.enable("B",false);
             }
             PanelScope a=PanelScope.forAddress(c,"A"),b=PanelScope.forAddress(c,"B");
+            check(LedService.isPanel(c,"A")&&LedService.isPanel(c,"B")&&!LedService.isPanel(c,"unknown"),"panel isolation");
             check(a.id==0&&a!=b&&a.notice()!=b.notice(),"identities");
             if(verify){
                 check("Perso#0".equals(b.alerts.mode),"scheduled alarm");

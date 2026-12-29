@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh.md) · [Français](README.fr.md)
 
-**[Download the signed Android APK · 1.0 alpha 19](downloads/PixelStudio-1.0-alpha.19.apk)** · [SHA-256](SHA256SUMS)
+**[Download the signed Android APK · 1.0 alpha 20](downloads/PixelStudio-1.0-alpha.20.apk)** · [SHA-256](SHA256SUMS)
 
 Control Bluetooth LED panels from an Android phone, even when the phone is locked. Run a countdown on a classroom display while a second panel follows a daily schedule. Each panel keeps its own mode, brightness, and notification settings.
 
@@ -14,6 +14,16 @@ Pixel Studio works without a PC or an account and offers ten interface languages
 **Alpha compatibility** · Tested on Android 7 with an iPixel Color ACT1033 (64 × 16). Multiple panels were tested in simulation. iDotMatrix and CoolLEDX support is experimental. Newer Android versions may restrict scanning and background tasks.
 
 ![Two clock layouts showing the smaller seconds and separator on a 64 by 16 LED grid](docs/horloge.png)
+
+## Android permissions in Alpha 20
+
+Alpha 20 targets Android 15 (API 35) and supports Android 7 (API 24) and later. Open **Settings → Permissions** on the controller.
+
+- On Android 12 and later, allow nearby devices to find a panel. Linking an iPhone also needs Bluetooth advertising. Android 7–11 requires location access for scanning. Pixel Studio does not request background location.
+- **Pixel Studio notifications** displays the app’s own notices on the phone. This permission is optional for LED output. Access to notifications from other apps stays separate and off by default.
+- In Schedule mode on Android 12 and later, allow **Exact alarms** for time-sensitive reminders. Without this permission Android can delay or skip short display periods. Return to the app after changing permissions to check the panel state.
+
+In Alpha 20, reading and bedtime prompts last up to 30 seconds. When a temporary message expires, the panel resumes the current clock, scheduled content or live tool. The forecast keeps its two-minute slot. Custom messages keep their configured durations. If Bluetooth disconnects, the panel can retain its last frame until the link recovers.
 
 ## Control each panel independently
 
@@ -53,7 +63,7 @@ Only new alerts are processed. A reminder needs a notification with a title. Sil
 
 | Component | Requirements and limits |
 | --- | --- |
-| Android phone | The original setup was tested on Android 7. Keep the phone plugged in and within Bluetooth range for a clock that updates every second. Newer Android versions have not been verified. |
+| Android phone | The original setup was tested on Android 7. Keep the phone plugged in and within Bluetooth range for a clock that updates every second. Permissions were tested on an Android 15 emulator. Physical Bluetooth testing on that version is pending. |
 | LED panel | The ACT1033, a 64 × 16 iPixel Color panel, was tested on hardware. Other [recognized sizes](src/fr/pixelstudio/community/PanelProfile.java) have only been simulated. See [Compatible Bluetooth panels](#compatible-bluetooth-panels) for driver details. |
 | Power | Power the panel and phone independently of the computer. The panel uses USB for power and Bluetooth for commands. |
 | Internet | Required for [Open-Meteo](https://open-meteo.com/) forecasts. The clock and schedule run locally. |

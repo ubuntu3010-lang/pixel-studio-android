@@ -68,6 +68,7 @@ function showPage(target,title,save,scroll){
  setSelected(el('weekTab'),target==='calendar');
  el('title').textContent=title||(livePage?tr('Direct'):el(target).getAttribute('data-title')||tr('Programme'));
  if(target==='preferences'||target==='androidLink'||target==='androidLocal'||target==='androidRemote')androidForm();
+ if(['permissions','preferences','panels','androidRemote','pairPanel','phoneLink'].indexOf(target)>=0)updateAccess();
  if(target==='editor')weekForm();
  if(target==='catalog'||target==='preferences')categoryForm();
  if(target==='preferences'||target==='appFilters'||target==='notifications')refreshFilters();
@@ -144,3 +145,39 @@ function upcoming(date,minute){
  }
  el('next').innerHTML=rows.slice(0,2).join('') || '<p class="note">'+tr("Rien de prévu")+'</p>';
 }
+
+// Permissions belong to the controller, independent of the selected panel.
+// Checking status never opens a system dialog.
+function systemGrants(){
+ return JSON.parse(Planning.systemAccess());
+}
+function updateAccess(){
+ var state=systemGrants(),alarm=state.nearby&&!window.direct;
+ var hint=tr('Autorise les appareils à proximité pour rechercher et connecter un panneau.');
+ el('accessScanHelp').textContent=state.nearby?hint:tr('Android exige la localisation pour la recherche Bluetooth.');
+ if(state.nearby)el('searchTips').textContent=state.scan?tr('Ferme les autres applications du bandeau.'):hint;
+ el('preciseRow').hidden=!alarm;
+ el('accessScan').textContent=state.scan?tr('Autorisé'):tr('Désactivé');
+ el('accessExact').textContent=state.exact?tr('Autorisé'):tr('Désactivé');
+ el('accessNotify').textContent=state.notifications?tr('Autorisé'):tr('Désactivé');
+ el('accessSummary').textContent=(!state.connect&&fleet.length||alarm&&!state.exact)?tr('Accès requis'):'';
+ el('restoreAccess').hidden=state.connect||!fleet.length;
+ el('peerPermission').hidden=state.connect;
+ if(state.iphone)el('appleAccess').hidden=true;
+ if(state.scan&&state.notifications)el('accessDetails').hidden=true;
+ if(route==='androidRemote')androidForm();
+}
+function accessDenied(action){
+ if(action==='iphone')el('appleAccess').hidden=false;
+ if(action==='connect'){
+   var button=el(route==='androidRemote'?'peerPermission':'restoreAccess');
+   button.textContent=tr('Ouvrir les permissions');
+   button.onclick=function(){Panel.permissions();};
+ }
+ if(action==='scan'||action==='notify')el('accessDetails').hidden=false;
+}
+el('permitScan').onclick=function(){Planning.requestAccess('scan');};
+el('permitNotify').onclick=function(){Planning.requestAccess('notify');};
+el('permitExact').onclick=function(){Planning.requestAccess('alarms');};
+el('peerPermission').onclick=el('restoreAccess').onclick=function(){Planning.requestAccess('connect');};
+el('appleAccess').onclick=el('accessDetails').onclick=function(){Panel.permissions();};

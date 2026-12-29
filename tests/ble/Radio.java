@@ -43,15 +43,17 @@ class PowerManager {
 class BatteryManager {boolean isCharging(){return true;}}
 class Log {static void i(String t,String s){} static void w(String t,String s){}}
 class SharedPreferences {int getInt(String key,int initial){return initial;}}
+class Platform {static boolean allowed(LedService s,String key){return !key.equals("scan")||s.permission==0;}}
 class LedService {
     int permission;
-    int checkSelfPermission(String s){return permission;}
     <T>T getSystemService(Class<T> c){return c.cast(c==PowerManager.class?new PowerManager():new BatteryManager());}
     void unsupported(String a,String why){throw new AssertionError(why);}
 }
 class PanelScope {
     PanelScope alerts=this,schedule=this;
     String mode="Direct";
+    long refreshBoundary(PanelScope s){return System.currentTimeMillis()+60000;}
+    long remaining(){return 30000;}
     AlertPriority.Alert visible(PanelScope s){return null;}
     String panelText(String s){return "message";}
     static PanelScope forAddress(LedService s,String a){return new PanelScope();}

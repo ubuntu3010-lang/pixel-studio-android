@@ -41,6 +41,7 @@ public final class AndroidLink extends Service {
         return d.getType()!=BluetoothDevice.DEVICE_TYPE_LE&&RelayEvent.possiblePhone(d.getName());
     }
     static String list(Context c){
+        if(!Platform.allowed(c,"connect"))return "null";
         JSONArray rows=new JSONArray();
         try{
             BluetoothAdapter a=BluetoothAdapter.getDefaultAdapter();
@@ -67,7 +68,7 @@ public final class AndroidLink extends Service {
             Alerts.remove(c,true,null);
             return true;
         }
-        if(live!=null||role(c)!=0||AndroidNotifications.any(c)||next<1||next>2||flags<1||flags>3)return false;
+        if(!Platform.allowed(c,"connect")||live!=null||role(c)!=0||AndroidNotifications.any(c)||next<1||next>2||flags<1||flags>3)return false;
         if(next==2&&AndroidNotifications.access(c)==0)return false;
         try{
             BluetoothDevice d=bonded(address);
@@ -86,7 +87,7 @@ public final class AndroidLink extends Service {
     static void resume(Context c){
         if(role(c)==0||live!=null)return;
         Intent intent=new Intent(c,AndroidLink.class);
-        if(Build.VERSION.SDK_INT>=26)c.startForegroundService(intent);else c.startService(intent);
+        Platform.launch(c,intent,"connect");
     }
     private final Handler ui=new Handler(Looper.getMainLooper());
     private volatile boolean closed,ready;
@@ -105,14 +106,12 @@ public final class AndroidLink extends Service {
         address=prefs(this).getString("peer","");
         flags=prefs(this).getInt("share",0);
         Strings.init(this);
-        if(Build.VERSION.SDK_INT>=26)getSystemService(NotificationManager.class).createNotificationChannel(
-            new NotificationChannel(CHANNEL,"Pixel Studio · Android",NotificationManager.IMPORTANCE_LOW));
-        Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CHANNEL):new Notification.Builder(this);
-        startForeground(46,b.setSmallIcon(android.R.drawable.stat_notify_chat)
+        Notification.Builder b=Platform.notice(this,CHANNEL,"Pixel Studio · Android");
+        if(!Platform.foreground(this,46,b.setSmallIcon(android.R.drawable.stat_notify_chat)
             .setContentTitle("Pixel Studio · Android")
             .setContentText(Strings.tr(direction==1?"Recevoir ici":"Envoyer d’ici"))
             .setContentIntent(PendingIntent.getActivity(this,46,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE))
-            .setVisibility(Notification.VISIBILITY_SECRET).setOngoing(true).build());
+            .setVisibility(Notification.VISIBILITY_SECRET).setOngoing(true).build(),"connect"))return START_NOT_STICKY;
         live=this;
         worker=new Thread(this::runLink,"PixelAndroidLink");
         worker.start();
