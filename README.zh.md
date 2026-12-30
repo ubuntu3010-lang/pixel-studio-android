@@ -4,7 +4,7 @@
 
 [English](README.md) · **简体中文** · [Français](README.fr.md)
 
-**[▶ 体验互动演示](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html)**　·　**[↓ 下载 Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
+**[↓ 下载 Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**　·　**[▶ 体验互动演示](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html)**
 
 Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
 
@@ -14,7 +14,7 @@ Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases
 
 # Pixel Studio
 
-Pixel Studio 是一款独立的 **安卓版 iPixel Color 免费替代应用**。[查看屏幕兼容性及切换方法](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html#ipixel-color)。
+Pixel Studio 是一款独立的 **安卓版 iPixel Color 免费替代应用**。[查看屏幕兼容性及切换方法](#ipixel-color)。
 
 用一部安卓手机即可控制多个蓝牙 LED 屏，锁屏后也能继续运行。例如，一块屏幕可以显示倒计时，另一块按日程自动切换内容。每块屏幕的模式、亮度和通知设置相互独立。
 
@@ -28,6 +28,12 @@ Pixel Studio 是一款独立的 **安卓版 iPixel Color 免费替代应用**。
 Pixel Studio 支持包括简体中文在内的十种界面语言，无需电脑或账号。时钟和日程可离线运行，天气预报需要联网。
 
 可选 · 只需在另一部安卓手机上安装 [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) 以共享其通知。该实验功能仍需双机实测。
+
+<a id="ipixel-color"></a>
+
+## 怎样从 iPixel Color 切换到 Pixel Studio？
+
+接通屏幕电源并关闭 iPixel Color，释放蓝牙连接。在安卓 7 或更高版本的手机上安装 Pixel Studio，打开“屏幕”，搜索并选择设备。安卓 12 及以上需允许访问附近的设备，安卓 7 至 11 需开启定位服务才能搜索。
 
 | 屏幕 | 支持情况 |
 | --- | --- |

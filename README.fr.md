@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[▶ Essayer la démo interactive](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html)**　·　**[↓ Télécharger Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
+**[↓ Télécharger Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**　·　**[▶ Essayer la démo interactive](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html)**
 
 Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
 
@@ -14,7 +14,7 @@ Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases
 
 # Pixel Studio
 
-Pixel Studio est une **alternative gratuite à iPixel Color pour Android**. [Vérifier la compatibilité de mon panneau et changer d’application](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html#ipixel-color).
+Pixel Studio est une **alternative gratuite à iPixel Color pour Android**. [Vérifier la compatibilité de mon panneau et changer d’application](#ipixel-color).
 
 Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son écran est verrouillé. Tu peux lancer un minuteur sur un panneau pendant qu’un autre suit son planning. Chacun conserve son mode, sa luminosité et ses réglages de notifications.
 
@@ -28,6 +28,12 @@ Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son
 Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et le planning fonctionnent hors ligne. La météo nécessite une connexion Internet.
 
 Facultatif · Installe [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) uniquement sur le second Android pour partager ses notifications. Le test entre deux appareils physiques reste à faire.
+
+<a id="ipixel-color"></a>
+
+## Comment passer d’iPixel Color à Pixel Studio ?
+
+Allume le panneau et ferme iPixel Color pour libérer la connexion Bluetooth. Installe Pixel Studio sous Android 7 ou plus récent. Ouvre Panneaux, lance la recherche et sélectionne ton modèle. Dès Android 12, autorise les appareils à proximité. Sous Android 7 à 11, active la localisation pour la recherche.
 
 | Panneau | Compatibilité |
 | --- | --- |

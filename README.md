@@ -4,7 +4,7 @@
 
 **English** · [简体中文](README.zh.md) · [Français](README.fr.md)
 
-**[▶ Try the interactive demo](https://ubuntu3010-lang.github.io/pixel-studio-android/)**　·　**[↓ Download Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
+**[↓ Download Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**　·　**[▶ Try the interactive demo](https://ubuntu3010-lang.github.io/pixel-studio-android/)**
 
 Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
 
@@ -14,7 +14,7 @@ Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases
 
 # Pixel Studio
 
-Pixel Studio is a free, independent **alternative to iPixel Color for Android**. [Check compatibility and learn how to switch](https://ubuntu3010-lang.github.io/pixel-studio-android/#ipixel-color).
+Pixel Studio is a free, independent **alternative to iPixel Color for Android**. [Check compatibility and learn how to switch](#ipixel-color).
 
 Control Bluetooth LED panels from an Android phone, even when the phone is locked. Run a countdown on a classroom display while a second panel follows a daily schedule. Each panel keeps its own mode, brightness, and notification settings.
 
@@ -28,6 +28,12 @@ Control Bluetooth LED panels from an Android phone, even when the phone is locke
 Pixel Studio works without a PC or an account and offers ten interface languages. The clock and schedule run locally. Weather forecasts require internet access.
 
 Optional · Install [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) only on a second Android phone to share its notifications. This experimental feature still needs testing between two physical devices.
+
+<a id="ipixel-color"></a>
+
+## How do I switch from iPixel Color?
+
+Power the panel and close iPixel Color so it releases the Bluetooth connection. Install Pixel Studio on Android 7 or later, open Panels, scan and select your display. On Android 12 or later, allow nearby devices. On Android 7–11, enable location services for scanning.
 
 | Panel | Support |
 | --- | --- |
