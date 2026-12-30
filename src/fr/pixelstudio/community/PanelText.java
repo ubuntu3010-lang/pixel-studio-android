@@ -68,11 +68,15 @@ public final class PanelText {
         return message(text,color,speed,PanelProfile.DEFAULT);
     }
     byte[] message(String text,int color,int speed,PanelProfile profile){
+        return message(text,color,speed,profile,0,false);
+    }
+    byte[] message(String text,int color,int speed,PanelProfile profile,int face,boolean timer){
         text=text.replace("\n","  •  ").trim();
         if(!PanelLayout.isTime(text))
             return PanelLayout.message(text,color,speed,profile,PanelText::raster);
         // Keep the original Lato clock on the tested 64-column controller.
-        if(profile.width!=64||profile.rows!=16)return PanelLayout.clock(text,color,speed,profile);
+        if(profile.width!=64||profile.rows!=16||face!=0)
+            return PanelLayout.clock(text,color,speed,profile,face,timer);
         int width=profile.width;
         Bitmap bitmap=Bitmap.createBitmap(width,16,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(bitmap);
@@ -80,6 +84,7 @@ public final class PanelText {
         int[] pixels=new int[width*16];
         bitmap.getPixels(pixels,0,width,0,0,width,16);
         bitmap.recycle();
+        // Use the same centered digits throughout a countdown, including zero.
         return PixelFrame.text(pixels,width,color,speed,profile);
     }
 }

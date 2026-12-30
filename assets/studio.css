@@ -102,7 +102,7 @@ header.sub h1{font-size:19px;letter-spacing:-.3px;padding:0 43px}
 h2,#preferences h2,#studio h2{color:var(--muted);font-size:14px;letter-spacing:.25px;margin:20px 10px 7px;font-weight:400}
 #calendar>.row{margin-bottom:8px}
 #weekLabel{margin:0 5px;font-size:17px;font-weight:700;color:var(--ink)}
-#goEdit,.actions button{background:none;padding:6px 9px}
+.actions button{background:none;padding:6px 9px}
 .screen .group{border-radius:17px;padding:0 14px}
 .screen .group:empty{display:none}
 .push,.filterRow{width:100%;display:flex;align-items:center;text-align:left;background:none;color:var(--ink);font-weight:400;font-size:17px;min-height:54px;padding:8px 0;margin:0;line-height:1.22;border-radius:0}
@@ -193,13 +193,11 @@ button:disabled{opacity:.4}
 html:lang(zh) *,html:lang(ko) *,html:lang(ja) *{letter-spacing:normal}
 
 /* Live desk */
-.livePage #subtitle,.livePage #coming,.livePage #next,.livePage #holiday,.livePage #caption:empty,
-.direct #phoneSettings,.direct #tryLed{display:none}
+.livePage #subtitle,.livePage #coming,.livePage #next,.livePage #holiday,.livePage #caption:empty{display:none}
 #modeLabel{font-size:15px;color:var(--muted);margin:0 0 7px 4px;letter-spacing:0}
 #simulationMode button{padding:7px 10px;font-size:14px}
 #simulationMode .active{display:none}
-#replaceLive{position:fixed;inset:0;margin:auto;padding:20px;width:min(320px,90%);height:fit-content;background:var(--card);color:var(--ink);border:0;border-radius:22px;text-align:center;z-index:5}
-#replaceLive::backdrop{background:rgba(0,0,0,.45)}
+#lengths button.active{background:var(--accent);color:white}
 #confirmText{font-weight:bold;margin:0 0 18px}
 #tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
 #tools button{background:var(--card);color:var(--ink);font-size:14px;padding:12px 3px;border-radius:17px;overflow-wrap:anywhere}
@@ -255,11 +253,11 @@ html:lang(zh) *,html:lang(ko) *,html:lang(ja) *{letter-spacing:normal}
 #preferences .group,#androidLink .group,#androidRemote .group,#androidLocal .group{border-radius:19px;padding:0 15px;overflow:hidden}
 #preferences h2,#androidLink h2,#androidRemote h2,#androidLocal h2{margin:21px 14px 7px;letter-spacing:0;font-size:14px}
 #preferences #modeLabel{margin:0 4px 7px}
-#modeSettings,#linkRoles{background:#e2e2e9;border-radius:16px;margin-bottom:18px}
-.dark #modeSettings,.dark #linkRoles{background:#28282c}
-#modeSettings button,#linkRoles button{font-size:15px;line-height:1.2;color:var(--ink);font-weight:400;border-radius:13px;overflow-wrap:anywhere}
-#modeSettings .active,#linkRoles .active{font-weight:bold;box-shadow:0 1px 5px #0002}
-.dark #modeSettings .active,.dark #linkRoles .active{background:#515156}
+#modeSettings{background:#e2e2e9;border-radius:16px;margin-bottom:18px}
+.dark #modeSettings{background:#28282c}
+#modeSettings button{font-size:15px;line-height:1.2;color:var(--ink);font-weight:400;border-radius:13px;overflow-wrap:anywhere}
+#modeSettings .active{font-weight:bold;box-shadow:0 1px 5px #0002}
+.dark #modeSettings .active{background:#515156}
 #modeSettings svg{width:18px;height:18px;display:inline-block;vertical-align:-4px;margin-right:6px;stroke-width:2}
 #modeSettings .active svg{color:var(--accent)}
 #preferences .push,#preferences .filterRow,#androidLink .push,#androidRemote .push{min-height:51px;position:relative;border:0;border-radius:0;padding:9px 0}
@@ -280,7 +278,9 @@ html:lang(zh) *,html:lang(ko) *,html:lang(ja) *{letter-spacing:normal}
 #androidLink .push+.push:before{left:48px}
 .linkInfo{display:flex;align-items:center;padding:16px 0;overflow-wrap:anywhere}
 #androidRemote button:not(.push),#androidLocal button{width:100%;min-height:46px}
-#linkRoles button{flex:1}
+#androidConnection .linkInfo{border-bottom:1px solid var(--line)}
+#androidConnection .linkInfo small{display:block;margin-top:3px}
+#relayCancel{background:transparent;margin-top:8px}
 #relayStop,#relayStart,#transferChoices{margin-top:16px}
 #relayStop{background:var(--card)}
 #relayError:empty{display:none}
@@ -297,7 +297,6 @@ html:lang(zh) *,html:lang(ko) *,html:lang(ja) *{letter-spacing:normal}
 @media(prefers-reduced-transparency:reduce){nav{background:var(--card)}}
 #localControls>button{width:100%;margin-top:5px;min-height:48px}
 #accessState:empty{display:none}
-#shareFields{display:block;margin:14px 7px 0;font-size:15px}
 #androidRemote #relayStart{margin-top:8px}
 
 /* The night clock is fixed. Only the handles capture drags, leaving rows free to scroll. */
@@ -348,7 +347,7 @@ html:lang(zh) *,html:lang(ko) *,html:lang(ja) *{letter-spacing:normal}
 #panels #addPanel{margin:4px 0 10px}
 #addPanel:before{content:'+';margin-right:8px;font-size:20px;vertical-align:-1px}
 .nameRow{gap:14px;min-height:55px}
-#panelName{min-width:0;flex:1;background:transparent;text-align:right;color:var(--ink);font-size:16px;padding:10px 0}
+#panelName{min-width:0;flex:1;background:transparent;text-align:left;color:var(--ink);font-size:16px;padding:10px 12px}
 #saveName{width:100%;border-radius:0;border-top:1px solid var(--line);background:transparent}
 #confirmForget button{min-height:48px}
 #panelList button:active{opacity:.7}
@@ -389,3 +388,71 @@ nav button{min-width:0}
 #permissions .push small{flex-shrink:0;max-width:38%;white-space:normal;text-align:right}
 #permissions .push span{line-height:1.25}
 #accessDetails,#restoreAccess,#peerPermission,#appleAccess{width:100%;margin-bottom:12px}
+/* Diagnostics */
+.tile.pulse{background:#087f77}
+#health .line,#healthEvents .line{min-height:48px;gap:12px;overflow-wrap:anywhere}
+#health .line output,#healthState,#healthEvents small{max-width:49%;text-align:right;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+#health #healthPanel{min-height:75px}
+#healthPanel .matrixBadge{margin-right:0}
+#healthPanel.linked #healthState,#healthEvents .recovered span{color:#08724b}
+.dark #healthPanel.linked #healthState,.dark #healthEvents .recovered span{color:#6edba7}
+#healthStats h2{color:var(--muted);font-size:14px;letter-spacing:0;margin:20px 14px 6px}
+#healthStats section+section{margin-top:18px}
+#healthStats output{color:var(--ink);font-weight:bold}
+#healthResult{text-align:center}
+#runHealth:disabled{background:var(--line);color:var(--muted)}
+#healthEvents .line{margin:0;min-height:56px}
+#healthEvents small{font-size:14px}
+@media(max-width:355px){#healthPanel{flex-wrap:wrap}#healthPanel #healthState{max-width:100%}}
+
+/* Live tools and local creations */
+#toolBar{margin:8px 0 2px}
+#toolBar button{background:none;padding:6px;min-height:42px;font-size:15px}
+#favoriteEdit:before{content:'☆';margin-right:5px;font-size:18px}
+#favoriteEdit[aria-pressed=true]:before{content:'✓'}
+#tools{margin-top:0}
+#tools button{position:relative}
+#tools .pinned:after{content:'★';color:#df8800;position:absolute;right:9px;top:6px;font-size:16px}
+#runBar #extend{background:#ffcf77;color:#34200b}
+#signalChoice small{overflow-wrap:anywhere;max-width:48%}
+#storeItem,#saveSignal,#signal section{width:100%;margin-top:14px}
+#items .line{display:flex;align-items:center;gap:8px}
+#items .loadItem{background:none;text-align:left;flex:1;color:var(--ink);padding:4px 0;overflow-wrap:anywhere}
+.loadItem canvas{width:auto;max-height:62px;max-width:100%;margin:7px 0 0;image-rendering:pixelated;border-radius:7px}
+#items .danger{padding:7px;background:none;color:#c82938}
+.dark #items .danger{color:#ff8585}
+#itemSample{overflow-wrap:anywhere}
+#outage.prolonged{color:#b64909;font-weight:bold}
+.dark #outage.prolonged{color:#ffae66}
+#clockColors{display:flex;justify-content:space-between;margin:9px 0}
+#clockColors button{flex:1;background:none;padding:0;display:grid;place-items:center}
+#clockColors button:before{content:'';background:var(--swatch);width:29px;height:29px;border:1px solid #0002;border-radius:50%}
+#clockColors [aria-pressed=true]:before{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--accent)}
+#fontChoices button:after,#signalRows button:after{content:none}
+#fontChoices button.active:after{content:'✓';color:var(--accent);border:0;transform:none;width:auto;height:auto}
+#welcome{position:fixed;inset:0;z-index:10;overflow:auto;background:var(--bg);padding:28px 20px}
+#firstLanguages .push:after{margin-left:auto}
+#welcome>div{max-width:500px;margin:auto}
+#welcome h1{margin:28px 0 18px;font-size:32px}
+#welcome .row strong{color:var(--accent)}
+#welcomeMode button,#welcomePanel button{display:block;width:100%;margin:14px 0}
+#welcomeMode button{background:var(--card);text-align:left;padding:20px;border-radius:20px}
+#welcomeMode strong{font-size:21px}
+#welcomeMode small{display:block;margin-top:8px;font-size:16px;font-weight:400}
+#welcomePanel .welcomeMatrix{background:radial-gradient(circle,#80deff 2px,transparent 3px) 0 0/14px 14px,#12172b;height:98px;border:12px solid #12172b;border-radius:18px;margin:18px auto}
+#firstBack{background:none}
+#healthTests{padding:14px}
+#healthTests button{width:100%;margin:0;min-height:44px}
+#healthTests small:not(:empty),#healthTests .note:not(:empty){display:block;margin:7px 3px 12px}
+#healthTests #nightTest,#healthTests #weatherTest{margin-top:12px}
+#healthTests #compareNightRow{border-bottom:0}
+#healthTests .note:empty,#healthTests small:empty{display:none}
+#healthSince,#healthLoss,#outageAge{font-variant-numeric:tabular-nums;white-space:nowrap}
+#choices .push{display:grid;grid-template-columns:1fr auto 14px;gap:6px;min-height:70px;padding:12px 0}
+#choices .push span small,#catDays span small{display:block;font-size:14px;line-height:1.3;margin:4px 0 0;text-align:left;white-space:normal;max-width:none;overflow:visible}
+#choices .push>small{font-variant-numeric:tabular-nums;max-width:none;font-size:14px}
+#choices .push:after{margin:0 3px}
+#catDays .dayOverride+.dayOverride{border-top:1px solid var(--line)}
+#catDays .filterRow{border:0;min-height:55px}
+#catDays .dayOverride>label:not(.filterRow){padding-bottom:10px}
+#catDays span small:empty{display:none}

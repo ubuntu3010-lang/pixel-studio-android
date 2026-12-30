@@ -49,7 +49,11 @@ final class Schedule {
     static boolean bedtimeNight(Context c) {
         try {
             JSONObject options=new JSONObject(c.getSharedPreferences("routine",0).getString("settings","{}")).optJSONObject("categories");
-            return options==null || options.optJSONObject("night")==null || options.optJSONObject("night").isNull("time");
+            JSONObject night=options==null?null:options.optJSONObject("night");
+            if(night==null)return true;
+            JSONArray byDay=night.optJSONArray("byDay");
+            int day=Calendar.getInstance().get(Calendar.DAY_OF_WEEK)-1;
+            return night.isNull("time")&&(byDay==null||byDay.isNull(day));
         } catch(JSONException e){return true;}
     }
     static boolean powered(Context c) {
@@ -69,6 +73,7 @@ final class Schedule {
     synchronized boolean power(Context c,boolean on) {
         if(Direct.active(c)){
             c.getSharedPreferences("panelPower",0).edit().putBoolean("enabled",on).apply();
+            if(!on)PanelScope.of(c).alerts.reset();
             LedService.changed();
             return true;
         }
@@ -285,7 +290,11 @@ final class Schedule {
             try {
                 String text;
                 try { text=Weather.bulletin(context)+" · Open-Meteo"; }
-                catch(Exception e){text=Strings.tr("Météo indisponible.");}
+                catch(Exception e){
+                    // With no recent weather, keep the clock until the next event.
+                    android.util.Log.w("PixelWeather",e.getClass().getSimpleName());
+                    return;
+                }
                 if (System.currentTimeMillis() >= due + 120000L) return;
                 if (!config.equals(context.getSharedPreferences("routine",0).getString("settings","{}"))) return;
                 synchronized(Schedule.this) {

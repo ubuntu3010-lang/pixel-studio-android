@@ -11,17 +11,20 @@ el('nightLevel').max=nightSteps.length-1;
 var sampleNight=false;
 var sampleOffset=0;
 var palette={'Bleu ciel':'#82dfff','Menthe':'#7affbd','Lilas':'#baa5ff','Rose':'#ff89ba','Ambre':'#ffbf57','Blanc':'#ffffff'};
-function ledColor(night){
+var clockOptions=Panel.clockOptions?JSON.parse(Panel.clockOptions()):[0,0,0];
+function ledColor(night,clock,override){
  var level=display[night?'night':'day'];
  // Keep the simulated digits readable against the phone's LED grid.
  var intensity=(0.23+0.77*Math.max(level,1)/100)*Math.pow(Math.min(level,1),0.17);
- var channels=display.color.slice(1).match(/../g).map(function(hex){
+ var tint=override>=0?override:clock&&clockOptions[2]?clockOptions[2]:null;
+ var channels=(tint===null?display.color.slice(1):('000000'+tint.toString(16)).slice(-6)).match(/../g).map(function(hex){
    return Math.round(parseInt(hex,16)*intensity);
  });
  return 'rgb('+channels.join(',')+')';
 }
 var clockSeconds=Planning.clockSeconds(),sampleClock=false;
 function clockText(minute,seconds){
+ if(clockOptions[1])minute=(Math.floor(minute/60)%12||12)*60+minute%60;
  return hours(minute)+(clockSeconds?':'+('0'+seconds).slice(-2):'');
 }
 el('withSeconds').onchange=function(){
@@ -30,15 +33,17 @@ el('withSeconds').onchange=function(){
  this.checked=clockSeconds;
  el('secondsError').textContent=ok?'':tr('Enregistrement impossible.');
  sampleClock=true;
- previewDisplay();
+ updateNightButton();
+ previewDisplay();syncAnimation();
 };
 function previewDisplay(){
  var sample=el('sample').getContext('2d');
  var time=new Date();
  var clock=clockText(time.getHours()*60+time.getMinutes(),time.getSeconds());
- paint(sample,sampleNight||sampleClock?clock:'Pixel Studio  •  '+tr('Ciel dégagé'),ledColor(sampleNight),sampleNight||sampleClock?0:sampleOffset);
+ paint(sample,sampleNight||sampleClock?clock:'Pixel Studio  •  '+tr('Ciel dégagé'),ledColor(sampleNight,sampleNight||sampleClock),sampleNight||sampleClock?0:sampleOffset,false,sampleNight||sampleClock);
 }
 function showSettings(){
+ el('faceSummary').textContent=el('fontChoices').children[clockOptions[0]].textContent+' · '+(clockOptions[1]?12:24)+' h';
  el('withSeconds').checked=clockSeconds;
  el('dayLevel').value=display.day;
  el('dayValue').textContent=display.day+' %';
@@ -58,7 +63,7 @@ function showSettings(){
  Array.prototype.forEach.call(el('colors').children,function(button){
    button.setAttribute('aria-pressed',String(button.value===display.color));
  });
- previewDisplay();
+ previewDisplay();syncAnimation();
 }
 function syncPanel(){
  Panel.display(display.color,display.day,display.night,display.speed);
@@ -89,9 +94,8 @@ Object.keys(palette).forEach(function(name){
 el('slower').onclick=function(){sampleClock=sampleNight=false;display.speed=rates.filter(function(v){return v<display.speed;}).pop()||rates[0];saveDisplay();};
 el('faster').onclick=function(){sampleClock=sampleNight=false;display.speed=rates.find(function(v){return v>display.speed;})||rates[rates.length-1];saveDisplay();};
 el('resetDisplay').onclick=function(){
- var night=display.night;
  display=Object.assign({},defaults);
- if(window.direct)display.night=night;
+ saveClockStyle([0,0,0]);
  sampleClock=sampleNight=false;
  if(!clockSeconds){el('withSeconds').checked=true;el('withSeconds').onchange();sampleClock=false;}
  saveDisplay();
@@ -108,16 +112,22 @@ var nightButtonTimer=null;
 function updateNightButton(){
  clearTimeout(nightButtonTimer);
  var seconds=Panel.nightTestSeconds();
- el('nightTest').hidden=!!window.direct;
- el('nightTest').textContent=seconds?tr('Arrêter')+' · '+seconds+' s':tr('Tester la nuit · 30 s');
- if(seconds&&!el('display').hidden)nightButtonTimer=setTimeout(updateNightButton,500);
+ var compare=el('compareNight');
+ el('compareNightRow').hidden=!clockSeconds;
+ compare.disabled=!!seconds;
+ if(!clockSeconds)compare.checked=false;
+ el('compareNightHint').hidden=!compare.checked;
+ el('nightTest').textContent=seconds?tr('Arrêter')+' · '+seconds+' s':
+   compare.checked?tr('Tester la nuit · 45 s'):tr('Tester la nuit · 30 s');
+ if(seconds&&route==='health')nightButtonTimer=setTimeout(updateNightButton,500);
 }
+el('compareNight').onchange=updateNightButton;
 el('nightTest').onclick=function(){
  var start=Panel.nightTestSeconds()===0;
  el('nightFeedback').textContent='';
- sampleNight=start;
- Panel.nightTest(start);
- showSettings();
+
+ Panel.nightTest(start,el('compareNight').checked);
+ Panel.diagnostics(false);
  setTimeout(function(){
    updateNightButton();
    if(start&&!Panel.nightTestSeconds())el('nightFeedback').textContent=tr('Test disponible quand le bandeau connecté affiche l’heure de jour.');

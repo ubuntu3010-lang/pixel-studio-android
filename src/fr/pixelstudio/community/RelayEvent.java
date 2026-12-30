@@ -5,6 +5,7 @@ import java.io.*;
 // One notification update. A device-local notification key may contain private
 // metadata, so only a session token crosses the link. No replay or disk queue.
 final class RelayEvent {
+    static final java.util.UUID SERVICE=java.util.UUID.fromString("6e1d78f5-73d2-48b4-9eef-fb62f41b4c97");
     static boolean possiblePhone(String name){
         String lower=name==null?"":name.toLowerCase(java.util.Locale.ROOT);
         return !lower.contains("iphone")&&!lower.contains("ipad")&&!lower.contains("apple watch");

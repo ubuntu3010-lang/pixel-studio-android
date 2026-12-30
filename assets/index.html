@@ -8,9 +8,10 @@
 <div class="row" id="powerBar"><div><strong id="powerTitle">Panneau LED</strong><small id="powerState" role="status"></small></div>
 <button id="power" role="switch" aria-label="Panneau LED" aria-checked="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v10 M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span>Éteindre</span></button></div><div class="row"><strong id="status"></strong><small id="clock"></small></div>
 <canvas id="led" width="512" height="128" aria-label="Aperçu du bandeau"></canvas><p id="caption"></p>
-<div id="runBar" hidden><button id="pauseLive">Pause</button><button id="finishLive">Arrêter</button></div>
+<div id="runBar" hidden><button id="extend" hidden>+30 s</button><button id="pauseLive">Pause</button><button id="finishLive">Arrêter</button></div>
 <button id="home">Je suis rentré</button></section>
 <div id="desk" hidden>
+<div class="row" id="toolBar"><button id="favoriteEdit" aria-pressed="false"></button><button id="libraryOpen">Bibliothèque</button></div>
 <div id="tools">
 <button data-tool="clock">Horloge</button>
 <button data-tool="timer">Minuteur</button>
@@ -19,6 +20,7 @@
 <button data-tool="art">Dessin pixel</button>
 <button data-tool="score">Score</button>
 </div>
+<p id="favoriteHelp" class="note" hidden>Choisis les outils à placer en premier.</p>
 <section id="inspector">
 <div id="options">
 <div data-view="clock">
@@ -29,19 +31,21 @@
 <div class="pair"><label>Minutes<input id="mm" type="number" step="1" min="0" max="1439" value="5"></label>
 <label>Secondes<input id="ss" type="number" step="1" min="0" max="59" value="0"></label></div>
 <button class="primary" id="count">Démarrer</button>
+<button id="signalChoice" class="push"><span>Signal de fin</span><small id="signalValue"></small></button>
 <p class="note">À zéro, l’heure revient après 8 s.</p>
 </div>
 <div data-view="stopwatch" hidden><button class="primary" id="measure">Démarrer</button></div>
 <div data-view="message" hidden><textarea rows="2" placeholder="Texte à afficher" aria-label="Message" maxlength="100" id="quickText"></textarea>
-<button id="flash" class="primary">Afficher 30 s</button></div>
+<div class="pair"><button id="saveMessage">Enregistrer</button><button id="flash" class="primary">Afficher 30 s</button></div></div>
 <div data-view="score" hidden>
+<button class="primary" id="startScore">Afficher 0 – 0</button>
 <div class="pair" id="teams"></div><button id="resetScore">Remise à zéro</button>
 </div>
 <div data-view="art" hidden>
 <div class="row"><strong id="artSize"></strong><button id="zoom">2×</button></div>
 <div id="paper"><canvas id="drawing" aria-label="Dessin pixel"></canvas></div><input id="pan" type="range" min="0" max="100" aria-label="Défilement" hidden>
 <div class="pair"><button id="erase" aria-pressed="false">Gomme</button><button id="undo">Annuler</button><button id="clearArt">Effacer</button></div>
-<button id="sendArt" class="primary">Afficher sur le bandeau</button>
+<div class="pair"><button id="saveArt">Enregistrer</button><button id="sendArt" class="primary">Afficher sur le bandeau</button></div>
 </div>
 </div>
 <small id="liveError" role="alert"></small>
@@ -54,8 +58,26 @@
 <p class="note">La simulation ne commande pas le panneau.</p></section>
 <small id="holiday"></small>
 <h2 id="coming">À venir</h2><div id="next" class="group"></div></div>
+<div class="screen" id="library" data-title="Bibliothèque" hidden>
+<div class="tabs" id="libraryTabs"><button id="libMessages">Messages</button><button id="libArt">Dessin pixel</button></div>
+<section class="group" id="items"></section>
+<p class="note" id="libraryEmpty">Enregistre un message ou un dessin depuis son outil.</p>
+<p class="note">Sur ce téléphone uniquement. Aucune notification enregistrée.</p>
+<small role="status" id="libraryFeedback"></small>
+</div>
+<div class="screen" id="saveItem" data-title="Bibliothèque" hidden>
+<section><label>Nom<input id="itemName" maxlength="48" autocomplete="off"></label>
+<p class="note" id="itemSample"></p></section>
+<button class="primary" id="storeItem">Enregistrer</button><small role="status" id="storeFeedback"></small>
+</div>
+<div class="screen" id="signal" data-title="Signal de fin" hidden>
+<section class="group" id="signalRows"><button class="push" id="zeroSignal"><span>00:00</span></button><button class="push" id="endSignal"><span>Terminé</span></button></section>
+<section><label>Message<input id="signalText" maxlength="24" autocomplete="off"></label></section>
+<p class="note">À zéro, l’heure revient après 8 s.</p>
+<button class="primary" id="saveSignal">Enregistrer</button><small role="status" id="signalError"></small>
+</div>
 <div class="screen" id="calendar" data-title="Programme" hidden>
-<div class="row"><h2 id="weekLabel"></h2><button id="goEdit" data-route="editor">Modifier</button></div><div id="week" class="group"></div>
+<div class="row"><h2 id="weekLabel"></h2></div><div id="week" class="group"></div>
 </div>
 <div class="screen" id="preferences" data-title="Réglages" hidden>
 <h2 id="modeLabel">Mode actif</h2>
@@ -63,26 +85,27 @@
 <section class="group">
 <button class="push" data-route="display"><i class="tile led"></i><span>Affichage LED</span><small id="daySummary"></small></button>
 </section>
-<h2 id="contentHeading">Programme</h2>
-<section id="routineSettings" class="group">
-<button class="push" data-route="catalog"><i class="tile apps"></i><span>Catégories</span><small id="catCount"></small></button>
-<button class="push" data-route="location"><i class="tile weather"></i><span>Ville météo</span><small id="cityValue"></small></button>
-<button class="push" data-route="notifications"><i class="tile bell"></i><span>Notifications</span><small id="notifValue"></small></button>
-<button class="push" data-route="priority"><i class="tile rank"></i><span>Priorités</span></button>
-</section>
-<div id="phoneSettings">
 <h2>Téléphones</h2>
-<section class="group">
+<section id="phoneSettings" class="group">
 <button class="push" data-route="androidLink"><i class="tile android"></i><span>Android</span><small id="androidStatus"></small></button>
 <button class="push" data-route="phoneLink"><i class="tile phone"></i><span>iPhone</span><small id="appleStatus"></small></button>
-</section></div>
+<button class="push" data-route="notifications"><i class="tile bell"></i><span>Notifications</span><small id="notifValue"></small></button>
+</section>
+<h2 id="contentHeading">Programme</h2>
+<section id="routineSettings" class="group">
+<button class="push" id="goEdit" data-route="editor"><i class="tile calendar"></i><span>Mon planning</span></button>
+<button class="push" data-route="catalog"><i class="tile apps"></i><span>Catégories</span><small id="catCount"></small></button>
+<button class="push" data-route="location"><i class="tile weather"></i><span>Ville météo</span><small id="cityValue"></small></button>
+<button class="push" data-route="priority"><i class="tile rank"></i><span>Priorités</span></button>
+</section>
 <h2>Général</h2>
 <section class="group">
+<button class="push" data-route="health"><i class="tile pulse"></i><span>Centre de diagnostic</span></button>
 <button class="push" data-route="permissions"><i class="tile preferences"></i><span>Autorisations</span><small id="accessSummary"></small></button>
 <button class="push" data-route="languages"><i class="tile globe"></i><span>Langue</span><small id="languageValue"></small></button>
 <label class="filterRow"><span><i class="tile moon"></i>Mode sombre</span><input id="theme" type="checkbox" role="switch"></label>
 <button class="push" data-route="backup"><i class="tile archive"></i><span>Sauvegarde</span></button></section>
-<p class="note version">Pixel Studio · α20</p>
+<p class="note version">Pixel Studio · α23</p>
 </div>
 <div class="screen" id="permissions" data-title="Autorisations" hidden>
 <section class="group">
@@ -109,6 +132,11 @@
 <p class="note">Open-Meteo reçoit les coordonnées de la ville.</p>
 <small id="regionError" role="alert"></small><button class="primary" id="saveCity">Enregistrer</button></div>
 <div class="screen" id="notifications" data-title="Notifications" hidden>
+<section class="group">
+<label class="filterRow" id="directAlertsRow"><span>Notifications en Direct</span><input id="directAlerts" type="checkbox" role="switch" aria-describedby="directAlertsInfo"></label>
+</section>
+<p class="note" id="directAlertsInfo">Ce réglage concerne uniquement l’affichage en Direct. Les deux modes partagent les mêmes téléphones et filtres.</p>
+<small id="directAlertsError" role="status"></small>
 <section class="group"><button class="push" data-route="appFilters"><i class="tile apps"></i><span>Apps autorisées</span><small id="appCount"></small></button>
 </section>
 <h2>Sur le bandeau</h2><section class="group"><label class="filterRow"><span>Nom de l’app</span><input id="showApp" type="checkbox" role="switch"></label><label class="filterRow"><span>Contact ou titre</span><input id="showTitle" type="checkbox" role="switch"></label><label class="filterRow"><span>Message</span><input id="showBody" type="checkbox" role="switch"></label></section>
@@ -141,9 +169,16 @@
 <div class="screen" id="androidRemote" data-title="Autre téléphone" hidden>
 <p class="note" id="remoteConflict" hidden></p>
 <button id="peerPermission" hidden>Autoriser le Bluetooth</button>
+<section class="group" id="androidConnection">
+<div class="linkInfo"><i class="tile pairPhones"></i><span><strong id="peerName">Android</strong><small id="linkStatus"></small></span></div>
+<button class="push" data-route="androidHelp"><span>Guide de connexion</span></button>
+</section>
 <div id="linkSetup">
-<div class="tabs" id="linkRoles"><button id="receiveHere">Recevoir ici</button><button id="sendFrom">Envoyer d’ici</button></div>
-<p class="note" id="linkHelp"></p>
+<p class="note">Installe Pixel Relay sur l’autre Android pour partager ses alertes.</p>
+<button class="primary" id="linkAndroid">Relier un Android</button>
+</div>
+<div id="androidPair" hidden>
+<p class="note">Jumelle les deux téléphones en Bluetooth, puis choisis l’autre Android dans la liste.</p>
 <section class="group">
 <button class="push" id="bluetoothSettings"><i class="tile ble"></i><span>Réglages Bluetooth</span></button>
 </section>
@@ -155,23 +190,34 @@
 <label class="filterRow"><span>Notifications</span><input type="checkbox" role="switch" id="relayNotices"></label>
 <label class="filterRow"><span>Rappels</span><input type="checkbox" role="switch" id="relayReminders"></label>
 </section>
-<strong id="shareFields"></strong>
-<p class="note" id="sharePrivacy">Ce téléphone partage l’identité de l’app, les champs sélectionnés et le titre des rappels. Choisis un appareil de confiance.</p>
-<button class="primary" id="relayStart"></button>
+<p class="note">Sélectionne les mêmes alertes dans Pixel Relay.</p>
+<button class="primary" id="relayStart">Confirmer cet Android</button>
 </div>
+<button id="relayCancel">Annuler</button>
 </div>
 <div id="linkActive" hidden>
-<section class="group"><div class="linkInfo"><i class="tile pairPhones"></i><span><strong id="peerName"></strong><small id="linkStatus"></small></span></div></section>
-<p class="note" id="linkDirection"></p>
-<button class="primary" id="grantRelay" hidden>Ouvrir les réglages Android</button>
-<button class="danger" id="relayStop">Arrêter</button>
+<p class="note" id="linkDetails"></p>
+<p class="note" id="linkHint" hidden>Dans Pixel Relay, sélectionne ce téléphone, autorise les notifications et touche « Partager les alertes ».</p>
+<button id="relayPause">Arrêter</button>
+<button class="danger" id="relayStop">Oublier cet Android</button>
 </div>
 <p class="note" id="relayError" role="status"></p>
+</div>
+<div class="screen" id="androidHelp" data-title="Guide de connexion" hidden>
+<section>
+<h2>Pixel Studio</h2>
+<p class="note">Jumelle les deux téléphones en Bluetooth, puis choisis l’autre Android dans la liste.</p>
+<p class="note">Choisis les alertes à afficher et confirme la connexion.</p>
+<h2>Pixel Relay</h2>
+<p class="note">Installe Pixel Relay sur l’autre Android pour partager ses alertes.</p>
+<p class="note">Dans Pixel Relay, sélectionne ce téléphone, autorise les notifications et touche « Partager les alertes ».</p>
+<p class="note">La reconnexion est automatique. Arrêter suspend la connexion sans oublier le téléphone.</p>
+</section>
 </div>
 <div class="screen" id="androidLocal" data-title="Ce téléphone" hidden>
 <p class="note" id="localConflict" hidden></p>
 <div id="localControls">
-<p class="note">En mode Programme, affiche les nouvelles alertes de ce téléphone sur le bandeau.</p>
+<p class="note">Affiche les nouvelles alertes de ce téléphone sur le bandeau.</p>
 <section class="group">
 <label class="filterRow"><span>Notifications</span><input type="checkbox" role="switch" id="localNotices"></label>
 <label class="filterRow"><span>Rappels</span><input type="checkbox" role="switch" id="localReminders"></label>
@@ -187,6 +233,7 @@
 <section class="group"><p id="connection"></p><small id="appleAuto"></small><button class="push" data-route="appleHelp"><span>Guide de connexion</span></button>
 </section>
 <button id="appleAccess" hidden>Ouvrir les permissions</button>
+<button id="appleRecover" hidden>Utiliser l’iPhone déjà jumelé</button>
 <button id="appleStart" class="primary">Relier mon iPhone</button><button id="appleAllow" class="primary" hidden>Confirmer mon iPhone</button>
     <button id="appleStop" hidden>Arrêter</button><button class="danger" id="appleForget" hidden>Oublier l’iPhone</button>
 </div>
@@ -244,9 +291,9 @@
 <section class="group"><label class="row nameRow"><span>Nom</span><input id="panelName" maxlength="32" autocomplete="off"></label>
 <button id="saveName" hidden>Enregistrer</button></section>
 <button id="relink" class="primary" hidden>Reconnecter le panneau</button>
-<button id="tryLed" hidden>Tester le défilement · 12 s</button>
+
 <button id="drop" hidden>Suspendre la connexion</button>
-<section class="group"><button class="push" data-route="diagnostic" id="gatt"><span>Diagnostic Bluetooth</span></button></section>
+
 <button class="danger" id="forget">Oublier le bandeau</button>
 <div id="confirmForget" hidden><p class="note">Retirer ce panneau de la liste ?</p>
 <div class="pair"><button id="cancelForget">Annuler</button><button class="danger" id="removePanel">Retirer</button></div></div>
@@ -266,6 +313,44 @@
 <div class="screen" id="otherList" data-title="Autres appareils" hidden>
 <div id="others"></div>
 </div>
+<div class="screen" id="health" data-title="Centre de diagnostic" hidden>
+<section class="group">
+<div class="line" id="healthPanel"><i class="matrixBadge" aria-hidden="true"></i><span><strong id="healthName"></strong><small id="healthModel"></small></span><b id="healthState"></b></div>
+<div class="line"><span>iPhone</span><output id="healthPhone"></output></div>
+<div class="line" id="healthAlarm"><span>Alarmes précises</span><output id="healthExact"></output></div>
+</section>
+<h2>Tests</h2>
+<section class="group" id="healthTests">
+<button class="primary" id="runHealth" disabled>Tester la connexion</button>
+<p class="note" role="status" id="healthResult"></p>
+<button id="tryLed" disabled>Tester le défilement · 12 s</button>
+<small id="scrollFeedback" role="status"></small>
+<label class="filterRow secondsSetting" id="compareNightRow"><span>Comparer avec une image fixe</span><input type="checkbox" role="switch" id="compareNight"></label>
+<small id="compareNightHint" hidden>15 s avec les secondes, 15 s en pause, puis 15 s à l’heure exacte.</small>
+<button id="nightTest">Tester la nuit · 30 s</button>
+<small id="nightFeedback" role="status"></small>
+<button id="weatherTest">Actualiser la météo</button>
+<p class="note" role="status" id="weatherResult"></p>
+</section>
+<div id="healthStats" hidden>
+<p class="note">Après 5 min de coupure, Pixel Studio signale le problème et réduit les recherches sur batterie.</p>
+<h2>Activité du panneau</h2>
+<section class="group">
+<div class="line" id="outage" hidden><span id="outageLabel"></span><output id="outageAge"></output></div>
+<div class="line"><span>Réponse à la dernière image</span><output id="healthMs"></output></div>
+<div class="line"><span>Durée de connexion</span><output id="healthSince"></output></div>
+<div class="line"><span>Depuis la dernière coupure</span><output id="healthLoss"></output></div>
+<div class="line"><span>Reconnexions automatiques</span><output id="healthCount"></output></div>
+</section>
+<section class="group">
+<button class="push" data-route="healthLog"><span>Historique</span><small id="healthTotal"></small></button>
+<button class="push" data-route="diagnostic" id="gatt" hidden><span>Diagnostic Bluetooth</span></button>
+</section>
+</div></div>
+<div class="screen" id="healthLog" data-title="Historique" hidden>
+<section class="group" id="healthEvents"></section>
+<p class="note">Les 20 derniers événements restent sur ce téléphone. Aucun message ni identifiant Bluetooth.</p>
+</div>
 <div class="screen" id="diagnostic" data-title="Diagnostic Bluetooth" hidden>
 <section><pre id="report"></pre></section>
 </div>
@@ -273,6 +358,7 @@
 <section><small id="sampleMode"></small>
 <canvas id="sample" width="512" height="128" aria-label="Exemple de défilement"></canvas>
 <div id="colors"></div>
+<button class="push" data-route="clockStyle"><span>Horloge</span><small id="faceSummary"></small></button>
 <label class="filterRow secondsSetting"><span>Afficher les secondes</span><input type="checkbox" role="switch" id="withSeconds"></label>
 <small id="secondsError" role="status"></small>
 <label class="row" for="dayLevel">Luminosité de jour<output id="dayValue"></output></label>
@@ -282,11 +368,18 @@
 <input type="range" min="0" step="1" id="nightLevel">
 <button id="nightUp" aria-label="Augmenter la luminosité de nuit">+</button></div>
 <p class="note" id="nightHint">Sous 1 %, les couleurs sont atténuées.</p>
-<button id="nightTest">Tester la nuit · 30 s</button>
-<small id="nightFeedback" role="status"></small></div>
+</div>
 
 <div class="row speedLine"><span>Défilement</span><button aria-label="Ralentir" id="slower">−</button><output id="speed"></output><button aria-label="Accélérer" id="faster">+</button></div></section>
 <button id="resetDisplay">Réinitialiser l’affichage</button>
+</div>
+<div class="screen" id="clockStyle" data-title="Horloge" hidden>
+<canvas id="clockSample" aria-label="Aperçu du bandeau"></canvas>
+<h2>Format</h2><div class="tabs" id="hourChoices"><button>24 h</button><button>12 h</button></div>
+<h2>Police</h2><section class="group" id="fontChoices">
+<button class="push"><span>Classique</span></button><button class="push"><span>Pixel</span></button><button class="push"><span>Segments</span></button></section>
+<h2>Couleur</h2><section><label class="filterRow"><span>Couleur du panneau</span><input id="inheritTint" type="checkbox" role="switch"></label>
+<div id="clockColors"></div></section><small id="styleError" role="status"></small>
 </div>
 <div class="screen" id="editor" data-title="Mon planning" hidden>
 <h2>Semaine type</h2><div class="group" id="weekdays"></div><h2>Jours sans cours</h2><section class="group"><button class="push" data-route="holidays"><i class="tile sun"></i><span>Vacances</span></button>
@@ -297,7 +390,9 @@
 <section id="dayContent"></section><p class="note">Une matière par ligne. L’heure est facultative. Pour alterner deux matières, écris « Dessin (A) / Musique (B) ».</p>
 </div>
 <div class="screen" id="holidays" data-title="Vacances" hidden>
-<section><label>Bulletin des vacances<input type="time" id="holidayTime"></label></section>
+<section><label>Météo pendant les vacances<input type="time" id="holidayTime"></label>
+<small id="holidayStatus"></small></section>
+<p class="note" id="holidayWeather"></p>
 <h2>Périodes</h2><section id="periods"></section><button id="add">Ajouter une période</button>
 </div>
 <div class="screen" id="catalog" data-title="Catégories" hidden>
@@ -308,6 +403,11 @@
 <section class="group"><label class="filterRow"><span>Afficher sur le bandeau</span><input id="catEnabled" type="checkbox" role="switch"></label></section>
 <h2>Horaire</h2><section class="group"><label class="filterRow"><span>Heure fixe</span><input id="useFixed" type="checkbox" role="switch"></label><label id="catWhen">Heure<input id="catTime" type="time"></label></section>
 <p class="note" id="catHint"></p>
+<div id="dailyPrefs">
+<h2>Par jour</h2>
+<p class="note">Choisis les jours à modifier. Les autres suivent le planning.</p>
+<section class="group" id="catDays"></section>
+</div>
 </div>
 <div class="screen" id="customEditor" data-title="Nouvelle catégorie" hidden>
 <section class="group"><label class="filterRow"><span>Afficher sur le bandeau</span><input id="customOn" type="checkbox" role="switch"></label></section>
@@ -319,13 +419,26 @@
 <button class="danger" id="deleteCustom">Supprimer la catégorie</button><div id="confirmDelete" hidden><p>Supprimer cette catégorie du planning ?</p><div class="row"><button id="keepCustom">Annuler</button><button class="danger" id="removeCustom">Supprimer</button></div></div>
 </div>
 <div id="formActions" hidden><p id="error" role="alert"></p><button id="save" class="primary">Enregistrer</button></div></main>
-<dialog id="replaceLive" aria-labelledby="confirmText" hidden>
-<p id="confirmText">Arrêter le minuteur ou le chrono en cours ?</p>
-<div class="pair"><button id="keepLive">Annuler</button><button id="endLive" class="danger">Arrêter</button></div>
-</dialog>
+
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
+<div><div class="row"><strong>Pixel Studio</strong><small id="welcomeIndex"></small></div>
+<h1 id="welcomeTitle"></h1>
+<div id="welcomeLanguage"><section class="group" id="firstLanguages"></section></div>
+<div id="welcomeMode" hidden>
+<button id="firstDirect"><strong>Direct</strong><small>Horloge, minuteur et créations à la demande.</small></button>
+<button id="firstRoutine"><strong>Programme</strong><small>Météo, planning et rappels automatiques.</small></button>
+</div>
+<div id="welcomePanel" hidden>
+<div class="welcomeMatrix" aria-hidden="true"></div>
+<p class="note">Ferme les autres applications du bandeau.</p>
+<button class="primary" id="firstScan">Rechercher un bandeau</button>
+<button id="firstPreview">Essayer sans panneau</button>
+</div>
+<button id="firstBack">Retour</button></div></div>
 <nav aria-label="Navigation principale"><button data-page="direct" id="modeTab">Direct</button><button data-page="panels">Panneaux</button><button data-page="preferences">Réglages</button></nav>
 <script src="planning.js"></script><script>
 // This WebView is bound to the selected profile for its entire lifetime.
+if(Planning.newInstall&&Planning.newInstall()&&!localStorage.getItem('appearance'))localStorage.setItem('firstSteps','1');
 var profileId=Panel.storageId?Panel.storageId():0;
 function localKey(k){return !profileId||k==='appearance'?k:'p'+profileId+'.'+k;}
 var panelStorage={
@@ -334,7 +447,7 @@ var panelStorage={
  removeItem:function(k){localStorage.removeItem(localKey(k));}
 };
 function el(id){return document.getElementById(id);}
-</script><script src="i18n.js"></script><script src="filters.js"></script><script src="bluetooth.js"></script><script src="settings.js"></script><script src="categories.js"></script><script src="navigation.js"></script><script src="priorities.js"></script><script>
+</script><script src="i18n.js"></script><script src="filters.js"></script><script src="bluetooth.js"></script><script src="settings.js"></script><script src="categories.js"></script><script src="diagnostics.js"></script><script src="navigation.js"></script><script src="priorities.js"></script><script>
 var now=new Date(),sim=false,selected=now,m=morning(now),returned=false,timer=null,phase=0;
 var panel=el('led').getContext('2d');
-</script><script src="display.js"></script><script src="direct.js"></script><script src="drawing.js"></script><script src="backup.js"></script><script src="studio.js"></script></body></html>
+</script><script src="display.js"></script><script src="direct.js"></script><script src="drawing.js"></script><script src="backup.js"></script><script src="studio.js"></script><script src="workspace.js"></script></body></html>

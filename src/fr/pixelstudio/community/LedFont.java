@@ -169,7 +169,12 @@ final class LedFont {
         {7,4,7,1,7},{7,4,7,5,7},{7,1,2,2,2},{7,5,7,5,7},{7,5,7,1,7}
     };
     // 32 columns cannot fit the full-size clock. Keep all six digits stationary.
-    static int[] narrowClock(int width,String time){
+    static int[] narrowClock(int width,String time){return narrowClock(width,time,0);}
+    private static final int[][] TINY_PIXEL={
+        {2,5,5,5,2},{2,6,2,2,2},{6,1,2,4,7},{6,1,2,1,6},{5,5,7,1,1},
+        {7,4,6,1,6},{3,4,7,5,7},{7,1,2,4,4},{2,5,2,5,2},{7,5,7,1,6}
+    };
+    static int[] narrowClock(int width,String time,int face){
         int[] pixels=new int[width*16];
         int left=(width-(time.length()*4-1))/2;
         for(int i=0;i<time.length();i++){
@@ -179,7 +184,9 @@ final class LedFont {
                 pixels[10*width+x+1]=-1;
                 continue;
             }
-            int[] mask=TINY[time.charAt(i)-'0'];
+            int[] mask=(face==1?TINY_PIXEL:TINY)[time.charAt(i)-'0'];
+            if(face==2&&time.charAt(i)=='1')mask=new int[]{1,1,1,1,1};
+            if(face==2&&time.charAt(i)=='7')mask=new int[]{7,1,1,1,1};
             int h=i<5?7:5;
             for(int y=0;y<h;y++)for(int k=0;k<3;k++){
                 if((mask[(y*4+(h-1)/2)/(h-1)]&(4>>k))!=0)

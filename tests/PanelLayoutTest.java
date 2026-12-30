@@ -31,9 +31,20 @@ public final class PanelLayoutTest {
         }
         String longText=new String(new char[700]).replace((char)0,'W');
         for(PanelProfile p:profiles){
+            Set<String> styles=new HashSet<>();
+            for(int face=0;face<3;face++){
+                byte[] sample=PanelLayout.clock("17:20:08",0xffffff,40,p,face,false);
+                stationary(sample,p);
+                assert styles.add(Arrays.toString(sample)):"Duplicate clock style on "+p.size();
+            }
             for(String s:new String[]{"00:00","10:20:02","11:09:09","23:59:59","59:59","08:08:08"}){
                 byte[] clock=PanelLayout.clock(s,0xffffff,40,p);
                 stationary(clock,p);
+                stationary(PanelLayout.clock(s,0xffffff,40,p,2,false),p);
+                byte[] timer=PanelLayout.clock(s,0xffffff,40,p,0,true);
+                stationary(timer,p);
+                assert count(timer,p,0,2)==0 && count(timer,p,p.rows-2,p.rows)==0:p.size();
+                assert !PanelWire.encode(p,timer).isEmpty();
                 if(p.rows==32&&s.length()==8){
                     assert count(clock,p,0,8)>0&&count(clock,p,24,32)>0:p.size();
                 }

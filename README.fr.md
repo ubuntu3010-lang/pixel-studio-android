@@ -2,7 +2,9 @@
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[Télécharger l’APK Android signée · 1.0 alpha 20](downloads/PixelStudio-1.0-alpha.20.apk)** · [SHA-256](SHA256SUMS)
+**[Télécharger Pixel Studio · 1.0 Alpha 23](downloads/PixelStudio-1.0-alpha.23.apk)** · [SHA-256](SHA256SUMS)
+
+Facultatif · Installe [Pixel Relay](downloads/PixelRelay-1.0-alpha.23.apk) uniquement sur un second Android pour partager ses notifications.
 
 Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son écran est verrouillé. Tu peux lancer un minuteur sur un panneau pendant qu’un autre suit son planning. Chacun conserve son mode, sa luminosité et ses réglages de notifications.
 
@@ -13,17 +15,29 @@ Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et
 
 **Compatibilité de la version alpha** · Essais sur Android 7 avec un iPixel Color ACT1033 (64 × 16). Le pilotage simultané de plusieurs panneaux a été testé en simulation. Les pilotes iDotMatrix et CoolLEDX sont expérimentaux.
 
+## Nouveautés de l’Alpha 23
+
+- Dans **Réglages → Android → Autre téléphone**, touche **Relier un Android**. Tu peux suspendre et reprendre la connexion sans refaire le jumelage. Cette fonction est expérimentale.
+- Au premier démarrage, choisis la langue, le mode et le panneau. Tu peux aussi essayer l’aperçu sans panneau.
+- Dans **Direct**, place tes outils favoris en tête et enregistre tes messages et dessins dans la bibliothèque locale de chaque panneau. Les notifications en sont exclues.
+- Pendant les 30 dernières secondes, les chiffres du minuteur virent au rouge et clignotent de plus en plus vite. En pause, ils restent fixes. Tu peux ajouter 30 secondes, même en pause. Le signal visuel de fin reste affiché huit secondes avant le retour à l’horloge.
+- Dans **Réglages → Affichage LED → Horloge**, choisis la police, la couleur et le format 12 ou 24 heures.
+- Après cinq minutes de déconnexion, un avertissement apparaît dans la notification du service et le diagnostic. Sur batterie, les tentatives de reconnexion sont espacées. L’avertissement disparaît dès que le panneau confirme la reprise de l’affichage.
+- Les catégories affichent leurs horaires. Ouvre une catégorie pour modifier un jour de la semaine indépendamment des autres. Dans **Planning → Vacances**, règle l’heure de la météo. Si le service ne répond pas après deux essais, le panneau utilise le dernier relevé du jour datant de moins de trois heures, ou affiche l’heure.
+- **Réglages → Centre de diagnostic** regroupe les tests de connexion, de défilement, de nuit et de météo. Les essais visuels se lancent pendant l’horloge de jour.
+- En Direct, touche une durée puis **Démarrer**. **Score** affiche 0–0 depuis l’horloge. Si un décompte ou un chrono est actif, utilise **Afficher 0–0** pour le remplacer.
+
 ![Deux exemples de l'horloge sur une grille de 64 × 16 pixels](docs/horloge.png)
 
-## Autorisations Android dans l’Alpha 20
+## Autorisations Android dans l’Alpha 23
 
-L’Alpha 20 cible Android 15 (API 35) et conserve Android 7 (API 24) comme minimum. Ouvre **Réglages → Autorisations** sur le téléphone qui pilote le panneau.
+L’Alpha 23 cible Android 15 (API 35) et conserve Android 7 (API 24) comme minimum. Ouvre **Réglages → Autorisations** sur le téléphone qui pilote le panneau.
 
 - Sur Android 12 ou plus récent, autorise les appareils à proximité pour rechercher un panneau. Relier un iPhone nécessite aussi la diffusion Bluetooth. Sur Android 7 à 11, la recherche demande la localisation. Pixel Studio ne demande aucun accès à la localisation en arrière-plan.
 - **Notifications Pixel Studio** permet d’afficher les alertes de l’application sur le téléphone. Le panneau peut fonctionner sans cet accès. La lecture des notifications des autres applications reste séparée et désactivée par défaut.
 - En mode Programme sur Android 12 ou plus récent, autorise les **Alarmes précises** pour respecter les horaires. Sinon, Android peut décaler un rappel ou faire manquer un créneau court. Après avoir changé les autorisations, reviens dans Pixel Studio pour vérifier la connexion.
 
-Dans l’Alpha 20, les rappels de lecture et de coucher durent au maximum 30 secondes. Après un message temporaire, le panneau reprend l’heure, le programme ou l’outil Direct en cours. La météo conserve ses deux minutes et les messages personnalisés gardent leur durée configurée. Si la liaison Bluetooth se coupe, le dernier affichage peut rester visible jusqu’à la reconnexion.
+Dans l’Alpha 23, les rappels de lecture et de coucher durent au maximum 30 secondes. Après un message temporaire, le panneau reprend l’heure, le programme ou l’outil Direct en cours. La météo conserve ses deux minutes et les messages personnalisés gardent leur durée configurée. Si la liaison Bluetooth se coupe, le dernier affichage peut rester visible jusqu’à la reconnexion.
 
 ## Piloter chaque panneau séparément
 
@@ -53,9 +67,13 @@ Depuis la version 1.0-alpha.19, si la liaison Bluetooth s’établit mais que de
 
 ## Notifications et rappels Android
 
-Aucun iPhone requis. Dans **Réglages → Mode actif**, choisis **Programme**. Ouvre **Réglages → Android → Ce téléphone** et coche **Notifications**, **Rappels** ou les deux. Les deux options sont désactivées par défaut. Le bouton **Ouvrir les réglages Android** permet d’accorder ou de retirer à Pixel Studio l’accès aux notifications du téléphone. Cette autorisation donne un accès étendu à leur contenu.
+Le menu **Réglages** reste identique en Direct et en Programme. Dans **Téléphones**, choisis **Android** ou **iPhone** pour établir la connexion. Ouvre **Notifications** pour choisir les apps et le contenu. L’interrupteur **Notifications en Direct** est désactivé par défaut pour chaque panneau. Il contrôle uniquement l’affichage en Direct. Une alerte dure au maximum 30 secondes. Le minuteur et le chronomètre continuent à tourner. La fin du minuteur et les messages manuels restent prioritaires.
 
-**Autre téléphone** (expérimental) — Installe cette version sur les deux Android, active Programme et jumelle les téléphones en Bluetooth. Dans **Réglages → Android → Autre téléphone**, choisis **Recevoir ici** sur le pilote du bandeau et **Envoyer d’ici** sur l’autre appareil. Sélectionne le téléphone de confiance et les mêmes types d’alertes de chaque côté, puis confirme. Seul l’émetteur a besoin de l’accès aux notifications. L’identité de l’app, les champs autorisés et les titres des rappels passent par Bluetooth. Pour couper la liaison, touche **Arrêter** de chaque côté. Le transfert physique entre deux Android reste à valider.
+Aucun iPhone requis. Ouvre **Réglages → Android → Ce téléphone** et coche **Notifications**, **Rappels** ou les deux. Les deux options sont désactivées par défaut. Le bouton **Ouvrir les réglages Android** permet d’accorder ou de retirer à Pixel Studio l’accès aux notifications du téléphone. Cette autorisation donne un accès étendu à leur contenu.
+
+**Autre téléphone** (expérimental). Installe **Pixel Relay** sur l’autre Android et jumelle les téléphones en Bluetooth. Dans Pixel Studio, ouvre **Réglages → Android → Autre téléphone → Relier un Android**. Choisis l’appareil et les alertes, puis confirme. Dans Pixel Relay, sélectionne le téléphone qui pilote le bandeau, autorise l’accès aux notifications et touche **Partager les alertes**. Les titres et messages sont facultatifs. Les rappels incluent leur titre. **Arrêter** dans Pixel Studio suspend la reconnexion. **Oublier cet Android** efface la liaison dans Pixel Studio. Le transfert physique entre deux Android reste à valider.
+
+Après la compilation de Pixel Studio, `bash relay/build.sh` crée `build/PixelRelay.apk`. Le relais n’a pas accès à Internet et ne conserve aucun historique de notification.
 
 Seules les nouvelles alertes sont traitées. Un rappel doit produire une notification pour que son titre apparaisse. La reconnaissance utilise la catégorie Android et certaines applications de tâches et de calendrier. Les autres alertes suivent les règles des notifications ordinaires. Dans **Réglages → Notifications**, choisis les champs et les applications autorisées. Les listes Android et iPhone sont indépendantes. Le texte est visible par tous sur le panneau pendant 30 secondes au maximum. Aucun historique des alertes n’est enregistré.
 
@@ -71,10 +89,10 @@ La nuit et pendant les cours, les notifications restent masquées. Le bouton d�
 ## Premier essai
 
 1. Activer **Programme** dans **Réglages → Mode actif**. Dans **Studio → Simulation**, choisir une date et déplacer le curseur. Cette simulation ne commande pas les LED.
-2. Dans **Planning → Modifier**, remplacer la semaine fictive et ajouter les vacances. Pour alterner deux matières, utiliser par exemple `Dessin (A) / Musique (B)`. La semaine du lundi 3 janvier 2000 sert de repère B.
+2. Dans **Réglages → Mon planning**, remplacer la semaine fictive et ajouter les vacances. Pour alterner deux matières, utiliser par exemple `Dessin (A) / Musique (B)`. La semaine du lundi 3 janvier 2000 sert de repère B.
 3. Dans **Réglages → Catégories**, choisir les contenus et leurs horaires. **Priorités** détermine lequel s’affiche en cas de chevauchement.
 4. Alimenter le panneau et fermer les autres applications qui le pilotent. Dans **Panneaux**, rechercher puis sélectionner le panneau. Sur Android 7, la détection Bluetooth LE nécessite la localisation.
-5. Pour les alertes facultatives, suivre **Réglages → iPhone → Guide de connexion**, puis choisir les apps et les champs dans **Notifications**.
+5. Ouvre **Réglages → iPhone**. Si Android connaît encore ton iPhone et que Pixel Studio a perdu la liaison, touche **Utiliser l’iPhone déjà jumelé**. Ce bouton apparaît lorsqu’un seul iPhone est reconnu parmi les appareils Bluetooth basse consommation jumelés. Pour un premier jumelage, suis le **Guide de connexion**. Choisis ensuite les apps et les champs dans **Notifications**.
 
 ### Météo et fuseau horaire
 

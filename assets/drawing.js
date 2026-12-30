@@ -42,6 +42,7 @@ function validDraft(data){
  function actions(){
    el('undo').disabled=!history.length;
    el('clearArt').disabled=bits===blank;
+   el('saveArt').disabled=bits===blank;
    el('sendArt').disabled=!direct||bits===blank;
  }
  function remember(){if(history.length>=30)history.shift();history.push(bits);}
@@ -82,6 +83,12 @@ function validDraft(data){
  el('erase').onclick=function(){this.setAttribute('aria-pressed',String(this.getAttribute('aria-pressed')!=='true'));};
  el('undo').onclick=function(){if(history.length){bits=history.pop();save();}};
  el('clearArt').onclick=function(){remember();bits=blank;save();};
- el('sendArt').onclick=function(){replaceLive(function(){sendLive('art',encode());});};
+ el('sendArt').onclick=function(){sendLive('art',encode());};
+ window.draftValue=encode;
+ window.openDrawing=function(data){
+   var next=Panel.fitArt(data);
+   if(next.length!==w*h)return false;
+   remember();bits=next;resetZoom();save();return true;
+ };
  window.redrawDraft=paintDraft;
 })();

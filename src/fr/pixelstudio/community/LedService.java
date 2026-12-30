@@ -73,13 +73,24 @@ public final class LedService extends Service {
         live=this;
         Platform.listen(this,radio,new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
     }
-    public int onStartCommand(Intent intent,int flags,int id){
-        if(!store.any()){stopSelf();return START_NOT_STICKY;}
-        Notification n=Platform.notice(this,"panel",Strings.tr("Panneau LED")).setContentTitle("Pixel Studio · "+Strings.tr("Panneau LED"))
-            .setContentText("Pixel Studio").setSmallIcon(android.R.drawable.ic_dialog_info)
+    private Notification panelNotice(){
+        int count=0;
+        for(PanelLink p:links.values())if(p.prolonged)count++;
+        return Platform.notice(this,"panel",Strings.tr("Panneau LED")).setContentTitle("Pixel Studio · "+Strings.tr("Panneau LED"))
+            .setOnlyAlertOnce(true)
+            .setContentText(count==0?"Pixel Studio":Strings.tr("Déconnexion prolongée")+" · "+count)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(PendingIntent.getActivity(this,42,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE))
             .setPriority(Notification.PRIORITY_LOW).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET).build();
-        if(!Platform.foreground(this,42,n,"connect"))return START_NOT_STICKY;
+    }
+    void outageChanged(){
+        if(live!=this||!Platform.notifications(this))return;
+        try{getSystemService(NotificationManager.class).notify(42,panelNotice());}
+        catch(SecurityException ignored){}
+    }
+    public int onStartCommand(Intent intent,int flags,int id){
+        if(!store.any()){stopSelf();return START_NOT_STICKY;}
+        if(!Platform.foreground(this,42,panelNotice(),"connect"))return START_NOT_STICKY;
         Routine.scheduleAll(this);
         reconcile();
         return START_STICKY;

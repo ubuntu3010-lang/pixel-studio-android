@@ -38,25 +38,38 @@ function escaped(text){
  return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 function enabled(key){return !categories[key] || categories[key].on;}
-function fixed(key){return !!categories[key] && categories[key].time!==null;}
-function atTime(key,automatic){return fixed(key)?categories[key].time:automatic;}
+function fixed(key,date){
+ var setting=categories[key];
+ return !!setting&&(setting.time!=null||!!(date&&setting.byDay&&setting.byDay[date.getDay()]!=null));
+}
+function atTime(key,automatic,date){
+ var setting=categories[key];
+ if(!setting)return automatic;
+ if(date&&setting.byDay&&setting.byDay[date.getDay()]!=null)return setting.byDay[date.getDay()];
+ return setting.time==null?automatic:setting.time;
+}
 function morning(date){
  var wake=vacation(date)?holidayWake:wakes[date.getDay()];
- return enabled('weather')?atTime('weather',wake):wake;
+ if(!enabled('weather'))return wake;
+ if(vacation(date)){
+   var cfg=categories.weather;
+   return cfg&&cfg.holiday!=null?cfg.holiday:atTime('weather',wake);
+ }
+ return atTime('weather',wake,date);
 }
 function evening(date){
  var tomorrow=shifted(date,1);
- return school(tomorrow)?atTime('bed',Math.min(1425,morning(tomorrow)+885)):null;
+ return school(tomorrow)?atTime('bed',Math.min(1425,morning(tomorrow)+885),date):null;
 }
 function slots(date){
  var start=morning(date), bed=evening(date), holiday=!!vacation(date);
  var weather=enabled('weather')?start:null;
  var after=start+(weather!==null?2:0);
- var classes=school(date)&&enabled('classes')?atTime('classes',after):null;
- var read=enabled('read')?atTime('read',bed===null?1350:Math.max(0,bed-15)):null;
- var night=atTime('night',bed!==null?bed:holiday?1365:1440);
+ var classes=school(date)&&enabled('classes')?atTime('classes',after,date):null;
+ var read=enabled('read')?atTime('read',bed===null?1350:Math.max(0,bed-15),date):null;
+ var night=atTime('night',bed!==null?bed:holiday?1365:1440,date)||1440;
  return {weather:weather,classes:classes,read:read,bed:enabled('bed')?bed:null,night:night,
-   clock:holiday && enabled('clock')?atTime('clock',after):null};
+   clock:holiday && enabled('clock')?atTime('clock',after,date):null};
 }
 var defaultOrder=['Coucher','Météo','Emploi du temps','Lecture','Personnalisé','Rappels Apple','Notifications','Horloge'];
 var order=defaultOrder.slice();
@@ -74,7 +87,7 @@ function dailyMode(date,minute,returned){
  if(school(date) && minute>=range[0] && minute<range[1] && !returned)return 'Cours';
  var night=minute>=t.night || minute<morning(date);
  // The bedtime prompt occupies one minute at the start of the automatic night.
- if(minute===t.bed && minute===t.night && !fixed('night'))return 'Coucher';
+ if(minute===t.bed && minute===t.night && !fixed('night',date))return 'Coucher';
  if(night)return enabled('night')?'Nuit':'Éteint';
  var candidates=[];
  if(minute===t.bed)candidates.push('Coucher');

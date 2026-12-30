@@ -1,5 +1,14 @@
 // The Android service owns the clock and the timers. This view only reads their state.
-var direct=Planning.direct(),tool='clock',lastFrame=null,pendingLive=null;
+var direct=Planning.direct(),tool='clock',lastFrame=null;
+function alertLayout(){
+ el('directAlerts').checked=Planning.directNotifications();
+ el('directNote').hidden=!direct||el('directAlerts').checked;
+}
+el('directAlerts').onchange=function(){
+ var saved=Planning.setDirectNotifications(this.checked);
+ alertLayout();
+ el('directAlertsError').textContent=saved?'':tr('Enregistrement impossible');
+};
 var toolIcons={
  clock:'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',
  timer:'M12 2a10 10 0 1 1-7.1 3M5 2v4H1M12 6v6l-4 3',
@@ -13,10 +22,6 @@ function eachLive(selector,fn){Array.prototype.forEach.call(document.querySelect
 function selectTool(name){
  tool=name;
  el('liveError').textContent='';
- pendingLive=null;
- var dialog=el('replaceLive');
- if(dialog.open)dialog.close();
- dialog.hidden=true;
  eachLive('[data-tool]',function(b){b.setAttribute('aria-pressed',String(b.dataset.tool===name));});
  eachLive('[data-view]',function(box){box.hidden=box.dataset.view!==name;});
 }
@@ -24,7 +29,12 @@ eachLive('[data-tool]',function(b){
  var name=b.dataset.tool;
  toolNames[name]=b.textContent;
  b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+toolIcons[name]+'"/></svg>');
- b.onclick=function(){selectTool(name);render();};
+ b.onclick=function(){if(window.editingFavorites){toggleFavorite(name);return;}selectTool(name);
+   if(name==='score'){
+     var state=JSON.parse(Planning.live());
+     if(state[6]!=='timer'&&state[6]!=='stopwatch'&&state[6]!=='score'){score(-1,0);return;}
+   }
+   render();};
 });
 function modeLayout(){
  document.body.classList.toggle('direct',direct);
@@ -34,27 +44,13 @@ function modeLayout(){
  tab.appendChild(document.createTextNode(direct?tr('Direct'):tr('Programme')));
  setSelected(el('chooseDirect'),direct);
  setSelected(el('chooseRoutine'),!direct);
- el('directNote').hidden=!direct;
- if(direct)sampleNight=false;
- el('phoneSettings').hidden=el('contentHeading').hidden=el('routineSettings').hidden=el('nightSettings').hidden=direct;
- eachLive('#showClock,#count,#measure,#lengths button,#teams button,#resetScore,#flash',function(b){
+ alertLayout();
+ el('directAlertsError').textContent='';
+ eachLive('#showClock,#count,#measure,#lengths button,#teams button,#startScore,#resetScore,#flash',function(b){
    b.disabled=!direct;
  });
  if(window.redrawDraft)redrawDraft();
 }
-function replaceLive(next){
- lastFrame=JSON.parse(Planning.live());
- if(lastFrame&&(lastFrame[6]==='timer'||lastFrame[6]==='stopwatch')&&(lastFrame[6]!=='timer'||lastFrame[1]!=='00:00')){
-   pendingLive=next;
-   var dialog=el('replaceLive');
-   dialog.hidden=false;
-   if(dialog.showModal)dialog.showModal();
-   el('keepLive').focus();
- }else next();
-}
-el('keepLive').onclick=function(){selectTool(tool);render();};
-el('endLive').onclick=function(){var action=pendingLive;selectTool(tool);if(action)action();};
-el('replaceLive').oncancel=function(e){e.preventDefault();el('keepLive').click();};
 function switchStudio(value){
  if(route!=='preferences'||direct===value)return;
  stop();sim=false;phoneLabel=previousApple='';lastFrame=null;
@@ -72,16 +68,18 @@ function sendLive(action,arg){
  return ok;
 }
 function renderLive(){
- if(page!=='direct'||document.hidden)return;
+ if(route!=='direct'||document.hidden){syncAnimation();return;}
  var state=JSON.parse(Planning.live()),name=state[0],value=state[1],running=state[2],overlay=name==='message';
  lastFrame=state;
  powerOn=Planning.powered();
  el('power').setAttribute('aria-checked',String(powerOn));
  el('power').querySelector('span').textContent=powerOn?tr('Éteindre'):tr('Allumer');
  el('powerState').textContent=window.liveConnection||tr('Déconnecté');
- el('status').textContent=toolNames[name];
+ el('status').textContent=state[8]||toolNames[name];
  el('status').dataset.mode=name;
- var timed=name==='timer'||name==='stopwatch',done=name==='timer'&&value==='00:00';
+ var timed=name==='timer'||name==='stopwatch',done=name==='timer'&&(state[9]===undefined?value==='00:00':state[9]===0);
+ el('extend').hidden=name!=='timer'||done;
+ el('extend').disabled=state[10]>86369000;
  el('clock').textContent=direct&&!powerOn?tr('Éteint'):done?tr('Terminé'):timed&&!running?tr('Pause'):screenCols+' × '+screenRows;
  el('caption').textContent=overlay?value:'';
  el('runBar').hidden=!timed&&!overlay;
@@ -90,34 +88,45 @@ function renderLive(){
  el('finishLive').textContent=overlay?tr('Retour'):tr('Arrêter');
  el('showClock').hidden=name==='clock';
  el('measure').hidden=state[6]==='stopwatch';
- el('inspector').hidden=!pendingLive&&((tool==='stopwatch'&&state[6]==='stopwatch')||(tool==='clock'&&name==='clock'));
+ el('inspector').hidden=!!window.editingFavorites||((tool==='stopwatch'&&state[6]==='stopwatch')||(tool==='clock'&&name==='clock'));
+ var scoring=state[6]==='score';
+ el('startScore').hidden=scoring;
+ el('resetScore').hidden=el('teams').hidden=!scoring;
  el('team0').textContent=state[4];el('team1').textContent=state[5];
- draw(!direct||powerOn?value:'',ledColor(false),name==='art'&&powerOn);
+ draw(!direct||powerOn?value:'',ledColor(false,name==='clock',name==='timer'?state[11]:-1),name==='art'&&powerOn,name==='clock',name==='timer');
  syncAnimation();
  // A paused timer, score or drawing needs no polling. The service supplies
  // the monotonic delay until the next visible change, including overlay expiry.
  if(state[7]>0)secondsTimer=setTimeout(render,state[7]+10);
 }
+el('extend').onclick=function(){sendLive('extend');};
 el('pauseLive').onclick=function(){sendLive('toggle');};
 el('finishLive').onclick=function(){
  selectTool(tool);
  sendLive(lastFrame[0]==='message'?'dismiss':'clock');
 };
-el('showClock').onclick=function(){replaceLive(function(){sendLive('clock');});};
-el('measure').onclick=function(){replaceLive(function(){sendLive('stopwatch');});};
+el('showClock').onclick=function(){sendLive('clock');};
+el('measure').onclick=function(){sendLive('stopwatch');};
 function startTimer(){
  var mm=el('mm'),ss=el('ss'),total=Number(mm.value)*60+Number(ss.value);
  if(!mm.checkValidity()||!ss.checkValidity()||!Number.isInteger(total)||total<1||total>86399){
    el('liveError').textContent=tr('Durée invalide');return;
  }
- replaceLive(function(){sendLive('timer',total);});
+ sendLive('timer',total);
 }
 el('count').onclick=startTimer;
+function markDuration(){
+ eachLive('#lengths button',function(b){
+   setSelected(b,Number(el('ss').value)===0&&Number(el('mm').value)===parseInt(b.textContent,10));
+ });
+}
+el('mm').oninput=el('ss').oninput=markDuration;
 eachLive('#lengths button',function(b){
  var n=b.textContent;
  b.textContent=n+' min';
- b.onclick=function(){el('mm').value=n;el('ss').value='0';startTimer();};
+ b.onclick=function(){el('mm').value=n;el('ss').value='0';markDuration();};
 });
+markDuration();
 el('flash').onclick=function(){
  if(!el('quickText').value.trim()){el('quickText').focus();return;}
  if(sendLive('message',el('quickText').value))el('quickText').value='';
@@ -125,7 +134,7 @@ el('flash').onclick=function(){
 function score(team,delta){
  var pair=lastFrame.slice(4,6);
  if(team===-1)pair=[0,0];else pair[team]=Math.min(99,Math.max(0,pair[team]+delta));
- replaceLive(function(){sendLive('score',pair.join(','));});
+ sendLive('score',pair.join(','));
 }
 [0,1].forEach(function(i){
  var team=document.createElement('div'),id=i?'B':'A';
@@ -137,6 +146,6 @@ function score(team,delta){
  });
  el('teams').appendChild(team);
 });
-el('resetScore').onclick=function(){score(-1,0);};
+el('startScore').onclick=el('resetScore').onclick=function(){score(-1,0);};
 modeLayout();
-selectTool(JSON.parse(Planning.live())[0]);
+(function(state){selectTool(state[8]?state[6]:state[0]);})(JSON.parse(Planning.live()));

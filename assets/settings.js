@@ -97,10 +97,15 @@ function weekForm(){
 el('add').onclick=function(){addPeriod(['','','']);};
 function holidaysForm(){
  el('periods').textContent='';
- el('holidayTime').value=hours(holidayWake);
+ var option=categories.weather;
+ var holidayHour=option&&option.holiday!=null?option.holiday:fixed('weather')?option.time:holidayWake;
+ el('holidayTime').value=hours(holidayHour);
+ el('holidayStatus').textContent=enabled('weather')?tr('Météo')+' · 2 min':tr('Météo')+' · '+tr('Désactivé');
+ weatherChanged();
  breaks.forEach(addPeriod);
  return function(data){
    data.holidayWake=minutes(el('holidayTime'));
+   if(data.categories.weather&&fixed('weather'))data.categories.weather.holiday=data.holidayWake;
    data.breaks=[];
    if(data.holidayWake>=1200)throw Error(tr('Choisis une heure de vacances avant 20 h.'));
    Array.prototype.forEach.call(el('periods').children,function(row){

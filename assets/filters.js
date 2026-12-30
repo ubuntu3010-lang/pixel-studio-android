@@ -1,5 +1,5 @@
 var lastFilters='',localFilters=!JSON.parse(Planning.appleState())[4];
-var linkRole=1,selectedPeer='',lastPeers=null;
+var pairingAndroid=false,selectedPeer='',lastPeers=null;
 function relay(){return JSON.parse(Planning.relayState());}
 function peerChoices(){
  var raw=Planning.pairedPhones();
@@ -7,15 +7,16 @@ function peerChoices(){
  lastPeers=raw;
  var list=JSON.parse(raw),box=el('pairedPhones');
  box.textContent='';
- if(!list||!list.some(function(row){return row[0]===selectedPeer;}))selectedPeer='';
+ if(selectedPeer&&(!list||!list.some(function(row){return row[0]===selectedPeer;})))clearPeer();
  el('emptyPeers').hidden=!!(list&&list.length);
  el('emptyPeers').textContent=list?tr('Aucun Android jumelé.'):systemGrants().connect?tr('Bluetooth désactivé'):tr('Accès requis');
- (list||[]).forEach(function(row,index){
+ (list||[]).forEach(function(row){
    var b=document.createElement('button');
    var duplicate=list.some(function(other){return row[1]===other[1]&&row[0]!==other[0];});
-   b.textContent=row[1]+(duplicate?' · #'+(index+1):'');
+   b.textContent=row[1]+(duplicate?' · '+row[0].slice(-5):'');
    b.setAttribute('aria-pressed',String(selectedPeer===row[0]));
    b.onclick=function(){
+     if(selectedPeer!==row[0])clearPeer();
      selectedPeer=row[0];
      Array.prototype.forEach.call(box.children,function(item){item.setAttribute('aria-pressed',String(item===b));});
      el('relayError').textContent='';
@@ -28,7 +29,9 @@ function relayFlags(){return (el('relayNotices').checked?1:0)|(el('relayReminder
 function androidForm(){
  var options=Planning.androidSources(),remote=relay(),active=remote[0],access=options?Planning.androidAccess():0;
  var local=options?tr(['Accès requis','Connexion…','Connecté'][access]):tr('Désactivé');
- var state=!active?tr('Désactivé'):active===2&&!Planning.androidAccess()?tr('Accès requis'):remote[2]?tr('Connecté'):tr('Connexion…');
+ var paused=remote[4],allowed=systemGrants().connect;
+ var state=!active?tr('Déconnecté'):paused?tr('Reconnexion suspendue'):
+   !allowed||(active===2&&!Planning.androidAccess())?tr('Accès requis'):remote[2]?tr('Connecté'):tr('Connexion…');
  el('localNotices').checked=!!(options&1);
  el('localReminders').checked=!!(options&2);
  el('localState').textContent=local;
@@ -41,54 +44,61 @@ function androidForm(){
  el('localConflict').textContent=tr('Arrête d’abord la liaison dans Autre téléphone.');
  el('accessSettings').hidden=!!active;
  if(route!=='androidRemote')return;
- el('linkSetup').hidden=!!active||!!options;
  el('remoteConflict').hidden=!options;
  el('remoteConflict').textContent=tr('Désactive d’abord les alertes dans Ce téléphone.');
+ el('peerPermission').hidden=allowed||!!options;
+ el('androidConnection').hidden=pairingAndroid;
+ el('linkSetup').hidden=!!active||!!options||pairingAndroid||!allowed;
+ el('androidPair').hidden=!pairingAndroid||!!options||!!active;
  el('linkActive').hidden=!active;
+ el('peerName').textContent=active?remote[1]:'Android';
+ el('linkStatus').textContent=state;
  if(active){
-   el('peerName').textContent=remote[1];
-   el('linkStatus').textContent=state;
-   el('linkDirection').textContent=(active===1?tr('Recevoir ici'):tr('Envoyer d’ici'))+' · '+
-      (remote[3]&1?tr('Notifications'):'')+(remote[3]===3?' + ':'')+(remote[3]&2?tr('Rappels'):'');
-   el('grantRelay').hidden=active!==2||!!Planning.androidAccess();
-   return;
+   var kinds=[];
+   if(remote[3]&1)kinds.push(tr('Notifications'));
+   if(remote[3]&2)kinds.push(tr('Rappels'));
+   // Older versions could also share local alerts. Keep that visible and stoppable.
+   if(active===2)kinds.unshift(tr('Partage actif'));
+   if(!paused)kinds.push(tr('Reconnexion automatique activée'));
+   el('linkDetails').textContent=kinds.join(' · ');
+   el('linkHint').hidden=active!==1||paused||remote[2]||!allowed;
+   el('relayPause').hidden=active!==1;
+   el('relayPause').disabled=!!paused&&!allowed;
+   el('relayPause').textContent=paused?tr('Reprendre la connexion'):tr('Arrêter');
+ }else if(pairingAndroid&&!options){
+   peerChoices();
+   el('transferChoices').hidden=!selectedPeer;
+   el('relayStart').disabled=!allowed||!selectedPeer||!relayFlags();
  }
- if(options)return;
- peerChoices();
- setSelected(el('receiveHere'),linkRole===1);
- setSelected(el('sendFrom'),linkRole===2);
- el('linkHelp').textContent=linkRole===1?tr('Jumelle les deux Android par Bluetooth. Sur l’autre, ouvre Pixel Studio et choisis « Envoyer d’ici ».'):tr('Sur l’Android qui pilote le bandeau, ouvre Pixel Studio et choisis « Recevoir ici ».');
- el('transferChoices').hidden=!selectedPeer;
- el('sharePrivacy').hidden=linkRole!==2;
- el('shareFields').hidden=linkRole!==2||!el('relayNotices').checked;
- el('shareFields').textContent=tr('Notifications')+' · '+el('notifValue').textContent;
- el('relayStart').disabled=!relayFlags();
- el('relayStart').textContent=linkRole===1?tr('Recevoir ici'):Planning.androidAccess()?tr('Partager les alertes'):tr('Ouvrir les réglages Android');
+}
+function clearPeer(){
+ selectedPeer='';
+ el('relayNotices').checked=el('relayReminders').checked=false;
 }
 function resetRelay(){
- linkRole=1;selectedPeer='';lastPeers=null;
- el('relayNotices').checked=el('relayReminders').checked=false;
+ pairingAndroid=false;lastPeers=null;clearPeer();
  el('relayError').textContent='';
  el('pairedPhones').textContent='';
 }
-el('receiveHere').onclick=el('sendFrom').onclick=function(){
- linkRole=this.id==='receiveHere'?1:2;
- el('relayNotices').checked=el('relayReminders').checked=false;
- el('relayError').textContent='';
- androidForm();
+el('linkAndroid').onclick=function(){
+ resetRelay();pairingAndroid=true;androidForm();
 };
+el('relayCancel').onclick=function(){resetRelay();androidForm();};
 el('bluetoothSettings').onclick=function(){Planning.bluetoothSettings();};
 el('relayNotices').onchange=el('relayReminders').onchange=androidForm;
-el('grantRelay').onclick=function(){Planning.androidSettings();};
 el('relayStart').onclick=function(){
- if(!selectedPeer||!relayFlags())return;
- if(linkRole===2&&!Planning.androidAccess()){Planning.androidSettings();return;}
- if(Planning.relaySet(linkRole,selectedPeer,relayFlags()))resetRelay();
+ if(!pairingAndroid||!selectedPeer||!relayFlags())return;
+ if(Planning.linkAndroid(selectedPeer,relayFlags()))resetRelay();
  else el('relayError').textContent=tr('Connexion impossible');
  androidForm();
 };
+el('relayPause').onclick=function(){
+ var next=!relay()[4];
+ el('relayError').textContent=Planning.pauseAndroid(next)?'':tr('Enregistrement impossible.');
+ androidForm();
+};
 el('relayStop').onclick=function(){
- if(Planning.relaySet(0,'',0))resetRelay();
+ if(Planning.forgetAndroid())resetRelay();
  else el('relayError').textContent=tr('Enregistrement impossible.');
  androidForm();
 };
@@ -107,7 +117,7 @@ function selectSource(local){
 el('filterAndroid').onclick=function(){selectSource(true);};
 el('filterApple').onclick=function(){selectSource(false);};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)androidForm();});
-setInterval(function(){if(!document.hidden&&!window.direct&&(route==='preferences'||route==='androidLink'||route==='androidLocal'||route==='androidRemote'))androidForm();},1500);
+setInterval(function(){if(!document.hidden&&(route==='preferences'||route==='androidLink'||route==='androidLocal'||route==='androidRemote'))androidForm();},1500);
 function filterSearch(){
  var q=el('findApp').value.trim().toLowerCase();
  var visible=0;

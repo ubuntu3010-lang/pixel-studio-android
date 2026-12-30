@@ -73,7 +73,13 @@ function checkedBackup(raw){
  check(p.categories&&typeof p.categories==='object'&&!Array.isArray(p.categories));
  Object.keys(p.categories).forEach(function(key){
    check(categoryFields.some(function(f){return f[0]===key;}));
-   var val=p.categories[key];record(val,'on time');flag(val.on);
+   var val=p.categories[key];
+   record(val,'on time'+('byDay' in val?' byDay':'')+(key==='weather'&&'holiday' in val?' holiday':''));
+   flag(val.on);
+   if('holiday' in val)number(val.holiday,0,1199);
+   if('byDay' in val){
+     list(val.byDay,7);val.byDay.forEach(function(t){if(t!==null)number(t,0,1439);});
+   }
    if(val.time!==null)number(val.time,0,1439);
  });
  check(Array.isArray(p.custom)&&p.custom.length<=100);

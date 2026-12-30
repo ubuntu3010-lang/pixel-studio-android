@@ -107,3 +107,23 @@ assert.equal(p.dailyMode(monday,60,false),'Nuit');
 p.custom[0].on=false;
 assert.equal(JSON.stringify(p.compilePlan().events),JSON.stringify(plan.events));
 console.log('OK: custom timing, vacation, overlaps, classes, night and disable');
+p.categories={
+ weather:{on:true,time:null,byDay:[null,null,410,null,null,null,null]},
+ read:{on:true,time:null,byDay:[null,null,1245,null,null,null,null]},
+ night:{on:true,time:null,byDay:[null,null,1395,null,null,null,null]}
+};
+const tuesday=date('2027-01-05');
+assert.equal(p.slots(tuesday).weather,410);
+assert.equal(p.slots(tuesday).classes,412);
+assert.equal(p.slots(tuesday).read,1245);
+assert.equal(p.slots(tuesday).night,1395);
+assert.equal(p.slots(monday).weather,450);
+assert.equal(p.slots(monday).bed,410+885);
+assert.equal(p.slots(date('2026-12-29')).weather,p.holidayWake);
+assert(p.compilePlan().events[2].some(r=>r[0]===410&&r[1]==='Météo'));
+p.categories.weather.time=425;
+p.categories.weather.holiday=614;
+assert.equal(p.slots(date('2026-12-29')).weather,614);
+assert.equal(p.slots(date('2026-12-29')).clock,616);
+assert.equal(p.slots(monday).weather,425);
+console.log('OK: weekday exceptions, holiday hours, dependent timetable and bedtime');

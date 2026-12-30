@@ -23,10 +23,12 @@ function updateWeek(date){
 function stop(){clearInterval(timer);timer=null;el('play').textContent=tr('Lecture accélérée');}
 var previousMessage='',lastColor='',messageWidth=0;
 // Render the exact one-bit glyphs sent over Bluetooth. Cache each canvas independently.
-function columns(target,msg,art){
- if(target.lastLabel===msg && target.art===art)return target.mask;
- target.art=art;
- target.mask=decodeMask(art?Panel.previewArt(msg):Panel.preview(msg),screenRows);
+function columns(target,msg,art,clock,isTimer){
+ var face=clock?clockOptions[0]:0;
+ isTimer=!!isTimer;
+ if(target.lastLabel===msg && target.art===art&&target.face===face&&target.isTimer===isTimer)return target.mask;
+ target.art=art;target.face=face;target.isTimer=isTimer;
+ target.mask=decodeMask(art?Panel.previewArt(msg):(face||isTimer)?Panel.styledPreview(msg,face,isTimer):Panel.preview(msg),screenRows);
  target.lastLabel=msg;
  return target.mask;
 }
@@ -42,29 +44,29 @@ function decodeMask(encoded,height){
  }
  return mask;
 }
-function draw(msg,color,art){
+function draw(msg,color,art,clock,isTimer){
  if(msg!==previousMessage || color!==lastColor){
    phase=0;
    previousMessage=msg;
    lastColor=color;
-   messageWidth=msg?columns(panel,msg,art).length:0;
+   messageWidth=msg?columns(panel,msg,art,clock,isTimer).length:0;
    el('led').setAttribute('aria-label',art?tr('Dessin pixel'):msg||tr('Bandeau éteint'));
  }
- paint(panel,msg,color,phase,art);
+ paint(panel,msg,color,phase,art,clock,isTimer);
 }
 // Keep the preview in the same physical pixel grid as the connected controller.
 var grid=document.createElement('canvas'), screenCols, screenRows;
-function resizePreview(){
+function resizePreview(force){
  var size=Panel.dimensions().split('x'),w=Number(size[0]),h=Number(size[1]);
  if(!(w>=32&&w<=448&&w%8===0&&(h===16||h===20||h===32)))return;
- if(w===screenCols&&h===screenRows)return;
+ if(!force&&w===screenCols&&h===screenRows)return;
  screenCols=w;screenRows=h;
- [grid,el('led'),el('sample')].forEach(function(canvas){
+ [grid,el('led'),el('sample'),el('clockSample')].forEach(function(canvas){
    canvas.width=w*8;canvas.height=h*8;
    canvas.getContext('2d').lastLabel=null;
  });
  paintGrid(grid,w,h);
- if(window.resizeDraft)resizeDraft(w,h===20?16:h);
+ if(window.resizeDraft&&!force)resizeDraft(w,h===20?16:h);
  phase=sampleOffset=messageWidth=0;
  lastColor='';
 }
@@ -76,10 +78,26 @@ function paintGrid(grid,w,h){
  for(var y=0;y<h;y++)for(var x=0;x<w;x++)darkGrid.fillRect(x*8+1,y*8+1,6,6);
 }
 resizePreview();
-function paint(target,msg,color,offset,art){
+// Some older WebViews discard canvas backing stores after screen-off.
+// Restore both the grid and the visible canvas, even at unchanged dimensions.
+function restorePreview(){
+ if(document.hidden||!el('welcome').hidden)return;
+ if(route==='direct'||route==='studio'){
+   panel=el('led').getContext('2d');
+   resizePreview(true);
+   render();
+ }else if(route==='display'||route==='clockStyle'){
+   resizePreview(true);
+   if(route==='display')previewDisplay();else clockForm();
+ }
+}
+el('led').addEventListener('contextrestored',restorePreview);
+el('led').addEventListener('click',restorePreview);
+window.addEventListener('pageshow',restorePreview);
+function paint(target,msg,color,offset,art,clock,isTimer){
  target.drawImage(grid,0,0);
  if(!msg)return;
- paintMask(target,columns(target,msg,art),color,offset,screenCols,screenRows);
+ paintMask(target,columns(target,msg,art,clock,isTimer),color,offset,screenCols,screenRows);
 }
 function paintMask(target,mask,color,offset,screenCols,screenRows){
  var w=mask.length;
@@ -108,11 +126,12 @@ var secondsTimer=null;
 function updateSeconds(){
  if(document.hidden||sim||page!=='studio')return;
  var now=new Date();
- draw(clockText(now.getHours()*60+now.getMinutes(),now.getSeconds()),lastColor);
+ draw(clockText(now.getHours()*60+now.getMinutes(),now.getSeconds()),lastColor,false,true);
  secondsTimer=setTimeout(updateSeconds,1000-Date.now()%1000+5);
 }
 function render(){
  clearTimeout(secondsTimer);
+ if(!el('welcome').hidden||document.hidden){syncAnimation();return;}
  if(page==='direct'){renderLive();return;}
  if(page==='preferences'||page==='panels'){syncAnimation();return;}
  var date=new Date(),active=sim?selected:date,day=active.getDay(),minute=sim?m:date.getHours()*60+date.getMinutes();
@@ -148,8 +167,8 @@ function render(){
  if(entry){msgs[state]=entry.text;captions[state]=entry.text;}
  if(state==='Météo'){
    var weather=window.weatherBulletin || (direct?tr('Météo'):tr('Chargement de la météo…'));
-   msgs['Météo']=weather;
-   captions['Météo']=weather+' · Open-Meteo.';
+   msgs['Météo']=weather===tr('Météo indisponible.')?time:weather;
+   captions['Météo']=weather+' · Open-Meteo';
  }
  if(state==='Emploi du temps'){
    var subjects=subjectsFor(active);
@@ -157,7 +176,7 @@ function render(){
    captions[state]=subjects.join(' · ')||tr('Aucune matière cette semaine.');
  }
  if(state==='Coucher'){msgs.Coucher=tr('Au lit');captions.Coucher=tr('Rappel du coucher.');}
- if(!direct && !sim && phoneLabel && !(state==='Coucher'&&!fixed('night')) && alertWins(state,phoneKind)){
+ if(!direct && !sim && phoneLabel && !(state==='Coucher'&&!fixed('night',active)) && alertWins(state,phoneKind)){
    state=phoneSource;msgs[state]=phoneLabel;captions[state]=tr('Alerte temporaire');
  }
  el('status').dataset.mode=state;el('status').textContent=modeName(state);el('caption').textContent=captions[state];el('clock').textContent=days[day]+' · '+hours(minute);
@@ -166,7 +185,7 @@ function render(){
  clearTimeout(secondsTimer);
  if(clockSeconds && !sim && !document.hidden && page==='studio' && msgs[state]===time)
    secondsTimer=setTimeout(updateSeconds,1000-Date.now()%1000+5);
- el('slider').value=m;draw(msgs[state],ledColor(state==='Nuit'||state==='Heure seule'||state==='Coucher'));
+ el('slider').value=m;draw(msgs[state],ledColor(state==='Nuit'||state==='Heure seule'||state==='Coucher',msgs[state]===time),false,msgs[state]===time);
  syncAnimation();
 }
 el('real').onclick=function(){sim=false;stop();render();};el('demo').onclick=function(){sim=true;render();};
@@ -186,7 +205,6 @@ el('home').onclick=function(){if(page!=='studio'||(direct&&!sim))return;if(sim)r
 
 var phoneLabel='',phoneSource='iPhone',phoneKind='Notifications',previousApple='';
 function refreshApple(){
- if(direct)return;
  if(!sim&&page==="studio"&&["Lecture","Coucher"].indexOf(el("status").dataset.mode)>=0&&Planning.effective(el("status").dataset.mode)!==el("status").dataset.mode)render();
  var raw=Planning.appleState();
  if(raw===previousApple)return;
@@ -197,6 +215,7 @@ function refreshApple(){
  phoneSource=source;
  phoneKind=info[6];
  el('appleStart').hidden=info[0];
+ el('appleRecover').hidden=info[0]||info[4]||route!=='phoneLink'||!Planning.canRecoverIphone();
  el('appleStart').textContent=info[4]?tr('Reprendre la connexion'):tr('Relier mon iPhone');
  el('appleForget').hidden=!info[4];
  el('appleAuto').textContent=info[4]?(info[0]?tr('Reconnexion automatique activée'):tr('Reconnexion suspendue')):'';
@@ -205,16 +224,17 @@ function refreshApple(){
  el('appleStatus').textContent=info[0]?(info[2]==='iPhone connecté'?tr('Connecté'):tr('Connexion…')):tr('Déconnecté');
  el('connection').textContent=statusLabel(info[2]);
  phoneLabel=info[3];
- if(changed && !sim && page==='studio')render();
- if(page==='preferences')refreshFilters();
+ if(changed && !sim && (page==='studio'||page==='direct'))render();
+ if(route==='appFilters'||route==='notifications')refreshFilters();
 }
+el('appleRecover').onclick=function(){Planning.iphone('recover');};
 el('appleStart').onclick=function(){Planning.iphone('start');};
 el('appleForget').onclick=function(){Planning.iphone('forget');phoneLabel='';previousApple='';};
 el('appleStop').onclick=function(){Planning.iphone('stop');phoneLabel='';previousApple='';};
 el('appleAllow').onclick=function(){Planning.iphone('allow');};
 refreshApple();
 setInterval(function(){
- if(!document.hidden && (page==='preferences' || (page==='studio' && !sim && powerOn)))refreshApple();
+ if(!document.hidden && el('welcome').hidden && (['preferences','phoneLink','appFilters'].indexOf(route)>=0 || ((page==='studio'||(page==='direct'&&el('directAlerts').checked)) && !sim && powerOn)))refreshApple();
 },800);
 showSettings();
 if(document.fonts)document.fonts.ready.then(function(){lastColor='';render();});
@@ -225,14 +245,24 @@ function minuteTick(){
 }
 setTimeout(minuteTick,60000-Date.now()%60000+10);
 document.addEventListener('visibilitychange',function(){
- if(!document.hidden){refreshApple();render();}
+ if(!document.hidden){refreshApple();restorePreview();if(route==='health')Panel.diagnostics(false);}
 });
-var halfTick=false,animationTimer=null,sampleVisible=false;
+var halfTick=false,animationTimer=null,sampleVisible=false,sampleTick=null;
 function syncAnimation(){
- var needed=!document.hidden && (((page==='studio'||page==='direct') && messageWidth>screenCols)||
-   (page==='preferences' && !el('display').hidden && sampleVisible));
+ var visible=!document.hidden && el('welcome').hidden;
+ var sample=visible && route==='display' && sampleVisible;
+ var clock=sample && (sampleNight||sampleClock);
+ var needed=visible && (((route==='studio'||route==='direct') && messageWidth>screenCols)||(sample&&!clock));
  if(needed && !animationTimer)animationTimer=setInterval(animate,90);
  if(!needed && animationTimer){clearInterval(animationTimer);animationTimer=null;}
+ clearTimeout(sampleTick);
+ if(visible && (clock||route==='clockStyle')){
+   var period=clockSeconds?1000:60000;
+   sampleTick=setTimeout(function(){
+     if(route==='clockStyle')clockForm();else if(route==='display')previewDisplay();
+     syncAnimation();
+   },period-Date.now()%period+5);
+ }
 }
 function checkSample(){
  var rect=el('sample').getBoundingClientRect();
@@ -259,7 +289,7 @@ function animate(){
    previewDisplay();
    return;
  }
- if((page!=='studio'&&page!=='direct')||messageWidth<=screenCols)return;
+ if((route!=='studio'&&route!=='direct')||messageWidth<=screenCols)return;
  var bulletin=['Météo','Emploi du temps'].indexOf(el('status').dataset.mode)>=0;
  halfTick=!halfTick;
  if(!bulletin && !halfTick)return;

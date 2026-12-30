@@ -7,7 +7,7 @@ final class LiveSession {
     static final long MAX=86399000L;
     String tool="clock",pixels="",message="";
     boolean running, seconds=true;
-    long base,started,until;
+    long base,started,until,total;
     int left,right;
 
     long value(long now){
@@ -24,6 +24,12 @@ final class LiveSession {
         }
         if(tool.equals("stopwatch") && value(now)==MAX){base=MAX;running=false;}
     }
+    // A phone alert never replaces a manual message or the end of a countdown.
+    long alertWindow(long now){
+        advance(now);
+        if(!message.isEmpty())return 0;
+        return running&&tool.equals("timer")?Math.min(value(now),DisplayWindow.BRIEF_MS):DisplayWindow.BRIEF_MS;
+    }
     // Called after advance(). Align ticks to the counter, including a partial
     // second saved on pause. A Bluetooth acknowledgement must not shift this phase.
     static long clockDelay(boolean seconds,long wall){
@@ -36,7 +42,8 @@ final class LiveSession {
             delay=clockDelay(seconds,wall);
         }else if(running && tool.equals("timer")){
             long remaining=base-(now-started);
-            delay=remaining>0?(remaining-1)%1000+1:remaining+8000;
+            int interval=message.isEmpty()?halfPeriod(remaining):1000;
+            delay=remaining>0?(remaining-1)%interval+1:remaining+8000;
         }else if(running && tool.equals("stopwatch")){
             delay=1000-value(now)%1000;
         }
@@ -54,7 +61,7 @@ final class LiveSession {
     }
     void select(String next){
         running=false;
-        base=started=until=0;
+        base=started=until=total=0;
         message="";
         tool=next;
     }
@@ -67,7 +74,10 @@ final class LiveSession {
                 if(!input.matches("[0-9]{1,5}"))return false;
                 long length=Long.parseLong(input)*1000;
                 if(length<1000||length>MAX)return false;
-                select("timer");base=length;started=now;running=true;break;
+                select("timer");total=base=length;started=now;running=true;break;
+            case "extend":
+                if(!tool.equals("timer")||total>MAX-30000||value(now)<=0)return false;
+                base+=30000;total+=30000;break;
             case "stopwatch":select("stopwatch");started=now;running=true;break;
             case "toggle":
                 if(!tool.equals("timer")&&!tool.equals("stopwatch"))return false;
@@ -90,6 +100,27 @@ final class LiveSession {
         }
         return true;
     }
+    // Anchor every transition to remaining time, never to BLE callback timing.
+    // These half-periods divide one second and never skip a digit boundary.
+    private static int halfPeriod(long left){
+        return left>20000?1000:left>5000?500:250;
+    }
+    static int timerColor(int base,long left,boolean running){
+        base&=0xffffff;
+        if(left>30000)return base;
+        if(left<=0)return 0xff0000;
+        int seconds=(int)((left+999)/1000);
+        int red=255-(255-(base>>16))*(seconds-1)/30;
+        int green=((base>>8)&255)*(seconds-1)/30;
+        int blue=(base&255)*(seconds-1)/30;
+        // Keep the digits legible during the low phase. Pause freezes the tint
+        // at full strength. Never change panel brightness or power to blink.
+        if(running && ((left-1)/halfPeriod(left))%2==0){
+            red=red*24/100;green=green*24/100;blue=blue*24/100;
+        }
+        return (red<<16)|(green<<8)|blue;
+    }
+    static int hour(int h,boolean twelve){return twelve?(h+11)%12+1:h;}
     String text(long now,String clock){
         if(!message.isEmpty())return message;
         if(tool.equals("art"))return pixels;

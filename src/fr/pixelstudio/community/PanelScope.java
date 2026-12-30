@@ -44,10 +44,6 @@ final class PanelScope extends ContextWrapper {
         for(String a:addresses)result.add(forAddress(c,a));
         return result;
     }
-    static boolean hasProgram(Context c){
-        for(PanelScope p:all(c))if(!Direct.active(p))return true;
-        return false;
-    }
     static void retire(PanelScope p){
         synchronized(PanelScope.class){p.retired=true;profiles.remove(p.id);}
         p.schedule.cancel(p);

@@ -42,21 +42,34 @@ class PowerManager {
 }
 class BatteryManager {boolean isCharging(){return true;}}
 class Log {static void i(String t,String s){} static void w(String t,String s){}}
-class SharedPreferences {int getInt(String key,int initial){return initial;}}
+class SharedPreferences {
+    private final Map<String,Object> data=new HashMap<>();
+    int getInt(String key,int initial){return initial;}
+    long getLong(String key,long initial){return (long)data.getOrDefault(key,initial);}
+    String getString(String key,String initial){return (String)data.getOrDefault(key,initial);}
+    SharedPreferences edit(){return this;}
+    SharedPreferences putLong(String k,long v){data.put(k,v);return this;}
+    SharedPreferences putString(String k,String v){data.put(k,v);return this;}
+    void apply(){}
+}
 class Platform {static boolean allowed(LedService s,String key){return !key.equals("scan")||s.permission==0;}}
 class LedService {
+    int notices;void outageChanged(){notices++;}
+    BluetoothManager manager=new BluetoothManager();
     int permission;
-    <T>T getSystemService(Class<T> c){return c.cast(c==PowerManager.class?new PowerManager():new BatteryManager());}
+    <T>T getSystemService(Class<T> c){return c.cast(c==BluetoothManager.class?manager:c==PowerManager.class?new PowerManager():new BatteryManager());}
     void unsupported(String a,String why){throw new AssertionError(why);}
 }
 class PanelScope {
     PanelScope alerts=this,schedule=this;
+    static PanelScope simulated;
+    AlertPriority.Alert alert;
     String mode="Direct";
     long refreshBoundary(PanelScope s){return System.currentTimeMillis()+60000;}
     long remaining(){return 30000;}
-    AlertPriority.Alert visible(PanelScope s){return null;}
-    String panelText(String s){return "message";}
-    static PanelScope forAddress(LedService s,String a){return new PanelScope();}
+    AlertPriority.Alert visible(PanelScope s){return alert;}
+    String panelText(String s){return "";}
+    static PanelScope forAddress(LedService s,String a){return simulated=new PanelScope();}
     SharedPreferences getSharedPreferences(String k,int m){return new SharedPreferences();}
 }
 class PanelStore {
@@ -68,26 +81,34 @@ class Routine {static boolean powered(PanelScope p){return true;}}
 class AlertPriority {static class Alert {String text;}}
 class Direct {
     static final String MODE="Direct";
-    static class Frame {String text="display",tool="text";int delay;}
-    static Frame frame(PanelScope s){return new Frame();}
+    static class Frame {String text="display",tool="text";int delay,timerColor=-1;}
+    static Frame live=new Frame();
+    static Frame frame(PanelScope s){return live;}
+    static String clockText(Calendar n,boolean seconds,boolean twelve){
+        return String.format(Locale.ROOT,"%02d:%02d:%02d",n.get(11),n.get(12),n.get(13));
+    }
+    static boolean clock;
+    static boolean showingClock(PanelScope s){return clock;}
     static boolean seconds(PanelScope s){return true;}
 }
 class LiveSession {
-    static int clockDelay(boolean v,long t){return 1000;}
+    static int clockDelay(boolean v,long t){return (int)(1000-t%1000);}
     static byte[] art(String s,int c,int speed,PanelProfile p){throw new AssertionError();}
 }
 class Strings {static String tr(String s){return s;}}
 class PanelText {
     PanelText(LedService s){}
-    byte[] message(String s,int color,int speed,PanelProfile p){return PixelFrame.text(new int[1024],64,color,speed,p);}
+    byte[] message(String s,int color,int speed,PanelProfile p,int face,boolean timer){int[] mask=new int[1024];
+        if(s.matches("[0-9]{2}:[0-9]{2}:[0-9]{2}"))mask[Integer.parseInt(s.substring(6))]=-1;
+        return PixelFrame.text(mask,64,color,speed,p);}
 }
 class Panel {
     static String uuid(String s){return s;}
     static boolean matches(BluetoothGattService s){return s!=null;}
     static String inventory(List<BluetoothGattService> s){return "";}
-    static double nightLevel(SharedPreferences p){return 1;}
+    static double nightLevel(SharedPreferences p){return 1.0/32;}
 }
-class ScanSettings {static final int SCAN_MODE_LOW_LATENCY=2;
+class ScanSettings {static final int SCAN_MODE_LOW_LATENCY=2,SCAN_MODE_BALANCED=1;
     static class Builder {Builder setScanMode(int m){return this;} ScanSettings build(){return new ScanSettings();}}
 }
 class ScanFilter {static class Builder {
@@ -115,18 +136,25 @@ class BluetoothAdapter {
     BluetoothLeScanner getBluetoothLeScanner(){return scanner;}
     BluetoothDevice getRemoteDevice(String a){return new BluetoothDevice(a);}
 }
-class BluetoothProfile {static final int STATE_CONNECTED=2,STATE_DISCONNECTED=0;}
+class BluetoothManager {
+    boolean connected;
+    int getConnectionState(BluetoothDevice d,int profile){
+        assert d.address.equals("panel")&&profile==BluetoothProfile.GATT;
+        return connected?2:0;
+    }
+}
+class BluetoothProfile {static final int GATT=7,STATE_CONNECTED=2,STATE_DISCONNECTED=0;}
 class BluetoothDevice {
-    static final int TRANSPORT_LE=2;
+    static final int TRANSPORT_LE=2,TRANSPORT_AUTO=0;
     static int opens;
     static BluetoothGatt current;
     final String address;
     BluetoothDevice(String a){address=a;}
     String getAddress(){return address;}
     BluetoothGatt connectGatt(LedService o,boolean auto,BluetoothGattCallback cb,int transport){
-        assert BluetoothAdapter.instance.enabled&&address.equals("panel")&&transport==2;
+        assert BluetoothAdapter.instance.enabled&&address.equals("panel")&&(transport==2||transport==0);
         assert current==null||current.closed;
-        opens++;current=new BluetoothGatt(cb);current.background=auto;return current;
+        opens++;current=new BluetoothGatt(cb);current.background=auto;current.transport=transport;current.device=this;return current;
     }
 }
 class BluetoothGattDescriptor {
@@ -146,6 +174,7 @@ class BluetoothGattService {
     BluetoothGattCharacteristic getCharacteristic(String s){return new BluetoothGattCharacteristic();}
 }
 class BluetoothGattCallback {
+    public void onMtuChanged(BluetoothGatt g,int mtu,int code){}
     public void onConnectionStateChange(BluetoothGatt g,int code,int state){}
     public void onServicesDiscovered(BluetoothGatt g,int code){}
     public void onDescriptorWrite(BluetoothGatt g,BluetoothGattDescriptor d,int code){}
@@ -153,6 +182,9 @@ class BluetoothGattCallback {
     public void onCharacteristicChanged(BluetoothGatt g,BluetoothGattCharacteristic c){}
 }
 class BluetoothGatt {
+    int transport;
+    BluetoothDevice device;
+    BluetoothDevice getDevice(){return device;}
     final BluetoothGattCallback cb;
     boolean closed,discovery,empty,background,disconnecting;
     BluetoothGattDescriptor desc;
@@ -163,11 +195,13 @@ class BluetoothGatt {
     boolean discoverServices(){assert !closed&&!discovery;return discovery=true;}
     List<BluetoothGattService> getServices(){return empty?Collections.emptyList():Collections.singletonList(new BluetoothGattService());}
     BluetoothGattService getService(String id){return empty?null:new BluetoothGattService();}
-    boolean requestMtu(int mtu){throw new AssertionError();}
+    int mtuRequests;
+    boolean allowMtu;
+    boolean requestMtu(int mtu){assert mtu==192;mtuRequests++;return allowMtu;}
     boolean setCharacteristicNotification(BluetoothGattCharacteristic c,boolean v){return v;}
     boolean writeDescriptor(BluetoothGattDescriptor d){assert !closed;desc=d;return true;}
     boolean writeCharacteristic(BluetoothGattCharacteristic c){
-        assert !closed&&pending==null&&c.data.length<=20;
+        assert !closed&&pending==null&&(c.data.length<=20||allowMtu&&c.data.length==189);
         pending=c;return true;
     }
     void written(int code){

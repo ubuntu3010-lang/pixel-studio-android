@@ -49,8 +49,8 @@ function showDevice(d,reset){
  el('panelDevice').classList.toggle('linked',d[5]&&!d[6]);
  el('relink').hidden=d[4];
  el('drop').hidden=!d[4];
- el('gatt').hidden=!d[5];
- el('tryLed').hidden=!d[5]||window.direct||d[6];
+
+
  el('panelEnabled').checked=!d[6];
  el('panelEnabled').disabled=!d[4];
  if(reset){
@@ -61,6 +61,7 @@ function showDevice(d,reset){
  if(route==='bluetooth')el('title').textContent=panelLabel(d);
 }
 function panelEvent(event,a,b,c,service,key,label){
+ if(event==='health'){showHealth(JSON.parse(a));return;}
  if(event==='fleet'){
    var reset=remembered!==b;
    remembered=b;
@@ -71,6 +72,7 @@ function panelEvent(event,a,b,c,service,key,label){
    window.liveConnection=item?panelState(item):tr('Déconnecté');
    if(item)showDevice(item,reset);
    el('report').textContent=c;
+   el('gatt').hidden=!item||!item[5]||!c;
    if(page==='direct')el('powerState').textContent=window.liveConnection;
    if(page==='studio'&&!sim)showPowerState();
    if(typeof resizePreview==='function'){
@@ -134,10 +136,15 @@ el('relink').onclick=function(){Panel.setConnection(remembered,true);};
 el('forget').onclick=function(){el('confirmForget').hidden=false;this.hidden=true;};
 el('cancelForget').onclick=function(){el('confirmForget').hidden=true;el('forget').hidden=false;};
 el('removePanel').onclick=function(){Panel.forget(remembered);navigate('panels');};
-el('tryLed').onclick=function(){Panel.test(remembered);};
+
 Panel.status();
 setInterval(function(){
- if(document.hidden||!(remembered||page==='panels'))return;
+ if(document.hidden)return;
+ if(route==='healthLog')return;
+ if(route==='health'){
+   Panel.diagnostics(false);Panel.poll();return;
+ }
+ if(!(remembered||page==='panels'))return;
  if(page==='preferences'&&route!=='display')return;
  if(Panel.poll)Panel.poll();else Panel.status();
 },1600);

@@ -2,7 +2,9 @@
 
 **English** · [简体中文](README.zh.md) · [Français](README.fr.md)
 
-**[Download the signed Android APK · 1.0 alpha 20](downloads/PixelStudio-1.0-alpha.20.apk)** · [SHA-256](SHA256SUMS)
+**[Download Pixel Studio · 1.0 Alpha 23](downloads/PixelStudio-1.0-alpha.23.apk)** · [SHA-256](SHA256SUMS)
+
+Optional · Install [Pixel Relay](downloads/PixelRelay-1.0-alpha.23.apk) only on a second Android phone to share its notifications.
 
 Control Bluetooth LED panels from an Android phone, even when the phone is locked. Run a countdown on a classroom display while a second panel follows a daily schedule. Each panel keeps its own mode, brightness, and notification settings.
 
@@ -13,17 +15,29 @@ Pixel Studio works without a PC or an account and offers ten interface languages
 
 **Alpha compatibility** · Tested on Android 7 with an iPixel Color ACT1033 (64 × 16). Multiple panels were tested in simulation. iDotMatrix and CoolLEDX support is experimental. Newer Android versions may restrict scanning and background tasks.
 
+## What’s new in Alpha 23
+
+- In **Settings → Android → Another phone**, tap **Link an Android phone**. You can pause and resume the connection without repeating setup. This feature is experimental.
+- New installations can choose a language, a mode and a panel, or try the preview without hardware.
+- In **Live**, pin tools to the front of the list and save text or drawings in a local library for each panel. Notifications are never added to it.
+- During the last 30 seconds, the timer digits turn red and pulse faster. Pausing stops the pulse. Add 30 seconds while running or paused. A visual end signal appears for eight seconds before the clock returns.
+- In **Settings → LED display → Clock**, choose a typeface, a color and a 12- or 24-hour format.
+- After five minutes without a connection, Pixel Studio shows a warning in the service notification and diagnostics. On battery, it spaces out retries. A confirmed display update clears the warning.
+- Categories show scheduled times. Open one to override individual weekdays. Set the weather time for holidays in **Planning → Holidays**. If two requests fail, the panel uses a labeled reading from today less than three hours old or falls back to the clock.
+- **Settings → Diagnostics** groups the connection, scrolling, night and weather tests. Visual tests require the daytime clock.
+- In Live, select a timer duration and tap **Start**. **Score** shows 0–0 from the clock. Use **Show 0–0** to replace a timer or stopwatch.
+
 ![Two clock layouts showing the smaller seconds and separator on a 64 by 16 LED grid](docs/horloge.png)
 
-## Android permissions in Alpha 20
+## Android permissions in Alpha 23
 
-Alpha 20 targets Android 15 (API 35) and supports Android 7 (API 24) and later. Open **Settings → Permissions** on the controller.
+Alpha 23 targets Android 15 (API 35) and supports Android 7 (API 24) and later. Open **Settings → Permissions** on the controller.
 
 - On Android 12 and later, allow nearby devices to find a panel. Linking an iPhone also needs Bluetooth advertising. Android 7–11 requires location access for scanning. Pixel Studio does not request background location.
 - **Pixel Studio notifications** displays the app’s own notices on the phone. This permission is optional for LED output. Access to notifications from other apps stays separate and off by default.
 - In Schedule mode on Android 12 and later, allow **Exact alarms** for time-sensitive reminders. Without this permission Android can delay or skip short display periods. Return to the app after changing permissions to check the panel state.
 
-In Alpha 20, reading and bedtime prompts last up to 30 seconds. When a temporary message expires, the panel resumes the current clock, scheduled content or live tool. The forecast keeps its two-minute slot. Custom messages keep their configured durations. If Bluetooth disconnects, the panel can retain its last frame until the link recovers.
+In Alpha 23, reading and bedtime prompts last up to 30 seconds. When a temporary message expires, the panel resumes the current clock, scheduled content or live tool. The forecast keeps its two-minute slot. Custom messages keep their configured durations. If Bluetooth disconnects, the panel can retain its last frame until the link recovers.
 
 ## Control each panel independently
 
@@ -53,9 +67,13 @@ Starting with 1.0-alpha.19, if Bluetooth connects but panel identification fails
 
 ## Android notifications and reminders
 
-No iPhone is required. Select **Settings → Active mode → Schedule**, then **Settings → Android → This phone**. Choose notifications, reminders or both. Both switches default to off. Open Android settings and grant Pixel Studio notification access only if you want to use this feature. Android grants broad read access. To revoke it, return to that system screen.
+The **Settings** menu stays the same in Live and Schedule. Under **Phones**, select **Android** or **iPhone** to connect. Open **Notifications** to choose apps and fields for both modes. The **Live notifications** switch only controls display in Live and is off by default for each panel. An alert appears for up to 30 seconds. Timers and stopwatches keep running. A countdown reaching zero and manual messages take priority.
 
-**Another phone** (experimental) — Install this build on both Android phones, select Schedule and pair the phones over Bluetooth. Open **Settings → Android → Another phone** on both. Choose **Receive here** on the controller and **Send from here** on the source. Select the trusted peer and matching alert types, then confirm on each phone. Only the sender needs notification access. App identity, allowed fields and reminder titles travel over Bluetooth. Select **Stop** on both phones to remove the link. The physical two-phone link still needs testing.
+No iPhone is required. Open **Settings → Android → This phone**. Choose notifications, reminders or both. Both switches default to off. Open Android settings and grant Pixel Studio notification access only if you want to use this feature. Android grants broad read access. To revoke it, return to that system screen.
+
+**Another phone** (experimental). Install **Pixel Relay** on the other Android phone and pair the phones over Bluetooth. In Pixel Studio, open **Settings → Android → Another phone → Link an Android phone**. Choose the phone and alert types, then confirm. In Pixel Relay, select the controller, grant notification access and tap **Share alerts**. Titles and messages are optional. Reminders include their titles. In Pixel Studio, **Stop** pauses reconnection and **Forget this Android phone** removes the saved link. The physical two-phone link still needs testing.
+
+After building Pixel Studio, run `bash relay/build.sh` to create `build/PixelRelay.apk`. The relay has no internet permission and stores no notification history.
 
 Only new alerts are processed. A reminder needs a notification with a title. Silent task lists are not imported. The app uses the Android category and some common calendar and task app names to recognize reminders. Unrecognized alerts use the normal notification rules. Under **Settings → Notifications**, choose the visible fields and allowed apps. Android and iPhone have separate app lists. Text appears publicly on the panel for up to 30 seconds. No alert history is saved.
 
@@ -111,10 +129,10 @@ For the optional interface tests, run `npm install --no-save --package-lock=fals
 ## First run
 
 1. **Try the simulator.** Choose **Settings → Active mode → Schedule**. In **Studio → Simulation**, choose a date and move the time slider. You can preview the routine without a panel. Simulation does not send its preview to the LEDs.
-2. **Set your schedule.** In **Schedule → Edit**, replace the sample timetable and enter holiday periods. Use `Art (A) / Music (B)` for alternating subjects. Weeks change on Monday, counting the week of January 3, 2000 as B.
+2. **Set your schedule.** In **Settings → Schedule**, replace the sample timetable and enter holiday periods. Use `Art (A) / Music (B)` for alternating subjects. Weeks change on Monday, counting the week of January 3, 2000 as B.
 3. **Choose what appears.** Open **Settings → Categories** to set times or add a custom message. **Priorities** decides which item wins when events overlap. **LED display** controls color, day and night brightness, and scrolling speed.
 4. **Connect the panel.** Close other apps controlling the panel. Open **Panels**, scan and select your device. On Android 7, enable location services and grant the location permission for BLE discovery.
-5. **Connect an iPhone if desired.** Follow **Settings → iPhone → Pairing guide**. Under **Settings → Notifications**, select the allowed apps and the fields to display.
+5. **Connect an iPhone if desired.** Open **Settings → iPhone**. If Android still has the bond and Pixel Studio lost its pairing, choose **Use the paired iPhone**. This option appears when a single paired Bluetooth Low Energy device is identified as an iPhone. For first-time setup, follow the **Pairing guide**. Under **Settings → Notifications**, select the allowed apps and fields.
 
 ### Change the weather location
 

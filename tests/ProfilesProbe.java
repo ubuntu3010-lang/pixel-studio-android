@@ -48,6 +48,59 @@ public final class ProfilesProbe extends BroadcastReceiver {
         check(Weather.location(b).contains("Sample")&&!Weather.location(a).contains("Sample"),"city isolation");
         check("Maison".equals(b.alerts.mode)&&a.session.running,"restore schedule");
     }
+    private static void checkLive(PanelScope a,PanelScope b){
+        long now=android.os.SystemClock.elapsedRealtime();
+        AlertPriority.Alert apple=new AlertPriority.Alert(21,"com.apple.mobilesms","Messages",now);
+        AlertPriority.Alert androidAlert=new AlertPriority.Alert(true,"22","android:test","android:test","Chat",now);
+        check(!Direct.notifications(a)&&!a.alerts.eligible(a,apple.rank),"default off");
+        check(!Direct.showingClock(a)&&a.session.running,"timer cannot be replaced by preview");
+        check(AndroidNotifications.configure(a,1)&&!Direct.notifications(a)&&AndroidNotifications.options(a)==1,"setup independent");
+        check(AndroidNotifications.configure(a,0),"reset source");
+        check(Direct.setNotifications(b,true)&&Direct.setNotifications(b,false)&&b.alerts.visible(b)!=null,"schedule preserved");
+        a.getSharedPreferences("routine",0).edit().putString("events","{}").apply();
+        check(Direct.MODE.equals(Routine.schedule(a))&&a.session.running,"saving plan while timer runs");
+        check(Direct.setNotifications(a,true)&&Direct.notifications(a)&&!Direct.notifications(b),"panel opt-in");
+        check(!a.alerts.eligible(a,"com.chess.iphone")||!AppFilters.enabled(a,"com.chess.iphone"),"filter");
+        a.alerts.post(a,new AlertPriority.Alert(23,"com.chess.iphone","blocked",now));
+        check(a.alerts.visible(a)==null,"blocked app");
+        a.alerts.post(a,apple);
+        check("iPhone".equals(Direct.frame(a).source)&&"Messages".equals(Direct.frame(a).text),"apple overlay");
+        a.alerts.post(a,androidAlert);
+        a.alerts.dismiss(false,null);
+        check("Android".equals(Direct.frame(a).source)&&"Chat".equals(Direct.frame(a).text),"android overlay");
+        a.alerts.dismiss(true,"22");
+        check("timer".equals(Direct.frame(a).tool)&&a.session.running,"resume timer");
+        a.alerts.post(a,apple);
+        Routine.power(a,false);Routine.power(a,true);
+        check(a.alerts.visible(a)==null,"no replay on power");
+        a.alerts.post(a,androidAlert);
+        check(Direct.setNotifications(a,false)&&a.alerts.visible(a)==null&&a.session.running,"disable immediately");
+        check(Direct.setNotifications(a,true)&&a.alerts.visible(a)==null,"no replay on enable");
+        a.alerts.post(a,apple);
+        a.alerts.changeMode(a,"Maison");
+        check(a.alerts.visible(a)==null,"no carry to schedule");
+        a.alerts.changeMode(a,"Météo");a.alerts.post(a,apple);
+        a.alerts.changeMode(a,Direct.MODE);
+        check(a.alerts.visible(a)==null,"no deferred alert in live");
+        Direct.setNotifications(a,false);
+    }
+    private static void checkTimerSize(Context c){
+        PanelText font=new PanelText(c);
+        for(String label:new String[]{"00:00","05:28","01:05:28"}){
+            byte[] timer=font.message(label,0xffffff,40,PanelProfile.DEFAULT,0,true);
+            byte[] clock=font.message(label,0xffffff,40);
+            int top=16,bottom=-1;
+            for(int block=0;block<8;block++){
+                int offset=33+20*block;
+                for(int y=0;y<15;y++){
+                    check(timer[offset+y]==clock[offset+y],"timer digits");
+                    if(timer[offset+y]!=0){top=Math.min(top,y);bottom=Math.max(bottom,y);}
+                }
+                check(timer[offset+15]==0,"no timer bar");
+            }
+            check(top>=2&&bottom<=12&&bottom-top>=6&&bottom-top<=9,"timer margins");
+        }
+    }
     public void onReceive(Context c,Intent intent){
         try{
             PanelStore store=new PanelStore(c.getSharedPreferences("panel",0));
@@ -56,6 +109,9 @@ public final class ProfilesProbe extends BroadcastReceiver {
                 store.add("A",0x83);store.enable("A",false);
                 store.add("B",0x100);store.enable("B",false);
             }
+            checkTimerSize(c);
+            long now=System.currentTimeMillis();
+            check(Weather.usable(now,now)&&!Weather.usable(now-10800000L,now)&&!Weather.usable(now+1,now),"weather cache limits");
             PanelScope a=PanelScope.forAddress(c,"A"),b=PanelScope.forAddress(c,"B");
             check(LedService.isPanel(c,"A")&&LedService.isPanel(c,"B")&&!LedService.isPanel(c,"unknown"),"panel isolation");
             check(a.id==0&&a!=b&&a.notice()!=b.notice(),"identities");
@@ -84,23 +140,30 @@ public final class ProfilesProbe extends BroadcastReceiver {
                 .putString("settings","{\"custom\":[{\"text\":\"Studio B\"}]}").apply();
             Direct.switchMode(b,false);
             Routine.scheduleAll(c);
+            check(Direct.signal(a,"FIN")&&"00:00".equals(Direct.signal(b)),"panel signal");
+            check(Direct.command(a,"timer","1"),"trial timer");
+            a.session.started-=1200;
+            check("FIN".equals(Direct.frame(a).text)&&Direct.frame(a).remaining==0&&Direct.frame(a).timerColor==0xff0000,"signal");
+            a.session.started-=8100;
+            check(Direct.showingClock(a),"finish to clock");
             check(Direct.command(a,"timer","300")&&!Direct.command(b,"timer","300"),"mode gates");
             check(Routine.power(a,false)&&!Routine.powered(a)&&Routine.powered(b)&&Routine.power(a,true),"power");
             check(Alerts.setFields(b,Ancs.MESSAGE)&&Alerts.fields(a)==Ancs.APP,"fields");
             String id="com.chess.iphone";
             check(AppFilters.set(a,id,false)&&AppFilters.enabled(b,id),"app filters");
             store.select("A");
-            check(PanelScope.of(c)==a&&PanelScope.hasProgram(c)&&Direct.seconds(a)&&Direct.seconds(b),"selection");
+            check(PanelScope.of(c)==a&&Direct.seconds(a)&&Direct.seconds(b),"selection");
             check(Direct.setSeconds(a,false)&&Direct.seconds(b),"seconds");
             check("Studio B".equals(b.schedule.panelText(b.alerts.mode)),"initial frame");
             b.alerts.changeMode(b,"Maison");
             AlertPriority.Alert alert=new AlertPriority.Alert(3,id,"test",android.os.SystemClock.elapsedRealtime());
             b.alerts.post(b,alert);a.alerts.post(a,alert);
             check(a.alerts.visible(a)==null&&b.alerts.visible(b)==alert,"alerts");
+            checkLive(a,b);
             b.alerts.reset();
             b.schedule.arm(b,System.currentTimeMillis()+4000,"Perso#0",0);
             Routine.schedule(a); // Must not cancel B's alarm.
-            setResultData("PASS modes, timer, power, brightness, seconds, fields, filters, alerts, B armed");
+            setResultData("PASS modes, timer, power, brightness, seconds, fields, filters, alerts, live Android + iPhone opt-in, B armed");
         }catch(Throwable failure){setResultData("FAIL "+failure+" "+failure.getStackTrace()[0]);}
     }
 }

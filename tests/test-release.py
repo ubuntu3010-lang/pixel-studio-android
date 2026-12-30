@@ -32,20 +32,20 @@ src = root / "src/fr/pixelstudio/community"
 apk = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "build/PixelStudio.apk"
 # Update these only after reviewing changes to the sample data.
 reviewed = {
-    root / "assets/planning.js": "bf2d04fceedc691173d521d2ae35b1d710834bd13901bbedd9c65282b3f637f1",
+    root / "assets/planning.js": "1f510a1c0ddf5b8d3ca593234a6b9c5fedef85a75733f1194872317c55e553cd",
     root / "assets/lessons.json": "0a3d409bb361a72d42008cda7ef0b27d6bd000d97d380858cbbb5bf739b9162c",
     root / "assets/transitions.json": "12fb8b02f48b05f4f332bf2421a4b338bce59b84fdb4459940813090e02116c8",
     src / "SchoolWeek.java": "3ca676d37852646da110c634f6ec49dadfee1df7b00e9868d8c3897ae6411acc",
-    src / "Weather.java": "aca38b23bcc2222a059b024a03cff33f92b99ec03bb6bd679e9ee553b4876368",
+    src / "Weather.java": "f17b5829f96c18daed4be9904300a0991cb2d131a0864374746eaf0f3ca79339",
 }
 for path, digest in reviewed.items():
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         sys.exit("Review demo input before distribution: " + path.name)
 
 assets = {"assets/" + s for s in """
-Lato-Bold.ttf Lato-Regular.ttf Lato-LICENSE.txt backup.js bluetooth.js categories.js
+Lato-Bold.ttf Lato-Regular.ttf Lato-LICENSE.txt backup.js bluetooth.js categories.js diagnostics.js
 direct.js display.js drawing.js filters.js i18n.js index.html languages.txt lessons.json
-navigation.js planning.js priorities.js settings.js studio.css studio.js transitions.json
+workspace.js navigation.js planning.js priorities.js settings.js studio.css studio.js transitions.json
 """.split()}
 expected = assets | {"classes.dex", "resources.arsc", "AndroidManifest.xml",
                      "res/drawable/pixel.xml", "res/raw/isrg_x1.pem", "res/xml/network_security.xml"}

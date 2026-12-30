@@ -19,7 +19,9 @@ final class LinkPolicy {
     // Let Android finish disconnecting before unregistering the old client.
     // Even when the callback never arrives this ends before the shortest retry.
     static final int DISCONNECT_GRACE_MS=1500;
+    static final int CHECK_CONNECTION_MS=4000;
     static final int AUTO_CONNECT_MS=35000;
+    static final int EXTENDED_CONNECT_MS=38000;
     static final int RECOVERY_PAUSE_SECONDS=8;
     static final class Recovery {
         private int incomplete;

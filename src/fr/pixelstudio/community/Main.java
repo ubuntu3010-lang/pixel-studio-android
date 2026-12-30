@@ -8,6 +8,7 @@ import android.webkit.WebView;
 
 public class Main extends Activity {
     private WebView preview;
+    private boolean newInstall;
     private PanelScope scope;
     private boolean reopenPanels;
     void changePanel(){
@@ -24,13 +25,34 @@ public class Main extends Activity {
     private final android.os.Handler handler = new android.os.Handler();
     private String weather = "Chargement de la météo…";
     private long weatherAt;
+    private boolean loadingWeather;
     private static boolean enabled(org.json.JSONObject categories,String key){
         org.json.JSONObject option=categories==null?null:categories.optJSONObject(key);
         return option==null||option.optBoolean("on",true);
     }
     private boolean visible;
     private void publish() {
-        preview.evaluateJavascript("window.weatherBulletin="+org.json.JSONObject.quote(weather)+";if(window.render)render()", null);
+        preview.evaluateJavascript("window.weatherBulletin="+org.json.JSONObject.quote(weather)+";if(window.weatherChanged)weatherChanged();if(window.render)render()", null);
+    }
+    private void fetchWeather(){
+        if(loadingWeather||isDestroyed())return;
+        loadingWeather=true;
+        weather=Strings.tr("Chargement de la météo…");publish();
+        new Thread(()->{
+            String result;
+            try{result=Weather.bulletin(scope);}
+            catch(Exception e){
+                android.util.Log.w("PixelWeather",e.getClass().getSimpleName());
+                result=Strings.tr("Météo indisponible.");
+            }
+            final String report=result;
+            runOnUiThread(()->{
+                loadingWeather=false;
+                if(isDestroyed())return;
+                weatherAt=report.equals(Strings.tr("Météo indisponible."))?0:android.os.SystemClock.elapsedRealtime();
+                weather=report;publish();
+            });
+        }).start();
     }
     private final Runnable refresh = new Runnable() {
         public void run() {
@@ -42,24 +64,17 @@ public class Main extends Activity {
                 categories=new org.json.JSONObject(config).optJSONObject("categories");
             } catch(org.json.JSONException ignored){}
             long now=android.os.SystemClock.elapsedRealtime();
-            if(enabled(categories,"weather") && (weatherAt==0||now-weatherAt>=900000L)){
-                weatherAt=now;
-                new Thread(() -> {
-                    String result;
-                    try { result = Weather.bulletin(scope); }
-                    catch (Exception failure) { android.util.Log.w("PixelWeather", "Échec de la mise à jour", failure); result = Strings.tr("Météo indisponible."); }
-                    final String report = result;
-                    runOnUiThread(() -> {
-                        if (!isDestroyed()) { weather = report; publish(); }
-                    });
-                }).start();
-            }
+            if(enabled(categories,"weather") && (weatherAt==0||now-weatherAt>=900000L))fetchWeather();
             handler.postDelayed(this, 60000);
         }
     };
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         scope=PanelScope.of(this);
+        newInstall=!scope.getSharedPreferences("direct",0).contains("enabled")
+            &&!scope.getSharedPreferences("routine",0).contains("routine28")
+            &&!scope.getSharedPreferences("routine",0).contains("settings")
+            &&new PanelStore(getSharedPreferences("panel",0)).addresses().isEmpty();
         Strings.init(this);
         weather=Strings.tr(weather);
         lastAccess=accessState();
@@ -145,9 +160,14 @@ public class Main extends Activity {
         @android.webkit.JavascriptInterface public void requestAccess(String action){
             runOnUiThread(()->changeAccess(action));
         }
+        @android.webkit.JavascriptInterface public boolean newInstall(){return newInstall;}
         @android.webkit.JavascriptInterface public boolean direct(){return Direct.active(scope);}
+        @android.webkit.JavascriptInterface public boolean directNotifications(){return Direct.notifications(scope);}
+        @android.webkit.JavascriptInterface public boolean setDirectNotifications(boolean enabled){return Direct.setNotifications(scope,enabled);}
         @android.webkit.JavascriptInterface public boolean clockSeconds(){return Direct.seconds(scope);}
         @android.webkit.JavascriptInterface public boolean setClockSeconds(boolean enabled){return Direct.setSeconds(scope,enabled);}
+        @android.webkit.JavascriptInterface public String timerSignal(){return Direct.signal(scope);}
+        @android.webkit.JavascriptInterface public boolean timerSignalSet(String text){return Direct.signal(scope,text);}
         @android.webkit.JavascriptInterface public String live(){return Direct.snapshot(scope);}
         @android.webkit.JavascriptInterface public boolean command(String key,String value){
             return Direct.command(scope,key,value);
@@ -157,6 +177,7 @@ public class Main extends Activity {
             handler.post(refresh);
         }
         @android.webkit.JavascriptInterface public String language(){return Strings.config();}
+        @android.webkit.JavascriptInterface public void refreshWeather(){runOnUiThread(Main.this::fetchWeather);}
         @android.webkit.JavascriptInterface public String location(){return Weather.location(scope);}
         @android.webkit.JavascriptInterface public boolean languageSet(String code){
             if(!Strings.set(Main.this,code))return false;
@@ -185,6 +206,9 @@ public class Main extends Activity {
             if(DisplayWindow.reminder(mode)&&!Direct.active(scope))return scope.alerts.mode;
             return Routine.effective(scope,mode);
         }
+        @android.webkit.JavascriptInterface public boolean canRecoverIphone(){
+            return !Iphone.running&&Iphone.bondedPhone(Main.this)!=null;
+        }
         @android.webkit.JavascriptInterface public void iphone(String action) {
             runOnUiThread(()->{
                 android.content.Intent i=new android.content.Intent(Main.this,Iphone.class);
@@ -193,9 +217,10 @@ public class Main extends Activity {
                     if("forget".equals(action)){edit.remove("peer");for(PanelScope p:PanelScope.all(Main.this))AppFilters.forgetApple(p);}
                     edit.putBoolean("auto",false).apply();stopService(i);
                 }
-                if(("start".equals(action)||"allow".equals(action))&&!ensure("iphone",()->iphone(action)))return;
+                boolean launch="start".equals(action)||"allow".equals(action)||"recover".equals(action);
+                if(launch&&!ensure("iphone",()->iphone(action)))return;
                 if("start".equals(action)&&Iphone.prefs(Main.this).contains("peer"))Iphone.prefs(Main.this).edit().putBoolean("auto",true).apply();
-                if("start".equals(action)||"allow".equals(action))Platform.launch(Main.this,i.setAction(action),"iphone");
+                if(launch)Platform.launch(Main.this,i.setAction(action),"iphone");
                 if("home".equals(action)){
                     scope.getSharedPreferences("routine",0).edit().putString("returned",Iphone.today()).apply();
                     getSystemService(android.app.NotificationManager.class).cancel(scope.notice());
@@ -232,8 +257,14 @@ public class Main extends Activity {
         }
         @android.webkit.JavascriptInterface public String relayState(){return AndroidLink.state(Main.this);}
         @android.webkit.JavascriptInterface public String pairedPhones(){return AndroidLink.list(Main.this);}
-        @android.webkit.JavascriptInterface public boolean relaySet(int direction,String address,int flags){
-            return AndroidLink.configure(scope,direction,address,flags);
+        @android.webkit.JavascriptInterface public boolean linkAndroid(String address,int flags){
+            return AndroidLink.link(scope,address,flags);
+        }
+        @android.webkit.JavascriptInterface public boolean pauseAndroid(boolean paused){
+            return AndroidLink.pause(scope,paused);
+        }
+        @android.webkit.JavascriptInterface public boolean forgetAndroid(){
+            return AndroidLink.forget(scope);
         }
         @android.webkit.JavascriptInterface public void bluetoothSettings(){
             runOnUiThread(()->{
@@ -313,5 +344,5 @@ public class Main extends Activity {
     }
     @Override public void onStop() { panel.stop("Recherche interrompue"); super.onStop(); }
     @Override public void onPause() { handler.removeCallbacks(refresh); preview.onPause(); preview.pauseTimers(); visible=false; super.onPause(); }
-    @Override public void onResume() { super.onResume();visible=true; preview.onResume(); preview.resumeTimers(); accessChanged(); refresh.run(); }
+    @Override public void onResume() { super.onResume();visible=true; preview.onResume(); preview.resumeTimers(); preview.evaluateJavascript("if(window.restorePreview)restorePreview()",null); accessChanged(); refresh.run(); }
 }

@@ -103,14 +103,54 @@ final class Panel {
             if(!store.addresses().contains(address))return;
             PanelScope old=PanelScope.forAddress(host,address);
             store.forget(address);
+            old.getSharedPreferences("diagnostics",0).edit().clear().apply();
+            old.getSharedPreferences("weatherCache",0).edit().clear().apply();
             LedService.configure(host,address);
             PanelScope current=PanelScope.of(host);
             if(old!=current)PanelScope.retire(old);
             if(scope!=current)host.changePanel();else status();
         });
     }
+    @JavascriptInterface public void diagnostics(boolean run){
+        main.post(()->{
+            if(host.isDestroyed()||scope!=PanelScope.of(host))return;
+            String address=store.selected();
+            PanelLink p=LedService.link(address);
+            boolean allowed=Platform.allowed(host,"connect");
+            boolean radio=allowed&&adapter!=null&&adapter.isEnabled();
+            boolean ready=radio&&p!=null&&p.ready;
+            if(run&&ready&&("ok".equals(p.displayState())||"transport".equals(p.displayState())))p.checkPanel();
+            PanelHealth h=p==null?new PanelHealth(scope.getSharedPreferences("diagnostics",0)):p.health;
+            long now=SystemClock.elapsedRealtime();
+            String state=address.isEmpty()?"empty":!allowed?"denied":!radio?"off":
+                !store.enabled(address)?"paused":!ready?"waiting":p.displayState();
+            Map<String,Object> fields=new LinkedHashMap<>();
+            fields.put("state",state);
+            fields.put("canDisplayTest",ready&&p.canDisplayTest());
+            fields.put("alert",ready&&scope.alerts.visible(scope)!=null);
+            fields.put("scroll",ready?p.scrollSeconds():0);
+            fields.put("night",ready?p.nightTestSeconds():0);
+            fields.put("iphone",Iphone.diagnosticState(host));
+            fields.put("latency",ready?h.latency:-1);
+            fields.put("since",ready&&h.since>=0?now-h.since:-1);
+            fields.put("loss",h.lastLoss);
+            fields.put("outage",p==null?-1:p.outage());
+            fields.put("prolonged",p!=null&&p.prolonged);
+            fields.put("count",h.recoveries);
+            fields.put("events",h.events);
+            fields.put("test",h.test);
+            fields.put("testMs",h.testMs);
+            fields.put("testAt",h.testAt);
+            emit("health",new JSONObject(fields).toString());
+        });
+    }
     @JavascriptInterface public void test(String address){
-        main.post(()->{PanelLink p=LedService.link(address);if(p!=null)p.test();});
+        main.post(()->{
+            if(!store.selected().equals(address))return;
+            PanelLink p=LedService.link(address);
+            if(p!=null)p.test();
+            diagnostics(false);
+        });
     }
     @JavascriptInterface public void location() {
         main.post(() -> host.startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)));
@@ -144,6 +184,18 @@ final class Panel {
         if(art==null)return "";
         return android.util.Base64.encodeToString(art.frame(0xffffff,40,previewProfile),android.util.Base64.NO_WRAP);
     }
+    @JavascriptInterface public String clockOptions(){
+        return new JSONArray().put(prefs.getInt("face",0)).put(prefs.getInt("twelve",0)).put(prefs.getInt("clockTint",0)).toString();
+    }
+    @JavascriptInterface public boolean setClockOptions(int face,int twelve,int tint){
+        if(face<0||face>2||twelve<0||twelve>1||tint<0||tint>0xffffff)return false;
+        if(!prefs.edit().putInt("face",face).putInt("twelve",twelve).putInt("clockTint",tint).commit())return false;
+        LedService.changed();return true;
+    }
+    @JavascriptInterface public String styledPreview(String text,int face,boolean timer){
+        if(renderer==null)renderer=new PanelText(host);
+        return android.util.Base64.encodeToString(renderer.message(text,0xffffff,50,previewProfile,face,timer),android.util.Base64.NO_WRAP);
+    }
     @JavascriptInterface public String preview(String text){
         if(renderer==null)renderer=new PanelText(host);
         return android.util.Base64.encodeToString(renderer.message(text,0xffffff,50,previewProfile),android.util.Base64.NO_WRAP);
@@ -156,9 +208,9 @@ final class Panel {
         return editor.putInt("night",Math.max(1,(int)level)).putInt("nightDivisor",NightLight.divisor(level));
     }
     @JavascriptInterface public double nightLevel(){return nightLevel(prefs);}
-    @JavascriptInterface public void nightTest(boolean start){
+    @JavascriptInterface public void nightTest(boolean start,boolean compare){
         String address=store.selected();
-        main.post(()->{PanelLink p=LedService.link(address);if(p!=null)p.nightTest(start);});
+        main.post(()->{PanelLink p=LedService.link(address);if(p!=null)p.nightTest(start,compare);});
     }
     @JavascriptInterface public int nightTestSeconds(){
         PanelLink p=LedService.link(store.selected());

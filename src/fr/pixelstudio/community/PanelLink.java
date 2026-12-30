@@ -15,6 +15,7 @@ final class PanelLink {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final String address;
     private final PanelStore store;
+    final PanelHealth health;
     private boolean active=true;
     volatile boolean ready;
     String status="Connexion…",report="";
@@ -22,6 +23,7 @@ final class PanelLink {
         this.owner=owner;this.address=address;scope=PanelScope.forAddress(owner,address);
         this.settings=scope.getSharedPreferences("panel",0);
         store=new PanelStore(settings);
+        health=new PanelHealth(scope.getSharedPreferences("diagnostics",0));
         font=new PanelText(owner);
         PowerManager manager=owner.getSystemService(PowerManager.class);
         cpu=manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"PixelStudio:led");
@@ -29,17 +31,59 @@ final class PanelLink {
         clockLock=manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"PixelStudio:seconds");
         clockLock.setReferenceCounted(false);
     }
-    void start(long delay){later(delay);}
-    void dispose(){active=false;close();ui.removeCallbacksAndMessages(null);}
+    // One deadline per uninterrupted outage, not one per retry. No polling
+    // and no wake lock while disconnected. A handshake is not a displayed frame.
+    static final long LONG_LOSS=300000;
+    private long missingSince=-1;
+    boolean prolonged;
+    private final Runnable warn=this::warnIfMissing;
+    private void warnIfMissing(){
+        if(!active||missingSince<0||prolonged)return;
+        prolonged=true;
+        health.prolonged();
+        owner.outageChanged();
+    }
+    long outage(){return missingSince<0?-1:SystemClock.elapsedRealtime()-missingSince;}
+    private void watch(){
+        if(missingSince>=0||!active)return;
+        missingSince=SystemClock.elapsedRealtime();
+        ui.postDelayed(warn,LONG_LOSS);
+    }
+    private void restored(){
+        if(missingSince<0)return;
+        missingSince=-1;
+        ui.removeCallbacks(warn);
+        if(prolonged){prolonged=false;owner.outageChanged();}
+    }
+    void start(long delay){watch();later(delay);}
+    void dispose(){active=false;restored();close();ui.removeCallbacksAndMessages(null);}
     void radio(int state){
-        if(state==BluetoothAdapter.STATE_ON){retries=0;recovery.reset();later(1500);}
+        if(state==BluetoothAdapter.STATE_ON){retries=0;retryWithAutoTransport=false;recovery.reset();later(1500);}
         if(state==BluetoothAdapter.STATE_TURNING_OFF||state==BluetoothAdapter.STATE_OFF){
+            watch();
+            if(link!=null||probe!=null)health.failure(PanelHealth.RADIO);
             close();status="Bluetooth désactivé";
         }
     }
     private final BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     private final LinkPolicy.Recovery recovery=new LinkPolicy.Recovery();
     private boolean identifying,discovering,seen;
+    private boolean backgroundAttempt,retryWithAutoTransport;
+    private final Runnable checkConnection=this::recoverMissingCallback;
+    // The manager reports the device, not this particular GATT client. Never
+    // mark it ready from this hint. The normal service, sync and ACK checks apply.
+    private void recoverMissingCallback(){
+        BluetoothGatt g=link;
+        if(!active||g==null||identifying||ready)return;
+        try{
+            BluetoothManager manager=owner.getSystemService(BluetoothManager.class);
+            if(manager!=null&&manager.getConnectionState(g.getDevice(),BluetoothProfile.GATT)
+                    ==BluetoothProfile.STATE_CONNECTED){
+                Log.i(TAG,"Connexion signalée par Android · vérification du panneau");
+                identify(g);
+            }
+        }catch(RuntimeException ignored){ /* The original deadline is still armed. */ }
+    }
     private BluetoothGatt retiring;
     private final Runnable releaseOld=this::releaseRetiring;
     private BluetoothGatt link;
@@ -59,22 +103,37 @@ final class PanelLink {
     private byte[] frame,response,lastText,wire;
     private final ArrayDeque<byte[]> packets=new ArrayDeque<>();
     private int payloadSize=20;
+    // Use a single write for a 64 x 16 iPixel night clock or countdown only
+    // after a successful ordinary frame and MTU negotiation.
+    private static final int CLOCK_BYTES=189;
+    private static final java.util.regex.Pattern TIME_SECONDS=java.util.regex.Pattern.compile("[0-9]{2}:[0-9]{2}:[0-9]{2}");
+    private boolean mtuPending,mtuAttempted,wideClock,wideFailed,wideWrite;
+    private final Runnable mtuTimeout=()->{
+        if(mtuPending){mtuPending=false;wideFailed=true;update();}
+    };
+    private void prepareClock(){
+        if(mtuAttempted||wideFailed)return;
+        mtuAttempted=true;
+        try{mtuPending=link.requestMtu(CLOCK_BYTES+3);}
+        catch(RuntimeException unavailable){mtuPending=false;}
+        if(mtuPending)ui.postDelayed(mtuTimeout,1500);
+    }
     private boolean writing;
     private int sent;
     private PowerManager.WakeLock cpu,clockLock;
     private long renewAt;
     private final Runnable clockTick=this::update;
     private void tickAfter(long delay){tickAfter(delay,false);}
-    private void tickAfter(long delay,boolean transientText){
+    private void tickAfter(long delay,boolean keepAwake){
         ui.removeCallbacks(clockTick);
         if(delay<=0){
             if(clockLock.isHeld())clockLock.release();
             return;
         }
-        // Short messages need a bounded lease even on battery. Long scheduled
+        // Messages and active countdowns need a bounded lease even on battery. Long scheduled
         // text uses the same charging policy as the clock and a system alarm.
         long now=SystemClock.elapsedRealtime();
-        if(transientText){
+        if(keepAwake){
             clockLock.acquire(delay+2000);
             renewAt=0;
         }else if(now>=renewAt||!clockLock.isHeld()){
@@ -88,7 +147,10 @@ final class PanelLink {
     private String timeoutReason="Délai dépassé";
     private final Runnable connect=this::open, timeout=()->{
         // A visible peripheral can stall even before Android reports CONNECTED.
-        if(seen&&!ready&&!identifying)recovery.failedIdentification();
+        if(!ready&&!identifying){
+            recoverMissingCallback();
+            if(identifying)return;
+        }
         fail(timeoutReason);
     };
     private void later(long delay){
@@ -125,7 +187,7 @@ final class PanelLink {
                         seen=true;
                         Log.i(TAG,"Bandeau mémorisé détecté");
                         stopProbe();
-                        connectSaved();
+                        connectSaved(result.getDevice());
                     });
                 }
                 @Override public void onScanFailed(int code){
@@ -134,7 +196,7 @@ final class PanelLink {
             };
             status="Recherche…";
             scanner.startScan(Collections.singletonList(new ScanFilter.Builder().setDeviceAddress(address).build()),
-                    new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),probe);
+                    new ScanSettings.Builder().setScanMode(prolonged?ScanSettings.SCAN_MODE_BALANCED:ScanSettings.SCAN_MODE_LOW_LATENCY).build(),probe);
             ui.postDelayed(probeTimeout,5000);
             return true;
         }catch(RuntimeException unavailable){stopProbe();return false;}
@@ -146,23 +208,39 @@ final class PanelLink {
         if(old!=null&&scanner!=null)try{scanner.stopScan(old);}catch(RuntimeException ignored){}
         scanner=null;
     }
-    private void connectSaved(){
+    private void connectSaved(){connectSaved(null);}
+    private void connectSaved(BluetoothDevice scanned){
         if(!active||link!=null||probe!=null)return;
         status="Connexion…";
         try{
-            boolean background=recovery.take();
-            if(background)Log.i(TAG,"Reprise automatique Android après identification bloquée");
-            link=adapter.getRemoteDevice(address).connectGatt(owner,background,callback,BluetoothDevice.TRANSPORT_LE);
-            if(link==null)fail("Connexion impossible");
-            else deadline(background?LinkPolicy.AUTO_CONNECT_MS:LinkPolicy.connectionTimeout(retries));
+            backgroundAttempt=recovery.take();
+            // After a failed background attempt, give the freshly scanned
+            // device one direct attempt with Android's own transport selection.
+            boolean extended=retryWithAutoTransport&&!backgroundAttempt&&scanned!=null;
+            if(extended)retryWithAutoTransport=false;
+            if(backgroundAttempt)Log.i(TAG,"Reprise automatique Android après identification bloquée");
+            if(extended)Log.i(TAG,"Reprise sur détection · transport automatique");
+            BluetoothDevice device=scanned!=null?scanned:adapter.getRemoteDevice(address);
+            link=device.connectGatt(owner,backgroundAttempt,callback,
+                    extended?BluetoothDevice.TRANSPORT_AUTO:BluetoothDevice.TRANSPORT_LE);
+            if(link==null){fail("Connexion impossible");return;}
+            int limit=backgroundAttempt?LinkPolicy.AUTO_CONNECT_MS:
+                    extended?LinkPolicy.EXTENDED_CONNECT_MS:LinkPolicy.connectionTimeout(retries);
+            deadline(limit,"Connexion sans réponse");
+            ui.postDelayed(checkConnection,LinkPolicy.CHECK_CONNECTION_MS);
         }catch(RuntimeException e){fail("Bluetooth indisponible");}
     }
-    private void fail(String why){
-        boolean stalled=identifying;
-        if(stalled)recovery.failedIdentification();
-        close(stalled);
+    private void fail(String why){fail(why,false);}
+    private void fail(String why,boolean disconnected){
+        watch();
+        health.failure(ready?(disconnected?PanelHealth.LOST:PanelHealth.WRITE):
+                identifying?PanelHealth.IDENTIFY:PanelHealth.CONNECT);
+        if(identifying||(!ready&&seen))recovery.failedIdentification();
+        if(backgroundAttempt&&!ready)retryWithAutoTransport=true;
+        close(!disconnected,disconnected);
         if(!active)return;
         int seconds=LinkPolicy.retrySeconds(retries++);
+        if(prolonged&&!owner.getSystemService(BatteryManager.class).isCharging())seconds=Math.max(seconds,30);
         if(recovery.pending()){
             seconds=Math.max(seconds,LinkPolicy.RECOVERY_PAUSE_SECONDS);
             Log.w(TAG,"Identification bloquée · Reprise ciblée du panneau");
@@ -177,12 +255,13 @@ final class PanelLink {
         retiring=null;
         if(old!=null)try{old.close();}catch(RuntimeException ignored){}
     }
-    private void close(){close(false);}
-    private void close(boolean waitForDisconnect){
+    private void close(){close(false,false);}
+    private void close(boolean waitForDisconnect,boolean disconnected){
         releaseRetiring();
         stopProbe();
         tickAfter(0);
-        identifying=discovering=seen=false;
+        ui.removeCallbacks(checkConnection);
+        identifying=discovering=seen=backgroundAttempt=false;
         ui.removeCallbacks(timeout);ui.removeCallbacks(connect);
         ui.removeCallbacks(endDemo);
         demoUntil=0;
@@ -190,11 +269,14 @@ final class PanelLink {
         BluetoothGatt old=link;
         link=null;tx=null;ready=false;frame=response=lastText=null;writing=false;
         light=on=-1;rendered=null;raster=null;
+        if(wideWrite||mtuPending)wideFailed=true;
+        ui.removeCallbacks(mtuTimeout);
+        mtuPending=mtuAttempted=wideClock=wideWrite=false;
         profile=null;wire=null;packets.clear();payloadSize=20;
         if(cpu.isHeld())cpu.release();
         if(old!=null){
             retiring=old;
-            try{old.disconnect();}catch(RuntimeException ignored){waitForDisconnect=false;}
+            if(!disconnected)try{old.disconnect();}catch(RuntimeException ignored){waitForDisconnect=false;}
             if(waitForDisconnect)ui.postDelayed(releaseOld,LinkPolicy.DISCONNECT_GRACE_MS);
             else releaseRetiring();
         }
@@ -202,25 +284,27 @@ final class PanelLink {
     private void post(BluetoothGatt g,Runnable action){
         ui.post(()->{if(g==link && active)try{action.run();}catch(RuntimeException ex){fail("Erreur Bluetooth");}});
     }
+    private void identify(BluetoothGatt g){
+        if(identifying||ready)return;
+        ui.removeCallbacks(checkConnection);
+        identifying=true;
+        status="Identification du panneau…";
+        Log.i(TAG,"Liaison établie, identification du panneau");
+        int limit=LinkPolicy.discoveryTimeout(retries);
+        deadline(limit,"Identification incomplète");
+        if(owner.getSystemService(BatteryManager.class).isCharging())cpu.acquire(limit+2000);
+        ui.postDelayed(()->post(g,()->{
+            discovering=true;
+            if(!g.discoverServices())fail("Services indisponibles");
+        }),LinkPolicy.discoveryDelay(retries));
+    }
     private final BluetoothGattCallback callback=new BluetoothGattCallback(){
         public void onConnectionStateChange(BluetoothGatt g,int code,int state){
             if(state==BluetoothProfile.STATE_DISCONNECTED)
                 ui.post(()->{if(g==retiring)releaseRetiring();});
             post(g,()->{
-                if(code!=0||state==BluetoothProfile.STATE_DISCONNECTED){fail("Liaison interrompue ("+code+")");return;}
-                if(state==BluetoothProfile.STATE_CONNECTED&&!identifying&&!ready){
-                    identifying=true;
-                    status="Identification du panneau…";
-                    Log.i(TAG,"Liaison établie, identification du panneau");
-                    int limit=LinkPolicy.discoveryTimeout(retries);
-                    if(owner.getSystemService(BatteryManager.class).isCharging())cpu.acquire(limit+2000);
-                    deadline(limit,"Identification incomplète");
-                    ui.postDelayed(()->post(g,()->{
-                        discovering=true;
-                        if(!g.discoverServices())fail("Services indisponibles");
-                    }),
-                        LinkPolicy.discoveryDelay(retries));
-                }
+                if(code!=0||state==BluetoothProfile.STATE_DISCONNECTED){fail("Liaison interrompue ("+code+")",state==BluetoothProfile.STATE_DISCONNECTED);return;}
+                if(state==BluetoothProfile.STATE_CONNECTED)identify(g);
             });
         }
         public void onServicesDiscovered(BluetoothGatt g,int code){
@@ -268,6 +352,18 @@ final class PanelLink {
         }
         public void onMtuChanged(BluetoothGatt g,int mtu,int code){
             post(g,()->{
+                if(profile==PanelProfile.DEFAULT&&ready){
+                    if(!mtuPending){
+                        if(code==0&&mtu<CLOCK_BYTES+3)wideClock=false;
+                        return;
+                    }
+                    ui.removeCallbacks(mtuTimeout);
+                    mtuPending=false;
+                    wideClock=code==0&&mtu>=CLOCK_BYTES+3;
+                    Log.i(TAG,(renderedTimer?"Minuteur":"Horloge de nuit")+(wideClock?" · écriture unique":" · écriture standard"));
+                    update();
+                    return;
+                }
                 if(profile==null||!profile.cool()||ready)return;
                 if(code!=0){fail("MTU Bluetooth");return;}
                 payloadSize=mtu-3;
@@ -301,6 +397,7 @@ final class PanelLink {
     private void identified(){
         identifying=false;
         recovery.reset();
+        backgroundAttempt=retryWithAutoTransport=false;
         ready=true;retries=0;
         if(cpu.isHeld())cpu.release();
     }
@@ -317,11 +414,14 @@ final class PanelLink {
         if(frame[2]==4)light=frame[4]&255;
         else if(frame[2]==7)on=frame[4];
         else lastText=frame;
+        health.received(false,frame[2]);
+        if(health.since>=0)restored();
         wire=frame=null;
         if(cpu.isHeld())cpu.release();
         update();
     }
     private void unsupported(String reason){
+        health.failure(PanelHealth.UNSUPPORTED);
         owner.unsupported(address,"Panneau incompatible · "+reason);
     }
     private void send(byte[] data){
@@ -335,12 +435,13 @@ final class PanelLink {
         wire=packets.remove();
         long limit=LinkPolicy.writeTimeout(profile==PanelProfile.DEFAULT,data.length);
         cpu.acquire(limit+2000);
+        health.sent();
         frame=data;sent=0;response=null;
         deadline(limit);
         chunk();
     }
     private void chunk(){
-        int end=Math.min(sent+payloadSize,wire.length);
+        int end=Math.min(sent+(wideWrite?CLOCK_BYTES:payloadSize),wire.length);
         boolean fast=(profile==null||!profile.cool())&&(tx.getProperties()&BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)!=0;
         tx.setWriteType(fast?BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE:BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
         tx.setValue(Arrays.copyOfRange(wire,sent,end));
@@ -368,104 +469,168 @@ final class PanelLink {
                 Log.i(TAG,"Diviseur RVB confirmé "+confirmedDivisor);
             }
             lastText=frame;
-            if(rendered==null || !rendered.matches("[0-9]{2}:[0-9]{2}:[0-9]{2}") || rendered.endsWith(":00"))
+            if(rendered==null || !TIME_SECONDS.matcher(rendered).matches() || rendered.endsWith(":00"))
                 Log.i(TAG,"Texte confirmé · "+frame.length+" octets");
         }
+        boolean checking=health.test==PanelHealth.IN_FLIGHT;
+        health.received(true,cmd);
+        if(health.since>=0)restored();
+        if(checking)
+            Log.i(TAG,"Diagnostic · réponse du panneau en "+health.testMs+" ms");
+        boolean clock=cmd==0&&fastTimeFrame(frame);
+        wideWrite=false;
         wire=frame=response=null;
         if(cpu.isHeld())cpu.release();
+        if(clock&&on==1)prepareClock();
         update();
     }
     private static Calendar now(){return Calendar.getInstance(TimeZone.getDefault());}
     private final Runnable endDemo=()->{demoUntil=0;update();};
+    int scrollSeconds(){
+        return (int)Math.max(0,(demoUntil-SystemClock.elapsedRealtime()+999)/1000);
+    }
+    boolean canDisplayTest(){return ready&&canTest();}
     void test(){
-        if(!ready||!canTest())return;
+        if(demoUntil!=0){
+            demoUntil=0;ui.removeCallbacks(endDemo);update();return;
+        }
+        if(!canDisplayTest())return;
         cancelNightTest();
         demoUntil=SystemClock.elapsedRealtime()+12000;
         ui.removeCallbacks(endDemo);ui.postDelayed(endDemo,12000);update();
     }
     private volatile long nightUntil;
-    private final Runnable endNight=()->{nightUntil=0;update();};
+    private boolean compareNight;
+    private String heldClock;
+    private final Runnable endNight=()->{cancelNightTest();update();};
     private void cancelNightTest(){
         nightUntil=0;
+        compareNight=false;heldClock=null;
         ui.removeCallbacks(endNight);
     }
     int nightTestSeconds(){
         return (int)Math.max(0,(nightUntil-SystemClock.elapsedRealtime()+999)/1000);
     }
-    void nightTest(boolean start){
+    void nightTest(boolean start,boolean compare){
         cancelNightTest();
         if(start&&ready&&canTest()){
             demoUntil=0;
             ui.removeCallbacks(endDemo);
-            nightUntil=SystemClock.elapsedRealtime()+30000;
-            ui.postDelayed(endNight,30000);
+            compareNight=compare&&Direct.seconds(scope);
+            int duration=compareNight?45000:30000;
+            nightUntil=SystemClock.elapsedRealtime()+duration;
+            ui.postDelayed(endNight,duration);
         }
         update();
     }
-    private boolean canTest(){return Routine.powered(scope)&&("Maison".equals(scope.alerts.mode)||"Horloge".equals(scope.alerts.mode))&&scope.alerts.visible(scope)==null;}
+    private boolean daytimeClock(){
+        String mode=scope.alerts.mode;
+        return Routine.powered(scope)&&("Maison".equals(mode)||"Horloge".equals(mode)
+                ||(Direct.MODE.equals(mode)&&Direct.showingClock(scope)));
+    }
+    private boolean canTest(){return daytimeClock()&&scope.alerts.visible(scope)==null;}
+    private boolean fastTimeFrame(byte[] data){
+        if(profile!=PanelProfile.DEFAULT||data.length!=CLOCK_BYTES||rendered==null)return false;
+        if(renderedTimer)return rendered.matches("[0-9]{2}:[0-9]{2}(:[0-9]{2})?");
+        return renderedDivisor==32&&TIME_SECONDS.matcher(rendered).matches();
+    }
     private String rendered;
     private int renderedColor,renderedSpeed;
     private byte[] raster;
+    String displayState(){
+        if(on==0)return "sleep";
+        if(on!=1||health.since<0)return "waiting";
+        return profile.experimentalDriver()?"transport":"ok";
+    }
+    void checkPanel(){
+        if(!active||!ready||link==null)return;
+        health.request();
+        update();
+    }
     void update(){
-        if(!active||!ready||link==null||frame!=null)return;
+        if(!active||!ready||link==null||frame!=null||mtuPending)return;
         long end=Direct.MODE.equals(scope.alerts.mode)?0:scope.schedule.refreshBoundary(scope);
         String mode=scope.alerts.mode;
-        if(!canTest()){
-            demoUntil=0;
-            if(nightUntil!=0)cancelNightTest();
-        }
+        boolean live=Direct.MODE.equals(mode);
+        if(demoUntil!=0&&!canTest())demoUntil=0;
+        // An incoming alert must never switch a dim preview to daytime brightness.
+        if(nightUntil!=0&&!daytimeClock())cancelNightTest();
         if(!Routine.powered(scope)||"Cours".equals(mode)||"Éteint".equals(mode)||"Arrêt manuel".equals(mode)){
+            health.unavailable();
             tickAfter(0);
             rendered=null;raster=lastText=null;
             if(on!=0)send(PixelFrame.power(false));
             return;
         }
         boolean night="Nuit".equals(mode)||"Heure seule".equals(mode);
-        boolean dim=NightLight.dim(mode)||nightTestSeconds()>0;
+        int preview=nightTestSeconds();
+        boolean dim=NightLight.dim(mode)||preview>0;
         double requested=dim?Panel.nightLevel(settings):settings.getInt("day",15);
         int level=Math.max(1,(int)requested);
         if(light!=level){send(PixelFrame.light(level));return;}
-        if(Direct.MODE.equals(mode)){
+        // Serialize the check with normal writes. Reassert the current level
+        // without turning the panel on, replacing its content or changing mode.
+        if(health.test==PanelHealth.QUEUED&&on==1){
+            health.test=PanelHealth.IN_FLIGHT;
+            send(PixelFrame.light(level));return;
+        }
+        // Both modes use the same timed preview. A live tool cancels it above.
+        if(live&&preview==0&&demoUntil==0){
             Direct.Frame f=Direct.frame(scope);
-            tickAfter(f.delay,"message".equals(f.tool));
-            output(f.text,"art".equals(f.tool),1);
+            tickAfter(f.delay,"message".equals(f.tool)||"timer".equals(f.tool));
+            output(f.text,"art".equals(f.tool),1,"clock".equals(f.tool),f.timerColor);
             return;
         }
-        String message=scope.schedule.panelText(mode);
+        String message=live?"":scope.schedule.panelText(mode);
         AlertPriority.Alert alert=scope.alerts.visible(scope);
-        long wait=DisplayWindow.remaining(end,System.currentTimeMillis());
+        long wait=live?60000:DisplayWindow.remaining(end,System.currentTimeMillis());
         boolean brief=DisplayWindow.reminder(mode);
-        if(!night&&alert!=null){
+        if(!night&&preview==0&&alert!=null){
             message=alert.text;
             brief=true;
             wait=Math.min(wait,scope.alerts.remaining());
         }
         long demoLeft=demoUntil-SystemClock.elapsedRealtime();
-        if(canTest()&&demoLeft>0){
-            message="Pixel Studio  •  "+Strings.tr("Ciel dégagé")+"  •  18 °C";
+        if(demoLeft>0&&canTest()){
+            StringBuilder sample=new StringBuilder("Pixel Studio  •  0123456789");
+            while(sample.length()*6<profile.width+32)sample.append("  •  Pixel Studio");
+            message=sample.toString();
             wait=Math.min(wait,demoLeft);
             brief=true;
         }
-        if(message.isEmpty()){
+        boolean isClock=message.isEmpty();
+        if(isClock){
             Calendar n=now();
             boolean seconds=Direct.seconds(scope);
             tickAfter(Math.min(wait,LiveSession.clockDelay(seconds,n.getTimeInMillis())));
-            message=String.format(Locale.ROOT,seconds?"%02d:%02d:%02d":"%02d:%02d",
-                n.get(Calendar.HOUR_OF_DAY),n.get(Calendar.MINUTE),n.get(Calendar.SECOND));
+            message=Direct.clockText(n,seconds,settings.getInt("twelve",0)==1);
+            if(compareNight&&seconds&&preview<=30&&preview>15){
+                if(heldClock==null)heldClock=message;
+                message=heldClock;
+            }
         }else tickAfter(wait,brief);
-        output(message,false,NightLight.divisor(requested));
+        output(message,false,NightLight.divisor(requested),isClock,-1);
     }
     private boolean wasArt;
     private int renderedDivisor,confirmedDivisor;
-    private void output(String message,boolean art,int divisor){
-        int color=NightLight.rgb(settings.getInt("color",0x82dfff),divisor), speed=settings.getInt("speed",40);
+    private int renderedFace;
+    private boolean renderedTimer;
+    private void output(String message,boolean art,int divisor,boolean clock,int timerColor){
+        boolean timer=timerColor>=0;
+        int face=clock?settings.getInt("face",0):0;
+        int tint=clock?settings.getInt("clockTint",0):0;
+        int color=timer?timerColor:NightLight.rgb(tint==0?settings.getInt("color",0x82dfff):tint,divisor), speed=settings.getInt("speed",40);
         renderedDivisor=divisor;
-        if(art!=wasArt||!message.equals(rendered)||color!=renderedColor||speed!=renderedSpeed){
-            raster=art?LiveSession.art(message,color,speed,profile):font.message(message,color,speed,profile);
+        if(face!=renderedFace||timer!=renderedTimer||art!=wasArt||!message.equals(rendered)||color!=renderedColor||speed!=renderedSpeed){
+            raster=art?LiveSession.art(message,color,speed,profile):font.message(message,color,speed,profile,face,timer);
+            renderedFace=face;renderedTimer=timer;
             wasArt=art;
             rendered=message;renderedColor=color;renderedSpeed=speed;
         }
-        if(!Arrays.equals(lastText,raster)){send(raster);return;}
+        if(!Arrays.equals(lastText,raster)){
+            wideWrite=wideClock&&fastTimeFrame(raster);
+            send(raster);return;
+        }
         if(on!=1)send(PixelFrame.power(true));
     }
 }

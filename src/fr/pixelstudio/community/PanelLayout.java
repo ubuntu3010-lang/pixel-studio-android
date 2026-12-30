@@ -22,7 +22,19 @@ final class PanelLayout {
         int units=s.length()*5-(s.indexOf(':')>=0?4:0);
         return units*scale+(s.length()-1)*gap;
     }
-    private static void run(int[] out,int width,String s,int x,int y,int sx,int sy,int gap){
+    // Heavy, squared strokes stay distinct from the rounded default on
+    // panels that cannot use the 64 x 16 anti-aliased typeface.
+    private static final int[][] PIXEL={
+        {14,27,27,27,27,27,14},{6,14,6,6,6,6,15},{30,3,3,14,24,24,31},
+        {30,3,3,14,3,3,30},{27,27,27,31,3,3,3},{31,24,24,30,3,3,30},
+        {14,24,24,30,27,27,14},{31,3,3,6,12,12,12},{14,27,27,14,27,27,14},{14,27,27,15,3,3,14}
+    };
+    private static final int[][] SEGMENTS={
+        {31,17,17,17,17,17,31},{1,1,1,1,1,1,1},{31,1,1,31,16,16,31},
+        {31,1,1,31,1,1,31},{17,17,17,31,1,1,1},{31,16,16,31,1,1,31},
+        {31,16,16,31,17,17,31},{31,1,1,1,1,1,1},{31,17,17,31,17,17,31},{31,17,17,31,1,1,31}
+    };
+    private static void run(int[] out,int width,String s,int x,int y,int sx,int sy,int gap,int face){
         for(int i=0;i<s.length();i++){
             char ch=s.charAt(i);
             if(ch==':'){
@@ -30,7 +42,7 @@ final class PanelLayout {
                 rect(out,width,x,y+5*sy,sx,sy);
                 x+=sx+gap;
             }else{
-                int[] glyph=SMALL[ch-'0'];
+                int[] glyph=(face==2?SEGMENTS:face==1?PIXEL:SMALL)[ch-'0'];
                 for(int r=0;r<7;r++)for(int c=0;c<5;c++)
                     if((glyph[r]&(16>>c))!=0)rect(out,width,x+c*sx,y+r*sy,sx,sy);
                 x+=5*sx+gap;
@@ -38,15 +50,20 @@ final class PanelLayout {
         }
     }
     static byte[] clock(String time,int color,int speed,PanelProfile p){
+        return clock(time,color,speed,p,0,false);
+    }
+    static byte[] clock(String time,int color,int speed,PanelProfile p,int face,boolean timer){
         int w=p.width,h=p.rows;
         boolean seconds=time.length()==8;
         if(h==16&&w<48&&seconds)
-            return PixelFrame.nativeRaster(LedFont.narrowClock(w,time),w,color,speed,p);
+            return PixelFrame.nativeRaster(LedFont.narrowClock(w,time,face),w,color,speed,p);
         String main=time.substring(0,5),tail=seconds?time.substring(5):"";
         int[] out=new int[w*h];
         // Stack seconds below the main figures when height is cheaper than width.
         boolean stack=h==32&&seconds&&w<=64;
-        int size=h/7,small,gap,used;
+        // Reserve space around countdowns. The clock still uses the full height.
+        int heightScale=timer?h/16:h/7;
+        int size=heightScale,small,gap,used;
         do{
             small=Math.max(1,size-1);
             gap=size;
@@ -55,20 +72,20 @@ final class PanelLayout {
             if(used<=w-2)break;
             size--;
         }while(size>0);
-        int tall=Math.min(h/7,size+1);
+        int tall=Math.min(heightScale,size+1);
         if(stack)tall=2;
         if(size==1&&h==16&&seconds)tall=1;
         int extra=Math.min(size*2,(w-used-2)/6);
         gap+=extra;
         used+=extra*4;
         int x=(w-used)/2,y=stack?3:(h-7*tall)/2;
-        run(out,w,main,x,y,size,tall,gap);
+        run(out,w,main,x,y,size,tall,gap,face);
         if(stack){
             int sw=runWidth(tail,1,2);
-            run(out,w,tail,(w-sw)/2,21,1,1,2);
+            run(out,w,tail,(w-sw)/2,21,1,1,2,face);
         }else if(seconds){
             int tw=runWidth(tail,small,small);
-            run(out,w,tail,x+used-tw,y+7*(tall-small),small,small,small);
+            run(out,w,tail,x+used-tw,y+7*(tall-small),small,small,small,face);
         }
         return PixelFrame.nativeRaster(out,w,color,speed,p);
     }
@@ -87,7 +104,7 @@ final class PanelLayout {
         for(int side=0;side<2;side++){
             int x=(half-runWidth(sides[side],size,size))/2;
             if(side==1)x+=half+dash;
-            run(out,w,sides[side],x,y,size,tall,size);
+            run(out,w,sides[side],x,y,size,tall,size,0);
         }
         return PixelFrame.nativeRaster(out,w,color,speed,p);
     }

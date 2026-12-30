@@ -35,12 +35,13 @@ final class Alerts {
         main(()->{clearPending();clearShown();});
     }
     private boolean silent(Context c){
-        return PanelScope.of(c).retired||mode.isEmpty()||Direct.MODE.equals(mode)||"Nuit".equals(mode)||"Éteint".equals(mode)
+        return PanelScope.of(c).retired||mode.isEmpty()||"Nuit".equals(mode)||"Éteint".equals(mode)
             ||"Heure seule".equals(mode)||"Arrêt manuel".equals(mode)||!Routine.powered(c)
+            ||(Direct.MODE.equals(mode)&&Direct.alertWindow(c,SystemClock.elapsedRealtime())==0)
             ||("Coucher".equals(mode)&&Routine.bedtimeNight(c));
     }
     private boolean allowed(Context c,String rank){
-        return !silent(c)&&AlertPriority.wins(order(c),mode,rank);
+        return !silent(c)&&(Direct.MODE.equals(mode)||AlertPriority.wins(order(c),mode,rank));
     }
     boolean eligible(Context c,String rank){
         return allowed(c,rank)||(!silent(c)&&AlertPriority.protectedMode(mode)&&deferEnabled(c));
@@ -55,15 +56,18 @@ final class Alerts {
         return a!=null&&SystemClock.elapsedRealtime()<shownUntil&&allowed(c,a.rank)&&AppFilters.enabled(c,a.app)?a:null;
     }
     void changeMode(Context c,String next){
+        boolean switched=Direct.MODE.equals(mode)!=Direct.MODE.equals(next);
         mode=next;
         main(()->{
+            // Never replay a deferred morning notification when switching to Live.
+            if(switched){clearPending();clearShown();return;}
             if(silent(c)){clearPending();clearShown();return;}
             if(shown!=null&&!allowed(c,shown.rank))clearShown();
             AlertPriority.Alert a=pending.peek();
             if(a==null)return;
             boolean display=allowed(c,a.rank)&&!outranked(c,a);
             if(pending.transition(mode,display,SystemClock.elapsedRealtime())!=null
-                    &&deferEnabled(c)&&AppFilters.enabled(c,a.app))show(a);
+                    &&deferEnabled(c)&&AppFilters.enabled(c,a.app))show(c,a);
         });
     }
     void filtersChanged(Context c){
@@ -75,17 +79,19 @@ final class Alerts {
     }
     void post(Context c,AlertPriority.Alert a){
         if(a.text.isEmpty()||!eligible(c,a.rank)||!AppFilters.enabled(c,a.app)||outranked(c,a))return;
-        if(allowed(c,a.rank)){show(a);return;}
+        if(allowed(c,a.rank)){show(c,a);return;}
         clearPending();
         pending.defer(a);
         ui.postDelayed(discard,AlertPriority.MAX_AGE);
     }
-    private void show(AlertPriority.Alert a){
+    private void show(Context c,AlertPriority.Alert a){
         clearPending();
         long now=SystemClock.elapsedRealtime();
+        long window=Direct.MODE.equals(mode)?Direct.alertWindow(c,now):DisplayWindow.BRIEF_MS;
+        if(window==0)return;
         // Repeated updates of the same notification cannot extend its deadline.
         if(shown==null||!shown.matches(a.android,a.key)||!shown.app.equals(a.app))
-            shownUntil=now+DisplayWindow.BRIEF_MS;
+            shownUntil=now+window;
         shown=a;
         ui.removeCallbacks(hide);
         ui.postDelayed(hide,Math.max(0,shownUntil-now));

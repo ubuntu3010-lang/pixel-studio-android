@@ -5,14 +5,12 @@ import android.bluetooth.*;
 import android.content.*;
 import android.os.*;
 import java.io.*;
-import java.util.UUID;
 import java.util.concurrent.*;
 import org.json.JSONArray;
 
 // One explicitly selected, bonded Android peer. Receiving never needs local
 // notification access. This opt-in configuration is excluded from backups.
 public final class AndroidLink extends Service {
-    private static final UUID ID=UUID.fromString("6e1d78f5-73d2-48b4-9eef-fb62f41b4c97");
     private static final String CHANNEL="androidLink";
     private static volatile AndroidLink live;
     private static SharedPreferences prefs(Context c){return c.getApplicationContext().getSharedPreferences("androidAlerts",0);}
@@ -21,8 +19,11 @@ public final class AndroidLink extends Service {
     // The sending phone has one peer. Switching the open panel must never
     // change the fields or apps that were consented to when linking it.
     static PanelScope sender(Context c){
+        // The sender explicitly opted into this relay. Only the receiving panel
+        // decides whether to display the alert in its current mode.
+        if(sending(c)==0)return null;
         int slot=prefs(c).getInt("shareSlot",0);
-        for(PanelScope p:PanelScope.all(c))if(p.id==slot&&!Direct.active(p))return p;
+        for(PanelScope p:PanelScope.all(c))if(p.id==slot)return p;
         return null;
     }
     private static BluetoothDevice bonded(String address){
@@ -57,26 +58,40 @@ public final class AndroidLink extends Service {
     static String state(Context c){
         SharedPreferences p=prefs(c);
         AndroidLink link=live;
+        boolean connected=link!=null&&link.ready&&link.current();
+        int flags=connected?link.peerFlags:p.getInt("share",0);
         return new JSONArray().put(role(c)).put(p.getString("label",""))
-            .put(link!=null&&link.ready).put(p.getInt("share",0)).toString();
+            .put(connected).put(flags).put(paused(c)).toString();
     }
-    static synchronized boolean configure(Context c,int next,String address,int flags){
-        if(next==0){
-            if(role(c)==0)return true;
-            if(!prefs(c).edit().remove("role").remove("peer").remove("label").remove("share").remove("shareSlot").commit())return false;
+    private static boolean paused(Context c){return prefs(c).getBoolean("paused",false);}
+    static synchronized boolean pause(Context c,boolean value){
+        if(role(c)!=1||(!value&&!Platform.allowed(c,"connect")))return false;
+        if(!prefs(c).edit().putBoolean("paused",value).commit())return false;
+        if(value){
+            AndroidLink link=live;
+            if(link!=null)link.running=false;
             c.stopService(new Intent(c,AndroidLink.class));
             Alerts.remove(c,true,null);
-            return true;
-        }
-        if(!Platform.allowed(c,"connect")||live!=null||role(c)!=0||AndroidNotifications.any(c)||next<1||next>2||flags<1||flags>3)return false;
-        if(next==2&&AndroidNotifications.access(c)==0)return false;
+        }else resume(c);
+        return true;
+    }
+    static synchronized boolean forget(Context c){
+        if(role(c)==0)return true;
+        if(!prefs(c).edit().remove("role").remove("peer").remove("label").remove("share")
+                .remove("shareSlot").remove("paused").commit())return false;
+        c.stopService(new Intent(c,AndroidLink.class));
+        Alerts.remove(c,true,null);
+        return true;
+    }
+    static synchronized boolean link(Context c,String address,int flags){
+        if(!Platform.allowed(c,"connect")||live!=null||role(c)!=0||AndroidNotifications.any(c)||flags<1||flags>3)return false;
         try{
             BluetoothDevice d=bonded(address);
             if(!candidate(c,d))return false;
             String name=AndroidAlert.clean(d.getName());
-            if(!prefs(c).edit().putInt("role",next).putString("peer",address)
+            if(!prefs(c).edit().putInt("role",1).remove("paused").putString("peer",address)
                     .putString("label",name.isEmpty()?"Android":name).putInt("share",flags)
-                    .putInt("shareSlot",PanelScope.of(c).id).commit())return false;
+                    .commit())return false;
             resume(c);
             return true;
         }catch(RuntimeException failure){
@@ -85,12 +100,14 @@ public final class AndroidLink extends Service {
         }
     }
     static void resume(Context c){
-        if(role(c)==0||live!=null)return;
+        if(role(c)==0||paused(c))return;
+        AndroidLink link=live;
+        if(link!=null&&link.running&&!link.closed)return;
         Intent intent=new Intent(c,AndroidLink.class);
         Platform.launch(c,intent,"connect");
     }
     private final Handler ui=new Handler(Looper.getMainLooper());
-    private volatile boolean closed,ready;
+    private volatile boolean closed,ready,running;
     private volatile BluetoothServerSocket listener;
     private volatile BluetoothSocket socket;
     private Thread worker;
@@ -102,23 +119,23 @@ public final class AndroidLink extends Service {
     @Override public int onStartCommand(Intent intent,int options,int startId){
         if(worker!=null)return START_STICKY;
         direction=role(this);
-        if(direction==0){stopSelf();return START_NOT_STICKY;}
+        if(direction==0||paused(this)){stopSelf();return START_NOT_STICKY;}
         address=prefs(this).getString("peer","");
         flags=prefs(this).getInt("share",0);
         Strings.init(this);
         Notification.Builder b=Platform.notice(this,CHANNEL,"Pixel Studio · Android");
         if(!Platform.foreground(this,46,b.setSmallIcon(android.R.drawable.stat_notify_chat)
             .setContentTitle("Pixel Studio · Android")
-            .setContentText(Strings.tr(direction==1?"Recevoir ici":"Envoyer d’ici"))
+            .setContentText(Strings.tr(direction==1?"Notifications":"Partage actif"))
             .setContentIntent(PendingIntent.getActivity(this,46,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE))
             .setVisibility(Notification.VISIBILITY_SECRET).setOngoing(true).build(),"connect"))return START_NOT_STICKY;
-        live=this;
+        running=true;live=this;
         worker=new Thread(this::runLink,"PixelAndroidLink");
         worker.start();
         return START_STICKY;
     }
     private boolean current(){
-        return !closed&&live==this&&direction==role(this)&&address.equals(prefs(this).getString("peer",""));
+        return running&&!closed&&live==this&&!paused(this)&&direction==role(this)&&address.equals(prefs(this).getString("peer",""));
     }
     private static void close(Closeable c){if(c!=null)try{c.close();}catch(IOException ignored){}}
     private void runLink(){
@@ -128,12 +145,12 @@ public final class AndroidLink extends Service {
                 BluetoothDevice peer=bonded(address);
                 if(peer==null)throw new IOException();
                 if(direction==1){
-                    listener=BluetoothAdapter.getDefaultAdapter().listenUsingRfcommWithServiceRecord("Pixel Studio",ID);
+                    listener=BluetoothAdapter.getDefaultAdapter().listenUsingRfcommWithServiceRecord("Pixel Studio",RelayEvent.SERVICE);
                     if(!current())return;
                     socket=listener.accept();
                     close(listener);listener=null;
                 }else{
-                    socket=peer.createRfcommSocketToServiceRecord(ID);
+                    socket=peer.createRfcommSocketToServiceRecord(RelayEvent.SERVICE);
                     if(!current())return;
                     socket.connect();
                 }

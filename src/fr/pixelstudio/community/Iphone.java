@@ -26,6 +26,13 @@ public final class Iphone extends Service implements Ancs.Sink {
     private Ancs parser=new Ancs(this);
     private boolean closed,writing,ready;
     private byte[] waiting;
+    static String diagnosticState(Context c){
+        Iphone service=active;
+        if(service!=null&&running&&!service.closed)return service.ready?"ok":confirm?"confirm":"waiting";
+        SharedPreferences saved=prefs(c);
+        if(!saved.getBoolean("auto",false))return saved.contains("peer")?"paused":"unused";
+        return Platform.allowed(c,"iphone")?"idle":"denied";
+    }
     static void discardDetails(){
         Iphone i=active;
         if(i!=null)i.parser.discardDetails();
@@ -74,9 +81,31 @@ public final class Iphone extends Service implements Ancs.Sink {
     @Override public IBinder onBind(Intent i){return null;}
     static SharedPreferences prefs(Context c){return c.getApplicationContext().getSharedPreferences("iphone",0);}
     static void resume(Context c){
-        if(PanelScope.hasProgram(c)&&!running && prefs(c).getBoolean("auto",false))
+        if(!running && prefs(c).getBoolean("auto",false))
             Platform.launch(c,new Intent(c,Iphone.class).setAction("resume"),"iphone");
     }
+    // A previous OS bond can survive the loss of the app's local pairing.
+    // Offer manual recovery only for a single, already bonded BLE iPhone.
+    // Android may also have a separate Classic record for the same phone.
+    static BluetoothDevice bondedPhone(Context c){
+        if(!Platform.allowed(c,"connect")||prefs(c).contains("peer"))return null;
+        try{
+            BluetoothAdapter a=BluetoothAdapter.getDefaultAdapter();
+            if(a==null||!a.isEnabled())return null;
+            BluetoothDevice found=null;
+            for(BluetoothDevice d:a.getBondedDevices()){
+                int type=d.getType();
+                if(type!=BluetoothDevice.DEVICE_TYPE_LE&&type!=BluetoothDevice.DEVICE_TYPE_DUAL)continue;
+                String name=d.getName();
+                if(name==null||!name.toLowerCase(Locale.ROOT).contains("iphone")
+                        ||d.getBondState()!=BluetoothDevice.BOND_BONDED||LedService.isPanel(c,d.getAddress()))continue;
+                if(found!=null)return null;
+                found=d;
+            }
+            return found;
+        }catch(SecurityException unavailable){return null;}
+    }
+    private BluetoothDevice recovering;
     private boolean automatic, retrying, linked;
     private int attempts;
     private final Runnable restart=()->post(this::advertise);
@@ -145,12 +174,15 @@ public final class Iphone extends Service implements Ancs.Sink {
         }else if(!running){
             running=true;
             active=this;
-            automatic=prefs(this).getBoolean("auto",false);
+            boolean recover=intent!=null&&"recover".equals(intent.getAction());
+            if(recover)recovering=bondedPhone(this);
+            automatic=recovering!=null||prefs(this).getBoolean("auto",false);
             IntentFilter filter=new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
             filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
             Platform.listen(this,bond,filter);
             Routine.scheduleAll(this);
             state("Préparation du Bluetooth…");
+            if(recover&&recovering==null){end("Jumelage indisponible");return START_NOT_STICKY;}
             if(!automatic)timeout(90000);
             startRadios();
         }
@@ -162,7 +194,7 @@ public final class Iphone extends Service implements Ancs.Sink {
         BluetoothAdapter a=manager.getAdapter();
         if(a==null || !a.isEnabled()){end("Active le Bluetooth");return;}
         if(automatic){
-            String address=prefs(this).getString("peer","");
+            String address=recovering!=null?recovering.getAddress():prefs(this).getString("peer","");
             if(!BluetoothAdapter.checkBluetoothAddress(address)){forget("Jumelage manquant");return;}
             peer=a.getRemoteDevice(address);
             if(peer.getBondState()!=BluetoothDevice.BOND_BONDED){end("Jumelage indisponible");return;}
@@ -300,6 +332,7 @@ public final class Iphone extends Service implements Ancs.Sink {
                 ready=true;attempts=0;timeout(0);
                 if(peer.getBondState()==BluetoothDevice.BOND_BONDED){
                     automatic=true;
+                    recovering=null;
                     prefs(Iphone.this).edit().putString("peer",peer.getAddress()).putBoolean("auto",true).apply();
                 }
                 android.util.Log.i("PixelSystem","ANCS subscribed");

@@ -23,13 +23,38 @@ final class Weather {
         return true;
     }
     static String bulletin(Context context) throws Exception {
-        org.json.JSONArray place=new org.json.JSONArray(location(context));
+        String city=location(context),key=Strings.locale().toLanguageTag()+"|"+city;
+        android.content.SharedPreferences cache=context.getSharedPreferences("weatherCache",0);
+        Exception last=null;
+        for(int attempt=0;attempt<2;attempt++){
+            try{
+                String value=fetch(new org.json.JSONArray(city));
+                if(!(context instanceof PanelScope&&((PanelScope)context).retired)&&city.equals(location(context)))cache.edit().putString("key",key).putString("text",value)
+                    .putLong("time",System.currentTimeMillis()).apply();
+                return value;
+            }catch(java.io.IOException|org.json.JSONException failure){
+                last=failure;
+                if(attempt==0)Thread.sleep(1500);
+            }
+        }
+        long now=System.currentTimeMillis(),stamp=cache.getLong("time",0);
+        if(key.equals(cache.getString("key",""))&&usable(stamp,now))
+            return Strings.tr("Dernier relevé")+" · "+cache.getString("text","");
+        throw last;
+    }
+    static boolean usable(long stamp,long now){
+        if(stamp>now||now-stamp>=10800000L)return false;
+        java.util.Calendar a=java.util.Calendar.getInstance(),b=java.util.Calendar.getInstance();
+        a.setTimeInMillis(stamp);b.setTimeInMillis(now);
+        return a.get(java.util.Calendar.DAY_OF_YEAR)==b.get(java.util.Calendar.DAY_OF_YEAR);
+    }
+    private static String fetch(org.json.JSONArray place) throws Exception {
         URL url = new URL("https://api.open-meteo.com/v1/forecast?latitude="+place.getDouble(1)+"&longitude="+place.getDouble(2)
                 + "&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max"
                 + "&timezone=auto&forecast_days=1");
         HttpsURLConnection http = (HttpsURLConnection) url.openConnection();
-        http.setConnectTimeout(8000);
-        http.setReadTimeout(8000);
+        http.setConnectTimeout(6000);
+        http.setReadTimeout(6000);
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(http.getInputStream(), "UTF-8"))) {
             StringBuilder body = new StringBuilder();
             String line;

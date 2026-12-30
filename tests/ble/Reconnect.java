@@ -27,7 +27,10 @@ public class Reconnect {
     }
     static int recoveries;
     static void succeed(int failures){
-        discovery(failures);services();subscribe();
+        discovery(failures);finishDiscovery();
+    }
+    static void finishDiscovery(){
+        services();subscribe();
         BluetoothGatt g=current();
         for(int cmd:new int[]{1,4,0,7}){
             assert g.pending!=null&&g.pending.data[2]==cmd;
@@ -136,7 +139,7 @@ public class Reconnect {
         for(int i=0;i<100;i++){
             if(i%2==0){state(current(),133,0);advance(2000);assert bt.scanner.active!=null;}
             bt.enabled=false;panel.radio(13);panel.radio(10);
-            advance(90000);assert current().closed&&bt.scanner.active==null&&Handler.events.isEmpty();
+            advance(90000);assert current().closed&&bt.scanner.active==null&&Handler.events.size()==1&&Handler.events.peek().when+panel.outage()==Handler.now+PanelLink.LONG_LOSS;
             bt.enabled=true;panel.radio(12);panel.radio(12);advance(1500);succeed(0);
         }
         BluetoothGatt old=current();

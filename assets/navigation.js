@@ -1,4 +1,5 @@
 var paths={
+ pulse:'M2 12h5l3-8 4 16 3-8h5',
  bed:'M3 5v15m18 0v-7q0-3-3-3H9v6M3 16h18M3 9h4v5',
  reminders:'M10 6h10M10 12h10M10 18h10M3 6l1 1 2-3M3 12l1 1 2-3M3 18l1 1 2-3',
  clock:'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',
@@ -45,6 +46,7 @@ function showPage(target,title,save,scroll){
  if(route==='backup'&&target!=='backup')resetBackup();
  if(route==='pairPanel'&&target!=='otherList'&&target!=='confirmPanel'&&target!=='pairPanel')Panel.cancel();
  if(target==='bluetooth'){el('confirmForget').hidden=true;el('forget').hidden=false;}
+ if(route==='health')stopHealth();
  route=target;
  stop();
  el('saved').textContent=el('error').textContent='';
@@ -69,17 +71,21 @@ function showPage(target,title,save,scroll){
  el('title').textContent=title||(livePage?tr('Direct'):el(target).getAttribute('data-title')||tr('Programme'));
  if(target==='preferences'||target==='androidLink'||target==='androidLocal'||target==='androidRemote')androidForm();
  if(['permissions','preferences','panels','androidRemote','pairPanel','phoneLink'].indexOf(target)>=0)updateAccess();
+ if(target==='phoneLink'){previousApple='';refreshApple();}
  if(target==='editor')weekForm();
  if(target==='catalog'||target==='preferences')categoryForm();
  if(target==='preferences'||target==='appFilters'||target==='notifications')refreshFilters();
  if(target==='notifications'||target==='preferences')notificationForm();
  if(target==='bluetooth'||target==='panels'||target==='preferences'||target==='direct'||target==='studio')Panel.status();
  clearInterval(formatTimer);
+ if(target==='health'||target==='healthLog'){Panel.status();Panel.diagnostics(false);}
  if(target==='formats')showFormats();
  if(target==='display')showSettings();
+ if(target==='clockStyle')clockForm();
  render();
  document.querySelector('main').scrollTop=scroll||0;
  if(target==='display')checkSample();
+ if(livePage||target==='studio')restorePreview();
 }
 function setSelected(button,active){
  button.classList.toggle('active',active);
@@ -104,7 +110,8 @@ function openPage(target,title,save){
  showPage(target,title,target==='holidays'?holidaysForm():save);
 }
 function goBack(){
- if(pendingLive){el('keepLive').click();return true;}
+ if(route==='androidRemote'&&pairingAndroid){resetRelay();androidForm();return true;}
+ if(!el('welcome').hidden){el('firstBack').click();return true;}
  if(!stack.length)return false;
  showPage.apply(null,stack.pop());
  return true;
@@ -152,7 +159,7 @@ function systemGrants(){
  return JSON.parse(Planning.systemAccess());
 }
 function updateAccess(){
- var state=systemGrants(),alarm=state.nearby&&!window.direct;
+ var state=systemGrants(),alarm=state.nearby;
  var hint=tr('Autorise les appareils à proximité pour rechercher et connecter un panneau.');
  el('accessScanHelp').textContent=state.nearby?hint:tr('Android exige la localisation pour la recherche Bluetooth.');
  if(state.nearby)el('searchTips').textContent=state.scan?tr('Ferme les autres applications du bandeau.'):hint;
@@ -160,7 +167,7 @@ function updateAccess(){
  el('accessScan').textContent=state.scan?tr('Autorisé'):tr('Désactivé');
  el('accessExact').textContent=state.exact?tr('Autorisé'):tr('Désactivé');
  el('accessNotify').textContent=state.notifications?tr('Autorisé'):tr('Désactivé');
- el('accessSummary').textContent=(!state.connect&&fleet.length||alarm&&!state.exact)?tr('Accès requis'):'';
+ el('accessSummary').textContent=(!state.connect&&fleet.length||alarm&&!state.exact&&!window.direct)?tr('Accès requis'):'';
  el('restoreAccess').hidden=state.connect||!fleet.length;
  el('peerPermission').hidden=state.connect;
  if(state.iphone)el('appleAccess').hidden=true;
