@@ -3,11 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 @METADATA@
 <link rel="apple-touch-icon" href="site/mark.png">
-<link rel="icon" href="site/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="site/style.css?v=24">
-<script defer src="site/copy.js?v=24"></script><script defer src="site/pixels.js?v=24"></script><script defer src="site/demo.js?v=24"></script>
+<link rel="icon" href="site/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="site/style.css?v=25">
+<script defer src="site/copy.js?v=25"></script><script defer src="site/pixels.js?v=25"></script><script defer src="site/demo.js?v=25"></script>
 </head><body>
 <header><nav><a class="brand" href="#top"><img src="site/mark.svg" width="36" height="36" alt="">Pixel Studio</a>
-<a class="wide" href="https://github.com/ubuntu3010-lang/pixel-studio-android">GitHub</a><a class="wide" href="#feedback" data-t="4"></a>
+<a class="wide compare-link" href="@COMPARE@" data-t="44"></a><a class="wide" href="https://github.com/ubuntu3010-lang/pixel-studio-android">GitHub</a><a class="wide" href="#feedback" data-t="4"></a>
 <label><span class="sr" data-t="32"></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2C6 6 6 18 12 22 18 18 18 6 12 2"/></svg><span id="code">@SHORT@</span><select id="lang"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh">简体中文</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="it" lang="it">Italiano</option><option value="pt" lang="pt">Português</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="ru" lang="ru">Русский</option></select></label>
 <a class="small" href="#download" data-t="3"></a></nav></header>
 <main id="top">
@@ -27,6 +27,7 @@
 <section class="guide" id="ipixel-color" aria-labelledby="guide-title">
 <h2 id="guide-title" data-t="36"></h2>
 <p data-t="37"></p>
+<a class="compare-link compare-feature" href="@COMPARE@"><span data-t="49"></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
 <details open><summary data-t="38"></summary><p data-t="39"></p></details>
 <details><summary data-t="40"></summary><p data-t="41"></p></details>
 <details><summary data-t="42"></summary><p data-t="43"></p></details>
@@ -45,8 +46,19 @@
 </section>
 <section id="feedback" class="block">
 <h2 data-t="26"></h2><p data-t="27"></p>
-<div class="actions"><a class="cta" href="https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=bug.yml" data-t="28"></a><a class="cta" href="https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=idea.yml" data-t="29"></a></div>
-<a class="text" href="https://github.com/ubuntu3010-lang/pixel-studio-android/issues"><span data-t="30"></span> ↗</a></section>
+<div class="private">
+<a class="cta" id="open-form" href="@FORM@" rel="noreferrer" target="_blank" aria-controls="response-box" aria-expanded="false" data-t="45"></a>
+<div id="response-box" hidden>
+<p id="tips" data-t="47"></p>
+<iframe id="response" title="@FEEDBACK@" referrerpolicy="no-referrer" aria-describedby="tips"></iframe>
+<a id="form-link" class="text" href="@FORM@" rel="noreferrer" target="_blank"><span data-t="46"></span> ↗</a>
+</div>
+</div>
+<div class="public">
+<p data-t="48"></p>
+<div class="more"><a href="https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=bug.yml" data-t="28"></a><a href="https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=idea.yml" data-t="29"></a>
+<a href="https://github.com/ubuntu3010-lang/pixel-studio-android/issues"><span data-t="30"></span> ↗</a></div>
+</div></section>
 </main><footer><a class="brand" href="#top"><img src="site/mark.svg" width="30" height="30" alt="">Pixel Studio</a><a href="https://github.com/ubuntu3010-lang/pixel-studio-android">GitHub ↗</a><a href="https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23">1.0 Alpha 23</a></footer>
 <div class="languages">@LANGUAGES@</div>
 </body></html>

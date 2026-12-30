@@ -4,7 +4,7 @@ const select=byId('lang');
 let lang,tr,screens;
 function showPhones(){
  if(!screens)return;
- document.querySelectorAll('iframe').forEach((el,i)=>{
+ document.querySelectorAll('.phone iframe').forEach((el,i)=>{
   el.title=tr[31]+' · '+tr[14+2*i];
   el.srcdoc='<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><link rel="stylesheet" href="site/app.css">'+screens[lang][i]+'</html>';
  });
@@ -37,12 +37,33 @@ function localize(choice){
   else a.removeAttribute('aria-current');
  });
  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=tr[n.dataset.t]);
+ const compare=lang==='en'?'compare.html':'compare-'+lang+'.html';
+ document.querySelectorAll('.compare-link').forEach(a=>a.href=compare);
+ for(const id of ['form-link','open-form']){
+  const formUrl=new URL(byId(id).href);
+  formUrl.searchParams.set('hl',lang==='zh'?'zh-CN':lang);
+  byId(id).href=formUrl;
+ }
+ // Keep an open form alive during locale changes so unsent text survives.
+ byId('response').title=tr[26];
  select.value=lang;
  byId('code').textContent=lang.toUpperCase();
  previous='';
  showPhones();
  update();
 }
+byId('open-form').onclick=e=>{
+ if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button!==0)return;
+ e.preventDefault();
+ const frame=byId('response'),url=new URL(e.currentTarget.href);
+ url.searchParams.set('embedded','true');
+ frame.src=url.href;
+ byId('response-box').hidden=false;
+ e.currentTarget.setAttribute('aria-expanded','true');
+ e.currentTarget.hidden=true;
+ byId('tips').scrollIntoView({block:'start'});
+ frame.focus({preventScroll:true});
+};
 select.onchange=()=>localize(select.value);
 document.querySelectorAll('.languages a').forEach(a=>a.onclick=e=>{
  if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button!==0)return;

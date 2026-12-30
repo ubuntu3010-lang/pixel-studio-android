@@ -26,8 +26,8 @@ const copy={
     "Optional",
     "Only for sharing alerts from a second Android phone. Requires notification access on that phone. Testing on two devices is pending.",
     "Release notes",
-    "Help shape Pixel Studio.",
-    "GitHub feedback is public and requires an account. Leave out personal data, notifications and Bluetooth addresses.",
+    "Send private feedback",
+    "No GitHub account or email address needed. Google Forms sends your message to the Pixel Studio developer. Leave out personal details, notification text and Bluetooth addresses.",
     "Report a bug",
     "Suggest a feature",
     "View feedback",
@@ -43,7 +43,13 @@ const copy={
     "How do I switch from iPixel Color?",
     "Power the panel and close iPixel Color so it releases the Bluetooth connection. Install Pixel Studio on Android 7 or later, open Panels, scan and select your display. On Android 12 or later, allow nearby devices. On Android 7–11, enable location services for scanning.",
     "Can I keep the clock running after a timer?",
-    "Yes. In Live, select a duration and press Start. When the countdown ends, the clock returns after an eight-second signal. For a morning weather forecast and a dim night clock, choose Schedule. Keep the phone nearby with Bluetooth on."
+    "Yes. In Live, select a duration and press Start. When the countdown ends, the clock returns after an eight-second signal. For a morning weather forecast and a dim night clock, choose Schedule. Keep the phone nearby with Bluetooth on.",
+    "Compare",
+    "Open feedback form",
+    "Open in a new tab",
+    "Reporting a bug? Include your panel model, Android version and the steps to reproduce it. For an idea, describe what you want the panel to do.",
+    "Prefer a public discussion? GitHub requires an account.",
+    "Pixel Studio or iPixel Color?"
   ],
   "fr": [
     "fr",
@@ -72,8 +78,8 @@ const copy={
     "Facultatif",
     "Uniquement pour partager les alertes d’un second Android. L’accès aux notifications est requis sur ce second appareil. Le test entre deux téléphones reste à faire.",
     "Notes de version",
-    "Que manque-t-il à Pixel Studio ?",
-    "Les retours sur GitHub sont publics et nécessitent un compte. Évite les données personnelles, les notifications et les adresses Bluetooth.",
+    "Envoyer un retour privé",
+    "Aucun compte GitHub ni adresse e-mail à fournir. Google Forms transmet ton message au développeur de Pixel Studio. Évite les données personnelles, les notifications et les adresses Bluetooth.",
     "Signaler un bug",
     "Proposer une idée",
     "Voir les retours",
@@ -89,7 +95,13 @@ const copy={
     "Comment passer d’iPixel Color à Pixel Studio ?",
     "Allume le panneau et ferme iPixel Color pour libérer la connexion Bluetooth. Installe Pixel Studio sous Android 7 ou plus récent. Ouvre Panneaux, lance la recherche et sélectionne ton modèle. Dès Android 12, autorise les appareils à proximité. Sous Android 7 à 11, active la localisation pour la recherche.",
     "L’heure revient-elle après le minuteur ?",
-    "Oui. En mode Direct, choisis une durée et touche Démarrer. Quand le décompte atteint zéro, le signal de fin dure huit secondes, puis l’heure revient. Pour programmer la météo du matin et une horloge discrète la nuit, choisis Programme. Garde le téléphone à proximité avec le Bluetooth activé."
+    "Oui. En mode Direct, choisis une durée et touche Démarrer. Quand le décompte atteint zéro, le signal de fin dure huit secondes, puis l’heure revient. Pour programmer la météo du matin et une horloge discrète la nuit, choisis Programme. Garde le téléphone à proximité avec le Bluetooth activé.",
+    "Comparer",
+    "Ouvrir le formulaire",
+    "Ouvrir dans un nouvel onglet",
+    "Un bug ? Précise le modèle du panneau, la version d’Android et les étapes pour reproduire le problème. Une idée ? Décris ce que tu aimerais afficher.",
+    "Tu préfères une discussion publique ? Il faut un compte GitHub.",
+    "Pixel Studio ou iPixel Color ?"
   ],
   "zh": [
     "zh",
@@ -118,8 +130,8 @@ const copy={
     "可选",
     "仅用于共享另一部安卓手机的通知。需在该手机上授予通知使用权。双机实测尚待完成。",
     "版本说明",
-    "你希望 Pixel Studio 增加什么？",
-    "GitHub 反馈公开可见，需要登录账号。请勿提供个人资料、通知内容或蓝牙地址。",
+    "发送私密反馈",
+    "无需 GitHub 账号，也不用填写邮箱。Google 表单会把留言发送给 Pixel Studio 开发者。请勿填写个人信息、通知内容或蓝牙地址。",
     "报告问题",
     "提出建议",
     "查看反馈",
@@ -135,7 +147,13 @@ const copy={
     "怎样从 iPixel Color 切换到 Pixel Studio？",
     "接通屏幕电源并关闭 iPixel Color，释放蓝牙连接。在安卓 7 或更高版本的手机上安装 Pixel Studio，打开“屏幕”，搜索并选择设备。安卓 12 及以上需允许访问附近的设备，安卓 7 至 11 需开启定位服务才能搜索。",
     "倒计时结束后会恢复时钟吗？",
-    "会。在手动模式下设置时长并开始计时。归零后，结束提示会显示 8 秒，随后恢复时钟。选择自动日程还可以设置晨间天气和低亮度夜间时钟。请将手机放在屏幕附近并保持蓝牙开启。"
+    "会。在手动模式下设置时长并开始计时。归零后，结束提示会显示 8 秒，随后恢复时钟。选择自动日程还可以设置晨间天气和低亮度夜间时钟。请将手机放在屏幕附近并保持蓝牙开启。",
+    "对比",
+    "打开反馈表单",
+    "在新标签页中打开",
+    "遇到问题？请注明屏幕型号、安卓版本和复现步骤。有新想法？请描述你希望屏幕显示的内容。",
+    "想公开讨论？需要 GitHub 账号。",
+    "选 Pixel Studio 还是 iPixel Color？"
   ],
   "es": [
     "es",
@@ -164,8 +182,8 @@ const copy={
     "Opcional",
     "Solo para compartir avisos de otro Android. Requiere acceso a las notificaciones en ese dispositivo. Falta probarlo con dos teléfonos.",
     "Notas de la versión",
-    "¿Qué le falta a Pixel Studio?",
-    "Las sugerencias en GitHub son públicas y requieren una cuenta. Omite datos personales, notificaciones y direcciones Bluetooth.",
+    "Enviar comentarios en privado",
+    "No necesitas cuenta de GitHub ni dar tu correo. Google Forms envía tu mensaje al desarrollador de Pixel Studio. Omite datos personales, notificaciones y direcciones Bluetooth.",
     "Informar de un error",
     "Sugerir una función",
     "Ver comentarios",
@@ -181,7 +199,13 @@ const copy={
     "¿Cómo cambio de iPixel Color a Pixel Studio?",
     "Enciende el panel y cierra iPixel Color para liberar la conexión Bluetooth. Instala Pixel Studio en Android 7 o posterior. Abre Paneles, busca y elige tu dispositivo. Desde Android 12, permite el acceso a dispositivos cercanos. En Android 7 a 11, activa la ubicación para la búsqueda.",
     "¿Vuelve el reloj al terminar el temporizador?",
-    "Sí. En Directo, elige una duración e inicia la cuenta atrás. Al llegar a cero, aparece una señal de ocho segundos y vuelve el reloj. Elige Rutina para mostrar el tiempo por la mañana y atenuar el reloj por la noche. Mantén el teléfono cerca con Bluetooth activo."
+    "Sí. En Directo, elige una duración e inicia la cuenta atrás. Al llegar a cero, aparece una señal de ocho segundos y vuelve el reloj. Elige Rutina para mostrar el tiempo por la mañana y atenuar el reloj por la noche. Mantén el teléfono cerca con Bluetooth activo.",
+    "Comparar",
+    "Abrir el formulario",
+    "Abrir en otra pestaña",
+    "¿Un fallo? Indica el modelo del panel, la versión de Android y los pasos para reproducirlo. ¿Una idea? Describe qué quieres mostrar.",
+    "¿Prefieres debatir en público? Necesitas una cuenta de GitHub.",
+    "¿Pixel Studio o iPixel Color?"
   ],
   "de": [
     "de",
@@ -210,8 +234,8 @@ const copy={
     "Optional",
     "Nur für Hinweise von einem zweiten Android-Gerät. Dort ist Zugriff auf Benachrichtigungen erforderlich. Ein Test mit zwei Geräten steht noch aus.",
     "Versionshinweise",
-    "Was fehlt Pixel Studio?",
-    "GitHub-Beiträge sind öffentlich und erfordern ein Konto. Lass persönliche Daten, Benachrichtigungen und Bluetooth-Adressen weg.",
+    "Privates Feedback senden",
+    "Kein GitHub-Konto und keine E-Mail-Adresse nötig. Google Forms leitet deine Nachricht an den Entwickler von Pixel Studio weiter. Lass persönliche Daten, Benachrichtigungen und Bluetooth-Adressen weg.",
     "Fehler melden",
     "Idee vorschlagen",
     "Feedback lesen",
@@ -227,7 +251,13 @@ const copy={
     "Wie wechsle ich von iPixel Color zu Pixel Studio?",
     "Schalte das Panel ein und schließe iPixel Color, um die Bluetooth-Verbindung freizugeben. Installiere Pixel Studio ab Android 7. Öffne Panels, starte die Suche und wähle dein Gerät. Ab Android 12 musst du Geräte in der Nähe zulassen. Aktiviere unter Android 7 bis 11 den Standort für die Suche.",
     "Kommt die Uhr nach dem Timer zurück?",
-    "Ja. Wähle im Direktmodus eine Dauer und starte den Timer. Bei null erscheint acht Sekunden lang ein Signal, danach wieder die Uhr. Wähle Routine für das Wetter am Morgen und die gedimmte Nachtuhr. Lass das Handy mit eingeschaltetem Bluetooth in der Nähe."
+    "Ja. Wähle im Direktmodus eine Dauer und starte den Timer. Bei null erscheint acht Sekunden lang ein Signal, danach wieder die Uhr. Wähle Routine für das Wetter am Morgen und die gedimmte Nachtuhr. Lass das Handy mit eingeschaltetem Bluetooth in der Nähe.",
+    "Vergleich",
+    "Formular öffnen",
+    "In neuem Tab öffnen",
+    "Ein Fehler? Nenne Panelmodell, Android-Version und die Schritte zum Nachstellen. Eine Idee? Beschreibe, was du anzeigen möchtest.",
+    "Lieber öffentlich diskutieren? Dafür brauchst du ein GitHub-Konto.",
+    "Pixel Studio oder iPixel Color?"
   ],
   "it": [
     "it",
@@ -256,8 +286,8 @@ const copy={
     "Facoltativo",
     "Solo per gli avvisi di un secondo Android. Serve l’accesso alle notifiche sul secondo telefono. Il test con due dispositivi è ancora da effettuare.",
     "Note di rilascio",
-    "Cosa manca a Pixel Studio?",
-    "I commenti su GitHub sono pubblici e richiedono un account. Ometti dati personali, notifiche e indirizzi Bluetooth.",
+    "Invia un commento privato",
+    "Non servono un account GitHub o un indirizzo email. Google Moduli invia il messaggio allo sviluppatore di Pixel Studio. Evita dati personali, notifiche e indirizzi Bluetooth.",
     "Segnala un problema",
     "Proponi un’idea",
     "Leggi i commenti",
@@ -273,7 +303,13 @@ const copy={
     "Come passo da iPixel Color a Pixel Studio?",
     "Accendi il pannello e chiudi iPixel Color per liberare la connessione Bluetooth. Installa Pixel Studio su Android 7 o successivo. Apri Pannelli, avvia la ricerca e seleziona il dispositivo. Da Android 12, autorizza i dispositivi nelle vicinanze. Su Android da 7 a 11 attiva la posizione per la ricerca.",
     "L’orologio torna dopo il timer?",
-    "Sì. In modalità manuale, scegli la durata e avvia il conto alla rovescia. A zero appare un segnale per otto secondi, poi torna l’orologio. Scegli Routine per le previsioni del mattino e la luminosità ridotta di notte. Tieni il telefono vicino con il Bluetooth attivo."
+    "Sì. In modalità manuale, scegli la durata e avvia il conto alla rovescia. A zero appare un segnale per otto secondi, poi torna l’orologio. Scegli Routine per le previsioni del mattino e la luminosità ridotta di notte. Tieni il telefono vicino con il Bluetooth attivo.",
+    "Confronta",
+    "Apri il modulo",
+    "Apri in una nuova scheda",
+    "Un errore? Indica il modello del pannello, la versione Android e i passaggi per riprodurlo. Un’idea? Descrivi cosa vorresti visualizzare.",
+    "Preferisci una discussione pubblica? Serve un account GitHub.",
+    "Pixel Studio o iPixel Color?"
   ],
   "pt": [
     "pt",
@@ -302,8 +338,8 @@ const copy={
     "Opcional",
     "Só para compartilhar alertas de outro Android. Requer acesso às notificações no segundo celular. O teste com dois aparelhos está pendente.",
     "Notas da versão",
-    "O que falta no Pixel Studio?",
-    "As mensagens no GitHub são públicas e exigem uma conta. Omita dados pessoais, notificações e endereços Bluetooth.",
+    "Enviar uma sugestão em privado",
+    "Sem conta do GitHub nem endereço de e-mail. O Google Forms envia a mensagem ao desenvolvedor do Pixel Studio. Evite dados pessoais, notificações e endereços Bluetooth.",
     "Relatar um erro",
     "Sugerir uma ideia",
     "Ver opiniões",
@@ -319,7 +355,13 @@ const copy={
     "Como trocar o iPixel Color pelo Pixel Studio?",
     "Ligue o painel e feche o iPixel Color para liberar a conexão Bluetooth. Instale o Pixel Studio no Android 7 ou superior. Abra Painéis, faça a busca e selecione o dispositivo. A partir do Android 12, permita o acesso a dispositivos próximos. No Android 7 a 11, ative a localização para a busca.",
     "O relógio volta ao fim da contagem?",
-    "Sim. No modo Direto, escolha a duração e inicie a contagem. Ao chegar a zero, o painel exibe um aviso por oito segundos e volta ao relógio. Use Rotina para ver a previsão de manhã e reduzir o brilho à noite. Mantenha o celular por perto com o Bluetooth ligado."
+    "Sim. No modo Direto, escolha a duração e inicie a contagem. Ao chegar a zero, o painel exibe um aviso por oito segundos e volta ao relógio. Use Rotina para ver a previsão de manhã e reduzir o brilho à noite. Mantenha o celular por perto com o Bluetooth ligado.",
+    "Comparar",
+    "Abrir formulário",
+    "Abrir em nova aba",
+    "Encontrou um erro? Informe o modelo do painel, a versão do Android e como reproduzir o problema. Tem uma ideia? Descreva o que gostaria de exibir.",
+    "Prefere uma conversa pública? É preciso ter conta no GitHub.",
+    "Pixel Studio ou iPixel Color?"
   ],
   "ja": [
     "ja",
@@ -348,8 +390,8 @@ const copy={
     "任意",
     "別の Android から通知を共有するときのみ必要です。そちらの端末で通知へのアクセスを許可します。実機 2 台でのテストは未実施です。",
     "リリースノート",
-    "Pixel Studio に何が欲しいですか？",
-    "GitHub への投稿は公開され、アカウントが必要です。個人情報や通知内容、Bluetooth アドレスは記載しないでください。",
+    "非公開で意見を送る",
+    "GitHub アカウントもメールアドレスも不要です。Google フォームから Pixel Studio の開発者に届きます。個人情報、通知内容、Bluetooth アドレスは書かないでください。",
     "不具合を報告",
     "機能を提案",
     "投稿を見る",
@@ -365,7 +407,13 @@ const copy={
     "iPixel Color から切り替えるには？",
     "パネルの電源を入れ、iPixel Color を終了して Bluetooth 接続を解除します。Android 7 以降に Pixel Studio をインストールし、「パネル」で機器を検索して選択します。Android 12 以降は付近のデバイスへのアクセスを許可し、Android 7〜11 は検索時に位置情報をオンにします。",
     "タイマー終了後に時計に戻りますか？",
-    "はい。手動モードで時間を選び、タイマーを開始します。ゼロになると終了表示が 8 秒間続き、時計に戻ります。ルーティンでは朝の天気予報と夜間の減光を設定できます。スマホの Bluetooth をオンにしてパネルの近くに置いてください。"
+    "はい。手動モードで時間を選び、タイマーを開始します。ゼロになると終了表示が 8 秒間続き、時計に戻ります。ルーティンでは朝の天気予報と夜間の減光を設定できます。スマホの Bluetooth をオンにしてパネルの近くに置いてください。",
+    "比較",
+    "フォームを開く",
+    "新しいタブで開く",
+    "不具合の場合はパネルの型番、Android のバージョン、再現手順を記入してください。機能のご要望は表示したい内容をお聞かせください。",
+    "公開でのやりとりには GitHub アカウントが必要です。",
+    "Pixel Studio と iPixel Color、どちらを選ぶ？"
   ],
   "ko": [
     "ko",
@@ -394,8 +442,8 @@ const copy={
     "선택 사항",
     "다른 Android 휴대폰의 알림을 공유할 때만 필요합니다. 해당 기기에서 알림 접근을 허용해야 합니다. 두 기기 실물 테스트는 아직입니다.",
     "출시 정보",
-    "Pixel Studio에 무엇이 필요한가요?",
-    "GitHub 의견은 공개되며 계정이 필요합니다. 개인 정보, 알림 내용 및 블루투스 주소를 제외하세요.",
+    "비공개 의견 보내기",
+    "GitHub 계정이나 이메일 주소가 필요 없습니다. Google 설문지를 통해 Pixel Studio 개발자에게 전달됩니다. 개인 정보, 알림 내용, 블루투스 주소는 적지 마세요.",
     "오류 신고",
     "기능 제안",
     "의견 보기",
@@ -411,7 +459,13 @@ const copy={
     "iPixel Color에서 어떻게 전환하나요?",
     "패널을 켜고 iPixel Color를 종료해 블루투스 연결을 해제하세요. 안드로이드 7 이상에 Pixel Studio를 설치한 뒤 패널 메뉴에서 기기를 검색하고 선택하세요. 안드로이드 12 이상에서는 근처 기기 권한을 허용하고 7~11에서는 검색 시 위치 서비스를 켜세요.",
     "타이머가 끝나면 시계가 다시 나오나요?",
-    "네. 수동 모드에서 시간을 선택하고 타이머를 시작하세요. 0이 되면 8초 동안 종료 신호를 표시한 뒤 시계로 돌아갑니다. 루틴에서 아침 날씨와 야간 밝기 조절을 설정할 수 있습니다. 휴대전화의 블루투스를 켜고 패널 가까이에 두세요."
+    "네. 수동 모드에서 시간을 선택하고 타이머를 시작하세요. 0이 되면 8초 동안 종료 신호를 표시한 뒤 시계로 돌아갑니다. 루틴에서 아침 날씨와 야간 밝기 조절을 설정할 수 있습니다. 휴대전화의 블루투스를 켜고 패널 가까이에 두세요.",
+    "비교",
+    "설문지 열기",
+    "새 탭에서 열기",
+    "오류라면 패널 모델과 Android 버전, 재현 방법을 적어 주세요. 아이디어라면 패널에 어떤 내용을 표시하고 싶은지 알려 주세요.",
+    "공개적으로 토론하려면 GitHub 계정이 필요합니다.",
+    "Pixel Studio와 iPixel Color 중 무엇을 고를까요?"
   ],
   "ru": [
     "ru",
@@ -440,8 +494,8 @@ const copy={
     "По желанию",
     "Только для передачи оповещений с другого Android. Нужен доступ к уведомлениям на втором устройстве. Тест на двух телефонах ещё предстоит.",
     "О версии",
-    "Чего не хватает Pixel Studio?",
-    "Отзывы на GitHub открыты для всех и требуют аккаунта. Не указывайте личные данные, текст уведомлений и адреса Bluetooth.",
+    "Отправить отзыв лично",
+    "Аккаунт GitHub и электронная почта не нужны. Google Формы передадут сообщение разработчику Pixel Studio. Не указывайте личные данные, текст уведомлений и адреса Bluetooth.",
     "Сообщить об ошибке",
     "Предложить идею",
     "Читать отзывы",
@@ -457,6 +511,12 @@ const copy={
     "Как перейти с iPixel Color на Pixel Studio?",
     "Включите панель и закройте iPixel Color, чтобы освободить Bluetooth-соединение. Установите Pixel Studio на Android 7 или новее. Откройте раздел «Панели», запустите поиск и выберите устройство. В Android 12 и новее разрешите доступ к устройствам поблизости. В Android 7–11 включите геолокацию для поиска.",
     "Вернутся ли часы после таймера?",
-    "Да. В ручном режиме выберите длительность и запустите таймер. Когда он дойдёт до нуля, панель покажет сигнал на восемь секунд и вернётся к часам. В режиме «Распорядок» можно настроить утренний прогноз и приглушённый ночной свет. Держите телефон рядом с включённым Bluetooth."
+    "Да. В ручном режиме выберите длительность и запустите таймер. Когда он дойдёт до нуля, панель покажет сигнал на восемь секунд и вернётся к часам. В режиме «Распорядок» можно настроить утренний прогноз и приглушённый ночной свет. Держите телефон рядом с включённым Bluetooth.",
+    "Сравнить",
+    "Открыть форму",
+    "Открыть в новой вкладке",
+    "Нашли ошибку? Укажите модель панели, версию Android и шаги для повторения ошибки. Есть идея? Опишите, что хотите увидеть на панели.",
+    "Для публичного обсуждения нужен аккаунт GitHub.",
+    "Pixel Studio или iPixel Color?"
   ]
 };
