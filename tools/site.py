@@ -75,7 +75,7 @@ def render(code, words):
 
 def render_comparison(code, words):
     lines = [escape(line) for line in comparison[code]]
-    assert len(lines) == 19 and comparison[code][0] == words[49]
+    assert len(lines) == 22 and comparison[code][0] == words[49]
     home, here = path(code), base + compare_path(code)
     title, summary = lines[:2]
     alternates = '\n'.join(
@@ -86,7 +86,7 @@ def render_comparison(code, words):
         current = ' aria-current="page"' if c == code else ''
         links.append(f'<a href="{compare_path(c)}" hreflang="{locale(c)}" lang="{locale(c)}"{current}>{name}</a>')
     rows = []
-    for i in (2, 5, 8, 11):
+    for i in (5, 2, 8, 11):
         rows.append(f"""<section class="pair">
 <h2>{lines[i]}</h2>
 <div><h3>Pixel Studio</h3><p>{lines[i+1]}</p></div>
@@ -105,12 +105,17 @@ def render_comparison(code, words):
 <meta property="og:description" content="{summary}"><meta property="og:url" content="{here}">
 <meta property="og:image" content="{base}site/cover.png">
 <link rel="icon" href="site/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site/style.css?v=25"></head><body>
+<link rel="stylesheet" href="site/style.css?v=26"></head><body>
 <header><nav><a class="brand" href="{home}">{mark}</a>
 <a href="#languages" lang="{locale(code)}" aria-label="{escape(words[32])}">{code.upper()}</a>
 <a class="small" href="{home}#download">{escape(words[3])}</a></nav></header>
 <main class="comparison">
 <div class="intro"><h1>{title}</h1><p>{summary}</p>
+<ol class="routine">
+<li><time>07:30</time>{lines[19]}</li>
+<li><time>07:32</time>{lines[20]}</li>
+<li><time>22:16</time>{lines[21]}</li>
+</ol>
 <div class="actions"><a class="cta" href="{home}?mode=timer">{lines[17]}</a>
 <a class="text" href="{home}#ipixel-color">{lines[18]}</a></div></div>
 {''.join(rows)}
