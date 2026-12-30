@@ -8,6 +8,8 @@
 
 Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
 
+[离线演示（ZIP）](https://github.com/ubuntu3010-lang/pixel-studio-android/raw/refs/heads/main/downloads/Pixel-Studio-Demo.zip) · 解压后用浏览器打开 HTML 文件，无需安装。
+
 </div>
 
 # Pixel Studio
