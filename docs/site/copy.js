@@ -33,7 +33,17 @@ const copy={
     "View feedback",
     "App preview",
     "Language",
-    "No account needed. The clock works offline. Weather uses Open-Meteo and your chosen coordinates."
+    "No account needed. The clock works offline. Weather uses Open-Meteo and your chosen coordinates.",
+    "Pixel Studio – Free iPixel Color alternative for Android",
+    "Use a Bluetooth LED panel as a classroom timer, scoreboard or automatic clock. Try Pixel Studio in your browser. Tested with the iPixel Color ACT1033.",
+    "An alternative to iPixel Color for Android",
+    "Pixel Studio is an independent app for Bluetooth LED panels. A spare Android phone can run your display throughout the day, even with its screen locked. No PC or account required.",
+    "Will it work with my panel?",
+    "We tested the 64 × 16 iPixel Color ACT1033 on Android 7. Other sizes may behave differently. If you have an iDotMatrix or CoolLEDX, support is experimental. You can try the demo above without connecting anything.",
+    "How do I switch from iPixel Color?",
+    "Power the panel and close iPixel Color so it releases the Bluetooth connection. Install Pixel Studio on Android 7 or later, open Panels, scan and select your display. On Android 12 or later, allow nearby devices. On Android 7–11, enable location services for scanning.",
+    "Can I keep the clock running after a timer?",
+    "Yes. In Live, select a duration and press Start. When the countdown ends, the clock returns after an eight-second signal. For a morning weather forecast and a dim night clock, choose Schedule. Keep the phone nearby with Bluetooth on."
   ],
   "fr": [
     "fr",
@@ -69,7 +79,17 @@ const copy={
     "Voir les retours",
     "Aperçu de l’application",
     "Langue",
-    "Aucun compte requis. L’horloge fonctionne hors ligne. Pour la météo, Open-Meteo reçoit les coordonnées que tu choisis."
+    "Aucun compte requis. L’horloge fonctionne hors ligne. Pour la météo, Open-Meteo reçoit les coordonnées que tu choisis.",
+    "Pixel Studio – Alternative gratuite à iPixel Color pour Android",
+    "Transforme ton panneau LED Bluetooth en horloge automatique, minuteur de classe ou tableau de score. Démo gratuite. Testé sur le modèle iPixel Color ACT1033.",
+    "Une alternative à iPixel Color sur Android",
+    "Pixel Studio est une application indépendante pour les panneaux LED Bluetooth. Un ancien téléphone Android peut piloter le panneau toute la journée, même verrouillé. Aucun PC ni compte nécessaire.",
+    "Mon panneau LED est-il compatible ?",
+    "Nous avons testé l’iPixel Color ACT1033 de 64 × 16 pixels sous Android 7. Les autres formats restent à confirmer. La prise en charge d’iDotMatrix et de CoolLEDX est expérimentale. Tu peux essayer la démo ci-dessus sans connecter de panneau.",
+    "Comment passer d’iPixel Color à Pixel Studio ?",
+    "Allume le panneau et ferme iPixel Color pour libérer la connexion Bluetooth. Installe Pixel Studio sous Android 7 ou plus récent. Ouvre Panneaux, lance la recherche et sélectionne ton modèle. Dès Android 12, autorise les appareils à proximité. Sous Android 7 à 11, active la localisation pour la recherche.",
+    "L’heure revient-elle après le minuteur ?",
+    "Oui. En mode Direct, choisis une durée et touche Démarrer. Quand le décompte atteint zéro, le signal de fin dure huit secondes, puis l’heure revient. Pour programmer la météo du matin et une horloge discrète la nuit, choisis Programme. Garde le téléphone à proximité avec le Bluetooth activé."
   ],
   "zh": [
     "zh",
@@ -105,7 +125,17 @@ const copy={
     "查看反馈",
     "应用预览",
     "语言",
-    "无需账号。时钟可离线运行。天气功能会将所选坐标发送给 Open-Meteo。"
+    "无需账号。时钟可离线运行。天气功能会将所选坐标发送给 Open-Meteo。",
+    "Pixel Studio – 安卓版 iPixel Color 免费替代应用",
+    "把蓝牙 LED 屏变成自动时钟、课堂倒计时器或计分板。可直接在浏览器中体验，已用 iPixel Color ACT1033 实机测试。",
+    "在安卓上用 Pixel Studio 替代 iPixel Color",
+    "Pixel Studio 是一款独立的蓝牙 LED 屏控制应用。只需一部闲置安卓手机，锁屏后也能全天控制屏幕，无需电脑或账号。",
+    "我的 LED 屏能用吗？",
+    "我们使用安卓 7 手机和 64 × 16 像素的 iPixel Color ACT1033 进行了实机测试。其他尺寸仍待验证。iDotMatrix 和 CoolLEDX 支持尚处于实验阶段。没有屏幕也可以体验上方的演示。",
+    "怎样从 iPixel Color 切换到 Pixel Studio？",
+    "接通屏幕电源并关闭 iPixel Color，释放蓝牙连接。在安卓 7 或更高版本的手机上安装 Pixel Studio，打开“屏幕”，搜索并选择设备。安卓 12 及以上需允许访问附近的设备，安卓 7 至 11 需开启定位服务才能搜索。",
+    "倒计时结束后会恢复时钟吗？",
+    "会。在手动模式下设置时长并开始计时。归零后，结束提示会显示 8 秒，随后恢复时钟。选择自动日程还可以设置晨间天气和低亮度夜间时钟。请将手机放在屏幕附近并保持蓝牙开启。"
   ],
   "es": [
     "es",
@@ -141,7 +171,17 @@ const copy={
     "Ver comentarios",
     "Vista previa",
     "Idioma",
-    "Sin cuenta. El reloj funciona sin conexión. Open-Meteo recibe las coordenadas elegidas para el pronóstico."
+    "Sin cuenta. El reloj funciona sin conexión. Open-Meteo recibe las coordenadas elegidas para el pronóstico.",
+    "Pixel Studio – Alternativa gratuita a iPixel Color para Android",
+    "Convierte tu panel LED Bluetooth en reloj automático, temporizador de clase o marcador. Prueba la demo en tu navegador. Probado con iPixel Color ACT1033.",
+    "Una alternativa a iPixel Color para Android",
+    "Pixel Studio es una aplicación independiente para paneles LED Bluetooth. Un móvil Android antiguo puede controlar el panel todo el día, incluso bloqueado. No necesitas ordenador ni cuenta.",
+    "¿Es compatible mi panel?",
+    "Probamos el iPixel Color ACT1033 de 64 × 16 píxeles con Android 7. Faltan pruebas con otros tamaños. La compatibilidad con iDotMatrix y CoolLEDX es experimental. La demo funciona sin conectar un panel.",
+    "¿Cómo cambio de iPixel Color a Pixel Studio?",
+    "Enciende el panel y cierra iPixel Color para liberar la conexión Bluetooth. Instala Pixel Studio en Android 7 o posterior. Abre Paneles, busca y elige tu dispositivo. Desde Android 12, permite el acceso a dispositivos cercanos. En Android 7 a 11, activa la ubicación para la búsqueda.",
+    "¿Vuelve el reloj al terminar el temporizador?",
+    "Sí. En Directo, elige una duración e inicia la cuenta atrás. Al llegar a cero, aparece una señal de ocho segundos y vuelve el reloj. Elige Rutina para mostrar el tiempo por la mañana y atenuar el reloj por la noche. Mantén el teléfono cerca con Bluetooth activo."
   ],
   "de": [
     "de",
@@ -177,7 +217,17 @@ const copy={
     "Feedback lesen",
     "App-Vorschau",
     "Sprache",
-    "Kein Konto nötig. Die Uhr läuft offline. Für das Wetter erhält Open-Meteo die gewählten Koordinaten."
+    "Kein Konto nötig. Die Uhr läuft offline. Für das Wetter erhält Open-Meteo die gewählten Koordinaten.",
+    "Pixel Studio – Kostenlose iPixel Color Alternative für Android",
+    "Nutze dein Bluetooth-LED-Panel als Uhr, Timer im Unterricht oder Spielstandsanzeige. Demo im Browser. Mit dem iPixel Color ACT1033 getestet.",
+    "Eine Alternative zu iPixel Color für Android",
+    "Pixel Studio ist eine unabhängige App für Bluetooth-LED-Panels. Ein altes Android-Handy steuert das Panel auch bei gesperrtem Bildschirm den ganzen Tag. Du brauchst weder PC noch Konto.",
+    "Funktioniert mein Panel?",
+    "Wir haben das iPixel Color ACT1033 mit 64 × 16 Pixeln unter Android 7 getestet. Andere Größen sind noch nicht bestätigt. Die Unterstützung für iDotMatrix und CoolLEDX ist experimentell. Für die Demo oben brauchst du kein Panel.",
+    "Wie wechsle ich von iPixel Color zu Pixel Studio?",
+    "Schalte das Panel ein und schließe iPixel Color, um die Bluetooth-Verbindung freizugeben. Installiere Pixel Studio ab Android 7. Öffne Panels, starte die Suche und wähle dein Gerät. Ab Android 12 musst du Geräte in der Nähe zulassen. Aktiviere unter Android 7 bis 11 den Standort für die Suche.",
+    "Kommt die Uhr nach dem Timer zurück?",
+    "Ja. Wähle im Direktmodus eine Dauer und starte den Timer. Bei null erscheint acht Sekunden lang ein Signal, danach wieder die Uhr. Wähle Routine für das Wetter am Morgen und die gedimmte Nachtuhr. Lass das Handy mit eingeschaltetem Bluetooth in der Nähe."
   ],
   "it": [
     "it",
@@ -213,7 +263,17 @@ const copy={
     "Leggi i commenti",
     "Anteprima app",
     "Lingua",
-    "Nessun account. L’orologio funziona offline. Open-Meteo riceve le coordinate scelte per le previsioni."
+    "Nessun account. L’orologio funziona offline. Open-Meteo riceve le coordinate scelte per le previsioni.",
+    "Pixel Studio – Alternativa gratuita a iPixel Color per Android",
+    "Usa il pannello LED Bluetooth come orologio automatico, timer per la classe o segnapunti. Demo nel browser. Testato su iPixel Color ACT1033.",
+    "Un’alternativa a iPixel Color per Android",
+    "Pixel Studio è un’app indipendente per pannelli LED Bluetooth. Un vecchio telefono Android può controllare il pannello tutto il giorno, anche con lo schermo bloccato. Non servono un PC o un account.",
+    "Il mio pannello è compatibile?",
+    "Abbiamo provato iPixel Color ACT1033 da 64 × 16 pixel con Android 7. Gli altri formati restano da verificare. Il supporto per iDotMatrix e CoolLEDX è sperimentale. Puoi provare la demo senza pannello.",
+    "Come passo da iPixel Color a Pixel Studio?",
+    "Accendi il pannello e chiudi iPixel Color per liberare la connessione Bluetooth. Installa Pixel Studio su Android 7 o successivo. Apri Pannelli, avvia la ricerca e seleziona il dispositivo. Da Android 12, autorizza i dispositivi nelle vicinanze. Su Android da 7 a 11 attiva la posizione per la ricerca.",
+    "L’orologio torna dopo il timer?",
+    "Sì. In modalità manuale, scegli la durata e avvia il conto alla rovescia. A zero appare un segnale per otto secondi, poi torna l’orologio. Scegli Routine per le previsioni del mattino e la luminosità ridotta di notte. Tieni il telefono vicino con il Bluetooth attivo."
   ],
   "pt": [
     "pt",
@@ -249,7 +309,17 @@ const copy={
     "Ver opiniões",
     "Prévia do app",
     "Idioma",
-    "Sem conta. O relógio funciona offline. Para a previsão, o Open-Meteo recebe as coordenadas escolhidas."
+    "Sem conta. O relógio funciona offline. Para a previsão, o Open-Meteo recebe as coordenadas escolhidas.",
+    "Pixel Studio – Alternativa gratuita ao iPixel Color para Android",
+    "Use seu painel LED Bluetooth como relógio automático, cronômetro regressivo ou placar. Experimente no navegador. Testado com o iPixel Color ACT1033.",
+    "Uma alternativa ao iPixel Color para Android",
+    "O Pixel Studio é um aplicativo independente para painéis LED Bluetooth. Um celular Android antigo pode controlar o painel o dia inteiro, mesmo bloqueado. Você não precisa de computador nem de conta.",
+    "Meu painel é compatível?",
+    "Testamos o iPixel Color ACT1033 de 64 × 16 pixels com Android 7. Outros tamanhos ainda precisam de testes. O suporte ao iDotMatrix e ao CoolLEDX é experimental. A demonstração acima funciona sem painel.",
+    "Como trocar o iPixel Color pelo Pixel Studio?",
+    "Ligue o painel e feche o iPixel Color para liberar a conexão Bluetooth. Instale o Pixel Studio no Android 7 ou superior. Abra Painéis, faça a busca e selecione o dispositivo. A partir do Android 12, permita o acesso a dispositivos próximos. No Android 7 a 11, ative a localização para a busca.",
+    "O relógio volta ao fim da contagem?",
+    "Sim. No modo Direto, escolha a duração e inicie a contagem. Ao chegar a zero, o painel exibe um aviso por oito segundos e volta ao relógio. Use Rotina para ver a previsão de manhã e reduzir o brilho à noite. Mantenha o celular por perto com o Bluetooth ligado."
   ],
   "ja": [
     "ja",
@@ -285,7 +355,17 @@ const copy={
     "投稿を見る",
     "アプリのプレビュー",
     "言語",
-    "アカウント不要。時計はオフラインで動作します。天気予報には選択した座標が Open-Meteo に送信されます。"
+    "アカウント不要。時計はオフラインで動作します。天気予報には選択した座標が Open-Meteo に送信されます。",
+    "Pixel Studio – Android で使える iPixel Color の無料代替アプリ",
+    "Bluetooth LED パネルを自動時計、授業用タイマー、得点板に。ブラウザで無料体験。iPixel Color ACT1033 で実機テスト済みです。",
+    "iPixel Color の代わりに Android で使えるアプリ",
+    "Pixel Studio は Bluetooth LED パネル向けの独立したアプリです。使っていない Android スマホがあれば、画面をロックしたまま一日中パネルを操作できます。PC やアカウントは不要です。",
+    "手持ちのパネルに対応していますか？",
+    "Android 7 と 64 × 16 ピクセルの iPixel Color ACT1033 で動作を確認しました。他のサイズは未確認です。iDotMatrix と CoolLEDX への対応は試験段階です。上のデモは実機がなくても試せます。",
+    "iPixel Color から切り替えるには？",
+    "パネルの電源を入れ、iPixel Color を終了して Bluetooth 接続を解除します。Android 7 以降に Pixel Studio をインストールし、「パネル」で機器を検索して選択します。Android 12 以降は付近のデバイスへのアクセスを許可し、Android 7〜11 は検索時に位置情報をオンにします。",
+    "タイマー終了後に時計に戻りますか？",
+    "はい。手動モードで時間を選び、タイマーを開始します。ゼロになると終了表示が 8 秒間続き、時計に戻ります。ルーティンでは朝の天気予報と夜間の減光を設定できます。スマホの Bluetooth をオンにしてパネルの近くに置いてください。"
   ],
   "ko": [
     "ko",
@@ -321,7 +401,17 @@ const copy={
     "의견 보기",
     "앱 미리보기",
     "언어",
-    "계정 없이 사용합니다. 시계는 오프라인으로 작동합니다. 날씨를 위해 선택한 좌표를 Open-Meteo로 전송합니다."
+    "계정 없이 사용합니다. 시계는 오프라인으로 작동합니다. 날씨를 위해 선택한 좌표를 Open-Meteo로 전송합니다.",
+    "Pixel Studio – 안드로이드용 무료 iPixel Color 대체 앱",
+    "블루투스 LED 패널을 자동 시계, 수업용 타이머, 점수판으로 활용하세요. 브라우저에서 체험할 수 있으며 iPixel Color ACT1033 실물로 테스트했습니다.",
+    "안드로이드에서 iPixel Color 대신 사용하기",
+    "Pixel Studio는 블루투스 LED 패널을 위한 독립 앱입니다. 안 쓰는 안드로이드 휴대전화 한 대로 화면이 잠긴 상태에서도 하루 종일 패널을 제어할 수 있습니다. PC나 계정은 필요 없습니다.",
+    "내 패널에서도 사용할 수 있나요?",
+    "안드로이드 7과 64 × 16 픽셀의 iPixel Color ACT1033으로 테스트했습니다. 다른 크기는 아직 확인하지 않았습니다. iDotMatrix와 CoolLEDX 지원은 실험 단계입니다. 위 데모는 패널 없이도 체험할 수 있습니다.",
+    "iPixel Color에서 어떻게 전환하나요?",
+    "패널을 켜고 iPixel Color를 종료해 블루투스 연결을 해제하세요. 안드로이드 7 이상에 Pixel Studio를 설치한 뒤 패널 메뉴에서 기기를 검색하고 선택하세요. 안드로이드 12 이상에서는 근처 기기 권한을 허용하고 7~11에서는 검색 시 위치 서비스를 켜세요.",
+    "타이머가 끝나면 시계가 다시 나오나요?",
+    "네. 수동 모드에서 시간을 선택하고 타이머를 시작하세요. 0이 되면 8초 동안 종료 신호를 표시한 뒤 시계로 돌아갑니다. 루틴에서 아침 날씨와 야간 밝기 조절을 설정할 수 있습니다. 휴대전화의 블루투스를 켜고 패널 가까이에 두세요."
   ],
   "ru": [
     "ru",
@@ -357,6 +447,16 @@ const copy={
     "Читать отзывы",
     "Предпросмотр",
     "Язык",
-    "Аккаунт не нужен. Часы работают без интернета. Для прогноза Open-Meteo получает выбранные координаты."
+    "Аккаунт не нужен. Часы работают без интернета. Для прогноза Open-Meteo получает выбранные координаты.",
+    "Pixel Studio – бесплатная альтернатива iPixel Color для Android",
+    "Используйте светодиодную Bluetooth-панель как часы, таймер для уроков или табло. Демо в браузере. Проверено на iPixel Color ACT1033.",
+    "Альтернатива iPixel Color на Android",
+    "Pixel Studio — независимое приложение для светодиодных Bluetooth-панелей. Старый телефон на Android может управлять панелью весь день даже с заблокированным экраном. Компьютер и аккаунт не нужны.",
+    "Подойдёт ли моя панель?",
+    "Мы проверили iPixel Color ACT1033 размером 64 × 16 пикселей на Android 7. Другие размеры ещё предстоит проверить. Поддержка iDotMatrix и CoolLEDX экспериментальная. Для демо выше панель не нужна.",
+    "Как перейти с iPixel Color на Pixel Studio?",
+    "Включите панель и закройте iPixel Color, чтобы освободить Bluetooth-соединение. Установите Pixel Studio на Android 7 или новее. Откройте раздел «Панели», запустите поиск и выберите устройство. В Android 12 и новее разрешите доступ к устройствам поблизости. В Android 7–11 включите геолокацию для поиска.",
+    "Вернутся ли часы после таймера?",
+    "Да. В ручном режиме выберите длительность и запустите таймер. Когда он дойдёт до нуля, панель покажет сигнал на восемь секунд и вернётся к часам. В режиме «Распорядок» можно настроить утренний прогноз и приглушённый ночной свет. Держите телефон рядом с включённым Bluetooth."
   ]
 };

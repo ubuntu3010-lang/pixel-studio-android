@@ -9,13 +9,33 @@ function showPhones(){
   el.srcdoc='<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><link rel="stylesheet" href="site/app.css">'+screens[lang][i]+'</html>';
  });
 }
-function localize(){
- const query=new URL(location.href);
- const preferred=(query.searchParams.get('lang')||navigator.language||'en').split('-')[0].toLowerCase();
- lang=Object.prototype.hasOwnProperty.call(copy,preferred)?preferred:'en';
+// Keep older ?lang= links working and preserve the running demo when switching languages.
+function localize(choice){
+ const url=new URL(location.href);
+ const page=url.pathname.split('/').pop().split('.')[0];
+ const requested=(choice||url.searchParams.get('lang')||page||'en').split('-')[0].toLowerCase();
+ lang=Object.prototype.hasOwnProperty.call(copy,requested)?requested:'en';
  tr=copy[lang];
+ const address=new URL(lang==='en'?'./':lang+'.html',url);
+ url.pathname=address.pathname;
+ url.searchParams.delete('lang');
+ if(url.href!==location.href)history.replaceState(null,'',url);
  document.documentElement.lang=lang==='zh'?'zh-Hans':lang;
- document.title='Pixel Studio · '+tr[1];
+ document.title=tr[34];
+ document.querySelector('meta[name=description]').content=tr[35];
+ document.querySelector('link[rel=canonical]').href=address.href;
+ document.querySelector('meta[property="og:url"]').content=address.href;
+ document.querySelector('meta[property="og:title"]').content=tr[34];
+ document.querySelector('meta[property="og:description"]').content=tr[35];
+ const structured=document.querySelector('script[type="application/ld+json"]');
+ const app=JSON.parse(structured.textContent);
+ app.url=address.href;
+ app.description=tr[35];
+ structured.textContent=JSON.stringify(app);
+ document.querySelectorAll('.languages a').forEach(a=>{
+  if(a.lang===document.documentElement.lang)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ });
  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=tr[n.dataset.t]);
  select.value=lang;
  byId('code').textContent=lang.toUpperCase();
@@ -23,13 +43,13 @@ function localize(){
  showPhones();
  update();
 }
-select.onchange=()=>{
- const link=new URL(location.href);
- link.searchParams.set('lang',select.value);
- history.replaceState(null,'',link);
- localize();
-};
-window.addEventListener('popstate',localize);
+select.onchange=()=>localize(select.value);
+document.querySelectorAll('.languages a').forEach(a=>a.onclick=e=>{
+ if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button!==0)return;
+ e.preventDefault();
+ localize(a.lang);
+});
+window.addEventListener('popstate',()=>localize());
 const screenPanel=byId('screen'),ctx=screenPanel.getContext('2d');
 const modes=[...document.querySelectorAll('[data-mode]')];
 const pad=n=>String(n).padStart(2,'0');

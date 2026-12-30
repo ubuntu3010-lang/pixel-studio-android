@@ -1,10 +1,10 @@
-<p align="center"><a href="https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr"><img width="100%" src="docs/site/banner.png" alt="Pixel Studio · Panneaux LED Bluetooth pour Android"></a></p>
+<p align="center"><a href="https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html"><img width="100%" src="docs/site/banner.png" alt="Pixel Studio · Panneaux LED Bluetooth pour Android"></a></p>
 
 <div align="center">
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[▶ Essayer la démo interactive](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr)**　·　**[↓ Télécharger Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
+**[▶ Essayer la démo interactive](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html)**　·　**[↓ Télécharger Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
 
 Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
 
@@ -14,14 +14,16 @@ Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases
 
 # Pixel Studio
 
+Pixel Studio est une **alternative gratuite à iPixel Color pour Android**. [Vérifier la compatibilité de mon panneau et changer d’application](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html#ipixel-color).
+
 Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son écran est verrouillé. Tu peux lancer un minuteur sur un panneau pendant qu’un autre suit son planning. Chacun conserve son mode, sa luminosité et ses réglages de notifications.
 
 - **Direct** permet d’afficher l’heure, de lancer un minuteur ou un chronomètre, de compter les points, d’envoyer un message et de dessiner.
 - **Programme** automatise la météo, l’emploi du temps, les rappels et l’horloge de nuit. Tu choisis les notifications Android ou iPhone à afficher.
 
-| [Minuteur](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=timer) | [Score](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=score) | [Météo](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=weather) |
+| [Minuteur](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html?mode=timer) | [Score](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html?mode=score) | [Météo](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html?mode=weather) |
 | :---: | :---: | :---: |
-| [![Minuteur](docs/site/timer.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=timer) | [![Score](docs/site/score.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=score) | [![Météo](docs/site/weather.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=weather) |
+| [![Minuteur](docs/site/timer.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html?mode=timer) | [![Score](docs/site/score.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html?mode=score) | [![Météo](docs/site/weather.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html?mode=weather) |
 
 Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et le planning fonctionnent hors ligne. La météo nécessite une connexion Internet.
 

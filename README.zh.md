@@ -1,10 +1,10 @@
-<p align="center"><a href="https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh"><img width="100%" src="docs/site/banner.png" alt="Pixel Studio · 安卓蓝牙 LED 屏控制器"></a></p>
+<p align="center"><a href="https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html"><img width="100%" src="docs/site/banner.png" alt="Pixel Studio · 安卓蓝牙 LED 屏控制器"></a></p>
 
 <div align="center">
 
 [English](README.md) · **简体中文** · [Français](README.fr.md)
 
-**[▶ 体验互动演示](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh)**　·　**[↓ 下载 Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
+**[▶ 体验互动演示](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html)**　·　**[↓ 下载 Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
 
 Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
 
@@ -14,14 +14,16 @@ Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases
 
 # Pixel Studio
 
+Pixel Studio 是一款独立的 **安卓版 iPixel Color 免费替代应用**。[查看屏幕兼容性及切换方法](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html#ipixel-color)。
+
 用一部安卓手机即可控制多个蓝牙 LED 屏，锁屏后也能继续运行。例如，一块屏幕可以显示倒计时，另一块按日程自动切换内容。每块屏幕的模式、亮度和通知设置相互独立。
 
 - **手动** 可显示时钟、倒计时、秒表、比分、文字或像素画。
 - **自动日程** 可定时显示天气、课程表、提醒和低亮度夜间时钟。你可以选择显示哪些 Android 或 iPhone 通知。
 
-| [倒计时](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=timer) | [比分](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=score) | [天气](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=weather) |
+| [倒计时](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html?mode=timer) | [比分](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html?mode=score) | [天气](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html?mode=weather) |
 | :---: | :---: | :---: |
-| [![倒计时](docs/site/timer.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=timer) | [![比分](docs/site/score.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=score) | [![天气](docs/site/weather.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=weather) |
+| [![倒计时](docs/site/timer.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html?mode=timer) | [![比分](docs/site/score.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html?mode=score) | [![天气](docs/site/weather.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html?mode=weather) |
 
 Pixel Studio 支持包括简体中文在内的十种界面语言，无需电脑或账号。时钟和日程可离线运行，天气预报需要联网。
 
