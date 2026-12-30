@@ -1,19 +1,39 @@
-# Pixel Studio
+<p align="center"><a href="https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr"><img width="100%" src="docs/site/banner.png" alt="Pixel Studio · Panneaux LED Bluetooth pour Android"></a></p>
+
+<div align="center">
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[Télécharger Pixel Studio · 1.0 Alpha 23](downloads/PixelStudio-1.0-alpha.23.apk)** · [SHA-256](SHA256SUMS)
+**[▶ Essayer la démo interactive](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr)**　·　**[↓ Télécharger Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
 
-Facultatif · Installe [Pixel Relay](downloads/PixelRelay-1.0-alpha.23.apk) uniquement sur un second Android pour partager ses notifications.
+Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
+
+</div>
+
+# Pixel Studio
 
 Pilote tes panneaux LED Bluetooth depuis un téléphone Android, même quand son écran est verrouillé. Tu peux lancer un minuteur sur un panneau pendant qu’un autre suit son planning. Chacun conserve son mode, sa luminosité et ses réglages de notifications.
 
 - **Direct** permet d’afficher l’heure, de lancer un minuteur ou un chronomètre, de compter les points, d’envoyer un message et de dessiner.
 - **Programme** automatise la météo, l’emploi du temps, les rappels et l’horloge de nuit. Tu choisis les notifications Android ou iPhone à afficher.
 
+| [Minuteur](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=timer) | [Score](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=score) | [Météo](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=weather) |
+| :---: | :---: | :---: |
+| [![Minuteur](docs/site/timer.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=timer) | [![Score](docs/site/score.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=score) | [![Météo](docs/site/weather.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=fr&mode=weather) |
+
 Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et le planning fonctionnent hors ligne. La météo nécessite une connexion Internet.
 
-**Compatibilité de la version alpha** · Essais sur Android 7 avec un iPixel Color ACT1033 (64 × 16). Le pilotage simultané de plusieurs panneaux a été testé en simulation. Les pilotes iDotMatrix et CoolLEDX sont expérimentaux.
+Facultatif · Installe [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) uniquement sur le second Android pour partager ses notifications. Le test entre deux appareils physiques reste à faire.
+
+| Panneau | Compatibilité |
+| --- | --- |
+| iPixel Color ACT1033 · 64 × 16 | Testé sur un vrai panneau avec Android 7 |
+| iDotMatrix | Expérimental · 32 × 32 |
+| CoolLEDX | Expérimental · 16 lignes, de 32 à 248 colonnes par pas de 8 |
+
+### [Signaler un bug](https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=bug.yml)　·　[Proposer une idée](https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=idea.yml)
+
+Les retours sur GitHub sont publics. Écris dans ta langue. Évite les données personnelles, les notifications, les adresses des appareils et les sauvegardes.
 
 ## Nouveautés de l’Alpha 23
 
@@ -27,7 +47,7 @@ Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et
 - **Réglages → Centre de diagnostic** regroupe les tests de connexion, de défilement, de nuit et de météo. Les essais visuels se lancent pendant l’horloge de jour.
 - En Direct, touche une durée puis **Démarrer**. **Score** affiche 0–0 depuis l’horloge. Si un décompte ou un chrono est actif, utilise **Afficher 0–0** pour le remplacer.
 
-![Deux exemples de l'horloge sur une grille de 64 × 16 pixels](docs/horloge.png)
+# Installation et guide technique
 
 ## Autorisations Android dans l’Alpha 23
 

@@ -1,0 +1,24 @@
+name: "Suggest a feature · Proposer une idée · 提出建议"
+description: "What would make Pixel Studio better? Que manque-t-il ? 你希望增加什么功能？"
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in any language. **This post is public.** Leave out personal data and private messages.
+        Écris dans la langue de ton choix. **Ce message est public.** Évite toute donnée personnelle.
+        可使用任意语言。**内容公开可见。** 请勿包含私人信息。
+  - type: textarea
+    id: goal
+    attributes:
+      label: "What would you like to do? · Que voudrais-tu faire ? · 你想实现什么？"
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: "How would you use it? · Dans quelle situation ? · 使用场景"
+  - type: input
+    id: panel
+    attributes:
+      label: "Panel model · Modèle du panneau · 屏幕型号"

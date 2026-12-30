@@ -1,0 +1,37 @@
+name: "Report a bug · Signaler un bug · 报告问题"
+description: "Something went wrong? Write in your own language. Toutes les langues sont les bienvenues. 可使用中文。"
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public report · Signalement public · 公开反馈**
+        Use sample text only. Never include contact details, Bluetooth addresses, notification text or backup files.
+        Ne joins ni coordonnées, ni adresse Bluetooth, ni contenu de notification, ni sauvegarde.
+        请勿提供联系方式、蓝牙地址、通知内容或备份文件。
+  - type: input
+    id: version
+    attributes:
+      label: "App and version · Appli et version · 应用及版本"
+      placeholder: "Pixel Studio 1.0 Alpha 23 / Pixel Relay 1.0 Alpha 23"
+  - type: input
+    id: equipment
+    attributes:
+      label: "Android version & panel model · Version Android et modèle du panneau · 安卓版本与屏幕型号"
+      placeholder: "Android 14 · iPixel Color ACT1033 · 64 × 16"
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce · Étapes pour reproduire · 复现步骤"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "What happened? · Que s’est-il passé ? · 实际结果"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected result · Résultat attendu · 预期结果"

@@ -1,19 +1,39 @@
-# Pixel Studio
+<p align="center"><a href="https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh"><img width="100%" src="docs/site/banner.png" alt="Pixel Studio · 安卓蓝牙 LED 屏控制器"></a></p>
+
+<div align="center">
 
 [English](README.md) · **简体中文** · [Français](README.fr.md)
 
-**[下载 Pixel Studio · 1.0 Alpha 23](downloads/PixelStudio-1.0-alpha.23.apk)** · [SHA-256](SHA256SUMS)
+**[▶ 体验互动演示](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh)**　·　**[↓ 下载 Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**
 
-可选 · 仅需在另一部安卓手机上安装 [Pixel Relay](downloads/PixelRelay-1.0-alpha.23.apk) 来共享其通知。
+Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
+
+</div>
+
+# Pixel Studio
 
 用一部安卓手机即可控制多个蓝牙 LED 屏，锁屏后也能继续运行。例如，一块屏幕可以显示倒计时，另一块按日程自动切换内容。每块屏幕的模式、亮度和通知设置相互独立。
 
 - **手动** 可显示时钟、倒计时、秒表、比分、文字或像素画。
 - **自动日程** 可定时显示天气、课程表、提醒和低亮度夜间时钟。你可以选择显示哪些 Android 或 iPhone 通知。
 
+| [倒计时](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=timer) | [比分](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=score) | [天气](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=weather) |
+| :---: | :---: | :---: |
+| [![倒计时](docs/site/timer.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=timer) | [![比分](docs/site/score.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=score) | [![天气](docs/site/weather.png)](https://ubuntu3010-lang.github.io/pixel-studio-android/?lang=zh&mode=weather) |
+
 Pixel Studio 支持包括简体中文在内的十种界面语言，无需电脑或账号。时钟和日程可离线运行，天气预报需要联网。
 
-**测试范围** · 已在 Android 7 和 iPixel Color ACT1033（64 × 16）上进行实机测试。多屏同时运行仅经过模拟测试。iDotMatrix 和 CoolLEDX 支持仍处于实验阶段。
+可选 · 只需在另一部安卓手机上安装 [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) 以共享其通知。该实验功能仍需双机实测。
+
+| 屏幕 | 支持情况 |
+| --- | --- |
+| iPixel Color ACT1033 · 64 × 16 | 已在 Android 7 上实机测试 |
+| iDotMatrix | 实验性 · 32 × 32 |
+| CoolLEDX | 实验性 · 16 行，32 至 248 列，列数为 8 的倍数 |
+
+### [报告问题](https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=bug.yml)　·　[提出建议](https://github.com/ubuntu3010-lang/pixel-studio-android/issues/new?template=idea.yml)
+
+GitHub 反馈公开可见，可使用任何语言。请勿提供个人资料、通知内容、设备地址或备份文件。
 
 ## Alpha 23 新功能
 
@@ -28,7 +48,7 @@ Pixel Studio 支持包括简体中文在内的十种界面语言，无需电脑�
 - 在设置的诊断中心可测试连接、滚动、夜间显示和天气。显示测试需要先切换到日间时钟。
 - 在手动模式下，选择倒计时时长后需按开始。时钟模式下点比分即可显示 0–0。若倒计时或秒表正在运行，可按显示 0–0 替换。
 
-![64 × 16 时钟示例](docs/horloge.png)
+# 安装与技术指南
 
 ## Alpha 23 的 Android 权限
 
