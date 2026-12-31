@@ -34,7 +34,7 @@ def compare_path(code):
 
 
 def render(code, words):
-    assert len(words) == 50 and words[0] == code and all(words)
+    assert len(words) == 54 and words[0] == code and all(words)
     title, summary = map(escape, words[34:36])
     meta = [
         f'<title>{title}</title>',
@@ -64,6 +64,11 @@ def render(code, words):
         current = ' aria-current="page"' if c == code else ''
         links.append(f'<a href="{path(c)}" hreflang="{locale(c)}" lang="{locale(c)}"{current}>{name}</a>')
     html = template.replace('@METADATA@','\n'.join(meta)).replace('@LANGUAGES@','\n'.join(links))
+    tracks = []
+    for c, name in languages.items():
+        default = ' default' if c == code and c != 'fr' else ''
+        tracks.append(f'<track kind="subtitles" srclang="{locale(c)}" label="{name}" src="site/captions/{c}.vtt"{default}>')
+    html = html.replace('@TRACKS@', '\n'.join(tracks))
     google_lang = 'zh-CN' if code == 'zh' else code
     html = html.replace('@FORM@', form + '?hl=' + google_lang).replace('@FEEDBACK@', escape(words[26]))
     html = html.replace('@COMPARE@', compare_path(code))

@@ -49,7 +49,11 @@ const copy={
     "Open in a new tab",
     "Reporting a bug? Include your panel model, Android version and the steps to reproduce it. For an idea, describe what you want the panel to do.",
     "Prefer a public discussion? GitHub requires an account.",
-    "Pixel Studio or iPixel Color?"
+    "Pixel Studio or iPixel Color?",
+    "Watch the video",
+    "Your old Android has a new job.",
+    "Watch the timer keep running with the phone locked, then see the panel switch from weather to classes and a dim night clock.",
+    "30 seconds · Simulated display"
   ],
   "fr": [
     "fr",
@@ -101,7 +105,11 @@ const copy={
     "Ouvrir dans un nouvel onglet",
     "Un bug ? Précise le modèle du panneau, la version d’Android et les étapes pour reproduire le problème. Une idée ? Décris ce que tu aimerais afficher.",
     "Tu préfères une discussion publique ? Il faut un compte GitHub.",
-    "Pixel Studio ou iPixel Color ?"
+    "Pixel Studio ou iPixel Color ?",
+    "Voir la vidéo",
+    "Ton ancien Android a trouvé un job.",
+    "Le minuteur continue, même écran verrouillé. Puis découvre comment le panneau passe de la météo aux cours et à l’horloge de nuit.",
+    "30 secondes · Affichage simulé"
   ],
   "zh": [
     "zh",
@@ -153,7 +161,11 @@ const copy={
     "在新标签页中打开",
     "遇到问题？请注明屏幕型号、安卓版本和复现步骤。有新想法？请描述你希望屏幕显示的内容。",
     "想公开讨论？需要 GitHub 账号。",
-    "选 Pixel Studio 还是 iPixel Color？"
+    "选 Pixel Studio 还是 iPixel Color？",
+    "观看视频",
+    "让旧安卓手机派上新用场。",
+    "锁屏后倒计时仍会继续。看看屏幕如何从天气切换到课程表，再到低亮度夜间时钟。",
+    "30 秒 · 模拟显示"
   ],
   "es": [
     "es",
@@ -205,7 +217,11 @@ const copy={
     "Abrir en otra pestaña",
     "¿Un fallo? Indica el modelo del panel, la versión de Android y los pasos para reproducirlo. ¿Una idea? Describe qué quieres mostrar.",
     "¿Prefieres debatir en público? Necesitas una cuenta de GitHub.",
-    "¿Pixel Studio o iPixel Color?"
+    "¿Pixel Studio o iPixel Color?",
+    "Ver el vídeo",
+    "Dale otra vida a tu móvil Android.",
+    "El temporizador sigue con la pantalla bloqueada. Mira cómo el panel pasa del tiempo al horario de clases y al reloj nocturno.",
+    "30 segundos · Simulación"
   ],
   "de": [
     "de",
@@ -257,7 +273,11 @@ const copy={
     "In neuem Tab öffnen",
     "Ein Fehler? Nenne Panelmodell, Android-Version und die Schritte zum Nachstellen. Eine Idee? Beschreibe, was du anzeigen möchtest.",
     "Lieber öffentlich diskutieren? Dafür brauchst du ein GitHub-Konto.",
-    "Pixel Studio oder iPixel Color?"
+    "Pixel Studio oder iPixel Color?",
+    "Video ansehen",
+    "Eine neue Aufgabe für dein altes Android-Handy.",
+    "Der Timer läuft bei gesperrtem Handy weiter. Sieh, wie das Panel von Wetter zu Stundenplan und Nachtuhr wechselt.",
+    "30 Sekunden · Simulation"
   ],
   "it": [
     "it",
@@ -309,7 +329,11 @@ const copy={
     "Apri in una nuova scheda",
     "Un errore? Indica il modello del pannello, la versione Android e i passaggi per riprodurlo. Un’idea? Descrivi cosa vorresti visualizzare.",
     "Preferisci una discussione pubblica? Serve un account GitHub.",
-    "Pixel Studio o iPixel Color?"
+    "Pixel Studio o iPixel Color?",
+    "Guarda il video",
+    "Una nuova vita per il tuo vecchio Android.",
+    "Il timer continua anche con lo schermo bloccato. Guarda il pannello passare dal meteo alle lezioni e all’orologio notturno.",
+    "30 secondi · Simulazione"
   ],
   "pt": [
     "pt",
@@ -361,7 +385,11 @@ const copy={
     "Abrir em nova aba",
     "Encontrou um erro? Informe o modelo do painel, a versão do Android e como reproduzir o problema. Tem uma ideia? Descreva o que gostaria de exibir.",
     "Prefere uma conversa pública? É preciso ter conta no GitHub.",
-    "Pixel Studio ou iPixel Color?"
+    "Pixel Studio ou iPixel Color?",
+    "Ver o vídeo",
+    "Uma nova função para seu antigo Android.",
+    "O temporizador continua com a tela bloqueada. Veja o painel alternar entre a previsão, as aulas e o relógio noturno.",
+    "30 segundos · Simulação"
   ],
   "ja": [
     "ja",
@@ -413,7 +441,11 @@ const copy={
     "新しいタブで開く",
     "不具合の場合はパネルの型番、Android のバージョン、再現手順を記入してください。機能のご要望は表示したい内容をお聞かせください。",
     "公開でのやりとりには GitHub アカウントが必要です。",
-    "Pixel Studio と iPixel Color、どちらを選ぶ？"
+    "Pixel Studio と iPixel Color、どちらを選ぶ？",
+    "動画を見る",
+    "古い Android に新しい役目を。",
+    "画面をロックしてもタイマーは動きます。天気から時間割、夜間時計へと切り替わる様子をご覧ください。",
+    "30 秒 · 表示シミュレーション"
   ],
   "ko": [
     "ko",
@@ -465,7 +497,11 @@ const copy={
     "새 탭에서 열기",
     "오류라면 패널 모델과 Android 버전, 재현 방법을 적어 주세요. 아이디어라면 패널에 어떤 내용을 표시하고 싶은지 알려 주세요.",
     "공개적으로 토론하려면 GitHub 계정이 필요합니다.",
-    "Pixel Studio와 iPixel Color 중 무엇을 고를까요?"
+    "Pixel Studio와 iPixel Color 중 무엇을 고를까요?",
+    "동영상 보기",
+    "오래된 Android 폰에 새 역할을 주세요.",
+    "휴대폰을 잠가도 타이머가 계속 작동합니다. 날씨에서 시간표와 야간 시계로 바뀌는 모습을 확인하세요.",
+    "30초 · 화면 시뮬레이션"
   ],
   "ru": [
     "ru",
@@ -517,6 +553,10 @@ const copy={
     "Открыть в новой вкладке",
     "Нашли ошибку? Укажите модель панели, версию Android и шаги для повторения ошибки. Есть идея? Опишите, что хотите увидеть на панели.",
     "Для публичного обсуждения нужен аккаунт GitHub.",
-    "Pixel Studio или iPixel Color?"
+    "Pixel Studio или iPixel Color?",
+    "Смотреть видео",
+    "Новая работа для старого Android.",
+    "Таймер работает даже при заблокированном экране. Посмотрите, как панель переключается с погоды на расписание и ночные часы.",
+    "30 секунд · Симуляция"
   ]
 };

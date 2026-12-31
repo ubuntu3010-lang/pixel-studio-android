@@ -14,8 +14,16 @@ function localize(choice){
  const url=new URL(location.href);
  const page=url.pathname.split('/').pop().split('.')[0];
  const requested=(choice||url.searchParams.get('lang')||page||'en').split('-')[0].toLowerCase();
+ const oldLanguage=lang;
  lang=Object.prototype.hasOwnProperty.call(copy,requested)?requested:'en';
  tr=copy[lang];
+ if(oldLanguage!==lang){
+  const current=lang==='fr'?'':lang==='zh'?'zh-Hans':lang;
+  const subtitles=byId('film').textTracks;
+  for(let i=0;i<subtitles.length;i++){
+   subtitles[i].mode=subtitles[i].language===current?'showing':'disabled';
+  }
+ }
  const address=new URL(lang==='en'?'./':lang+'.html',url);
  url.pathname=address.pathname;
  url.searchParams.delete('lang');

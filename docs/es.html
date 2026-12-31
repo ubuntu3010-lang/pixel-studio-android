@@ -24,8 +24,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Pixel Studio", "url": "https://ubuntu3010-lang.github.io/pixel-studio-android/es.html", "description": "Convierte tu panel LED Bluetooth en reloj automático, temporizador de clase o marcador. Prueba la demo en tu navegador. Probado con iPixel Color ACT1033.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android 7+", "downloadUrl": "https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk", "image": "https://ubuntu3010-lang.github.io/pixel-studio-android/site/mark.png", "inLanguage": ["en", "fr", "zh-Hans", "es", "de", "it", "pt", "ja", "ko", "ru"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 <link rel="apple-touch-icon" href="site/mark.png">
-<link rel="icon" href="site/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="site/style.css?v=25">
-<script defer src="site/copy.js?v=25"></script><script defer src="site/pixels.js?v=25"></script><script defer src="site/demo.js?v=25"></script>
+<link rel="icon" href="site/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="site/style.css?v=27">
+<script defer src="site/copy.js?v=27"></script><script defer src="site/pixels.js?v=27"></script><script defer src="site/demo.js?v=27"></script>
 </head><body>
 <header><nav><a class="brand" href="#top"><img src="site/mark.svg" width="36" height="36" alt="">Pixel Studio</a>
 <a class="wide compare-link" href="compare-es.html" data-t="44">Comparar</a><a class="wide" href="https://github.com/ubuntu3010-lang/pixel-studio-android">GitHub</a><a class="wide" href="#feedback" data-t="4">Opiniones</a>
@@ -34,12 +34,34 @@
 <main id="top">
 <section class="hero">
 <div class="copy"><h1 data-t="1">Tu día en píxeles.</h1><p data-t="2">Controla tu panel LED Bluetooth desde Android, incluso con el teléfono bloqueado.</p></div>
-<div class="actions"><a class="cta" href="https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12 M6 10l6 6 6-6 M4 17v4h16v-4"/></svg><span data-t="3">Descargar</span> <b>APK</b></a><a class="text" href="#feedback"><span data-t="4">Opiniones</span> <span aria-hidden="true">↓</span></a></div>
+<div class="actions"><a class="cta" href="https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12 M6 10l6 6 6-6 M4 17v4h16v-4"/></svg><span data-t="3">Descargar</span> <b>APK</b></a><a class="text watch" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg><span data-t="50">Ver el vídeo</span></a><a class="text" href="#feedback"><span data-t="4">Opiniones</span> <span aria-hidden="true">↓</span></a></div>
 <div class="stage"><div class="panel"><canvas width="1536" height="384" role="img" aria-label="10:24" id="screen"><img src="site/clock.png" alt="10:24"></canvas></div></div>
 <div class="tabs"><button data-mode="clock" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2"/></svg><span data-t="5">Reloj</span></button><button data-mode="timer" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 1h6 M12 1v4 M19 7l2-2 M12 14l3-4"/></svg><span data-t="6">Temporizador</span></button><button data-mode="score" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M12 5v14 M6 10l1-1v6 M15 10h3l-3 5h3"/></svg><span data-t="7">Marcador</span></button><button data-mode="weather" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 18H6a4 4 0 1 1 .3-8A6 6 0 0 1 18 12a3 3 0 1 1 0 6h-5 M14 6V3 M19 8l2-2 M20 12h2"/></svg><span data-t="8">Tiempo</span></button><button data-mode="art" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span data-t="9">Dibujo</span></button></div>
 <div class="tools" id="timer" hidden><button id="run" data-t="10">Iniciar</button><button id="add">+30 s</button><button id="zero" data-t="12">Reiniciar</button></div>
 <div class="tools" id="score" hidden><button id="a">A +1</button><button id="b">B +1</button><button id="clear" data-t="12">Reiniciar</button></div>
 <small class="note" data-t="13">Simulación · Tiempo y dibujo de ejemplo</small>
+</section>
+<section class="cinema" id="video" aria-labelledby="film-title">
+<div class="pitch">
+<small data-t="53">30 segundos · Simulación</small>
+<h2 id="film-title" data-t="51">Dale otra vida a tu móvil Android.</h2>
+<p id="film-summary" data-t="52">El temporizador sigue con la pantalla bloqueada. Mira cómo el panel pasa del tiempo al horario de clases y al reloj nocturno.</p>
+<a class="cta" href="#download" data-t="18">Instala Pixel Studio</a>
+</div>
+<video id="film" controls playsinline preload="none" width="720" height="1280" poster="site/film.jpg" aria-labelledby="film-title" aria-describedby="film-summary">
+<source src="site/pixel-studio.mp4" type="video/mp4">
+<track kind="subtitles" srclang="en" label="English" src="site/captions/en.vtt">
+<track kind="subtitles" srclang="fr" label="Français" src="site/captions/fr.vtt">
+<track kind="subtitles" srclang="zh-Hans" label="简体中文" src="site/captions/zh.vtt">
+<track kind="subtitles" srclang="es" label="Español" src="site/captions/es.vtt" default>
+<track kind="subtitles" srclang="de" label="Deutsch" src="site/captions/de.vtt">
+<track kind="subtitles" srclang="it" label="Italiano" src="site/captions/it.vtt">
+<track kind="subtitles" srclang="pt" label="Português" src="site/captions/pt.vtt">
+<track kind="subtitles" srclang="ja" label="日本語" src="site/captions/ja.vtt">
+<track kind="subtitles" srclang="ko" label="한국어" src="site/captions/ko.vtt">
+<track kind="subtitles" srclang="ru" label="Русский" src="site/captions/ru.vtt">
+<a href="site/pixel-studio.mp4" data-t="50">Ver el vídeo</a>
+</video>
 </section>
 <section class="features">
 <article><h2 data-t="14">En directo</h2><p data-t="15">Inicia un temporizador, lleva el marcador o envía un dibujo. Guarda tus creaciones y fija tus herramientas favoritas.</p><div class="phone"><iframe title="En directo" tabindex="-1" sandbox inert aria-hidden="true" loading="lazy"></iframe></div></article>
