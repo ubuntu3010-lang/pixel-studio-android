@@ -53,6 +53,13 @@ class SharedPreferences {
     void apply(){}
 }
 class Platform {static boolean allowed(LedService s,String key){return !key.equals("scan")||s.permission==0;}}
+class Iphone {
+    static int releases;
+    static void releasePanel(BluetoothDevice device){
+        assert device.address.equals("panel");
+        releases++;
+    }
+}
 class LedService {
     int notices;void outageChanged(){notices++;}
     BluetoothManager manager=new BluetoothManager();
@@ -81,7 +88,7 @@ class Routine {static boolean powered(PanelScope p){return true;}}
 class AlertPriority {static class Alert {String text;}}
 class Direct {
     static final String MODE="Direct";
-    static class Frame {String text="display",tool="text";int delay,timerColor=-1;}
+    static class Frame {String text="display",tool="text";int delay,style,timerColor=-1;}
     static Frame live=new Frame();
     static Frame frame(PanelScope s){return live;}
     static String clockText(Calendar n,boolean seconds,boolean twelve){

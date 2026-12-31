@@ -141,6 +141,38 @@ public final class LiveSessionTest {
         assert saved.text(4000000,"").equals("12 - 8");
         saved.command("art",bits,4000000);saved.suspend(4000001);
         assert saved.text(5000000,"").equals(bits);
+        LiveSession work=new LiveSession();
+        assert work.command("focus","",0)&&show(work,0).equals("25:00");
+        assert work.alertWindow(1499900)==100;
+        assert work.command("styled","1Study",1499950)&&work.style==1;
+        assert show(work,1500000).equals("05:00")&&work.focus==2;
+        assert show(work,1800000).equals("25:00")&&work.focus==3;
+        assert show(work,5400100).equals("25:00")&&work.focus==7;
+        assert show(work,6900000).equals("00:00");
+        assert show(work,6908000).equals("18:25:09")&&work.focus==0;
+        work.command("focus","",0);work.suspend(60000);
+        assert show(work,2000000).equals("24:00")&&work.focus==1;
+        assert work.command("toggle","",2000000);
+        assert show(work,3440000).equals("05:00")&&work.focus==2;
+        String reverse=new StringBuilder(bits).reverse().toString();
+        String clip="500|"+bits+"|"+reverse;
+        assert work.command("animation",clip,4000000);
+        assert show(work,4000499).equals(bits)&&work.nextChange(4000499,0)==1;
+        assert show(work,4000500).equals(reverse)&&show(work,4001000).equals(bits);
+        assert !work.command("animation","100|"+bits+"|"+bits,4001001);
+        assert !work.command("animation",clip+"|x",4001001);
+        assert !work.command("animation",clip+"|",4001001);
+        assert !work.command("styled","9text",4001001);
+        assert work.command("styled","2Hello",4001002);
+        assert show(work,4001500).equals("Hello")&&work.style==2;
+        assert show(work,4031500).equals(reverse);
+        assert work.command("clock","",4031501)&&work.frames==null&&work.pixels.isEmpty();
+        byte[] rainbow=LiveSession.art(bits,0x82dfff,40,PanelProfile.DEFAULT);
+        PixelFrame.spectrum(rainbow,PanelProfile.DEFAULT);
+        assert rainbow[30]!=rainbow[50]||rainbow[31]!=rainbow[51];
+        java.util.zip.CRC32 sum=new java.util.zip.CRC32();sum.update(rainbow,15,rainbow.length-15);
+        assert java.nio.ByteBuffer.wrap(rainbow).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt(9)==(int)sum.getValue();
+        System.out.println("OK: Pomodoro, animation, delays, overlays, RGB blocks and CRC");
         System.out.println("OK: live tools, overlay, sleep gaps, limits, timer expiry and drawing frames");
     }
 }

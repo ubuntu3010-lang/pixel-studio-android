@@ -82,7 +82,7 @@ public class Reconnect {
             if(variant%3==1)advance(5000);
             if(variant%3==2)cb.onScanResult(1,new ScanResult("panel"));
             advance(0);
-            cb.onScanResult(1,new ScanResult("panel"));advance(0);
+            cb.onScanResult(1,new ScanResult("panel"));advance(variant%3==2?LinkPolicy.PROBE_SETTLE_MS:0);
         }
         assert current().background==background;state(stale,133,0);
         stale.cb.onServicesDiscovered(stale,0);advance(0);

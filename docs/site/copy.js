@@ -53,7 +53,11 @@ const copy={
     "Watch the video",
     "Your old Android has a new job.",
     "Watch the timer keep running with the phone locked, then see the panel switch from weather to classes and a dim night clock.",
-    "30 seconds · Simulated display"
+    "30 seconds · Simulated display",
+    "What’s new in Alpha 24",
+    "Bring your drawings to life.",
+    "Import a picture or GIF, or start with one of six motifs. Animate up to 16 frames and choose a speed. Try a rainbow message on iPixel.",
+    "Start a Pomodoro from the timer. The Android widget opens the timer, drawing editor or messages in one tap."
   ],
   "fr": [
     "fr",
@@ -109,7 +113,11 @@ const copy={
     "Voir la vidéo",
     "Ton ancien Android a trouvé un job.",
     "Le minuteur continue, même écran verrouillé. Puis découvre comment le panneau passe de la météo aux cours et à l’horloge de nuit.",
-    "30 secondes · Affichage simulé"
+    "30 secondes · Affichage simulé",
+    "Nouveautés de l’Alpha 24",
+    "Tes dessins prennent vie.",
+    "Importe une image ou un GIF, ou pars de l’un des six motifs. Assemble jusqu’à 16 images et choisis la vitesse. Sur iPixel, essaie un message arc-en-ciel.",
+    "Lance un Pomodoro depuis le minuteur. Le widget Android ouvre en un geste le minuteur, le dessin ou les messages."
   ],
   "zh": [
     "zh",
@@ -165,7 +173,11 @@ const copy={
     "观看视频",
     "让旧安卓手机派上新用场。",
     "锁屏后倒计时仍会继续。看看屏幕如何从天气切换到课程表，再到低亮度夜间时钟。",
-    "30 秒 · 模拟显示"
+    "30 秒 · 模拟显示",
+    "Alpha 24 新功能",
+    "让像素画动起来。",
+    "导入图片或 GIF，也可以从六种图案中选择。最多可编辑 16 帧并调整播放速度。在 iPixel 屏上试试彩虹文字。",
+    "在计时器中启动番茄钟。通过安卓桌面小组件，一键打开计时器、绘图或消息。"
   ],
   "es": [
     "es",
@@ -221,7 +233,11 @@ const copy={
     "Ver el vídeo",
     "Dale otra vida a tu móvil Android.",
     "El temporizador sigue con la pantalla bloqueada. Mira cómo el panel pasa del tiempo al horario de clases y al reloj nocturno.",
-    "30 segundos · Simulación"
+    "30 segundos · Simulación",
+    "Novedades de la Alpha 24",
+    "Dale vida a tus dibujos.",
+    "Importa una imagen o un GIF, o empieza con uno de los seis diseños. Anima hasta 16 fotogramas y ajusta la velocidad. Prueba los mensajes arcoíris en iPixel.",
+    "Inicia un Pomodoro desde el temporizador. El widget de Android abre el temporizador, el editor de dibujo o los mensajes con un toque."
   ],
   "de": [
     "de",
@@ -277,7 +293,11 @@ const copy={
     "Video ansehen",
     "Eine neue Aufgabe für dein altes Android-Handy.",
     "Der Timer läuft bei gesperrtem Handy weiter. Sieh, wie das Panel von Wetter zu Stundenplan und Nachtuhr wechselt.",
-    "30 Sekunden · Simulation"
+    "30 Sekunden · Simulation",
+    "Neu in Alpha 24",
+    "Deine Zeichnungen werden lebendig.",
+    "Importiere ein Bild oder GIF oder wähle eines von sechs Motiven. Animiere bis zu 16 Bilder und wähle das Tempo. Probiere auf iPixel Text in Regenbogenfarben aus.",
+    "Starte einen Pomodoro über den Timer. Mit dem Android-Widget öffnest du Timer, Zeichenwerkzeug oder Nachrichten mit einem Tippen."
   ],
   "it": [
     "it",
@@ -333,7 +353,11 @@ const copy={
     "Guarda il video",
     "Una nuova vita per il tuo vecchio Android.",
     "Il timer continua anche con lo schermo bloccato. Guarda il pannello passare dal meteo alle lezioni e all’orologio notturno.",
-    "30 secondi · Simulazione"
+    "30 secondi · Simulazione",
+    "Novità di Alpha 24",
+    "Dai vita ai tuoi disegni.",
+    "Importa un’immagine o una GIF oppure parti da uno dei sei motivi. Anima fino a 16 fotogrammi e scegli la velocità. Prova i messaggi arcobaleno su iPixel.",
+    "Avvia un Pomodoro dal timer. Il widget Android apre il timer, il disegno o i messaggi con un tocco."
   ],
   "pt": [
     "pt",
@@ -389,7 +413,11 @@ const copy={
     "Ver o vídeo",
     "Uma nova função para seu antigo Android.",
     "O temporizador continua com a tela bloqueada. Veja o painel alternar entre a previsão, as aulas e o relógio noturno.",
-    "30 segundos · Simulação"
+    "30 segundos · Simulação",
+    "Novidades da Alpha 24",
+    "Dê vida aos seus desenhos.",
+    "Importe uma imagem ou um GIF ou comece com um dos seis modelos. Anime até 16 quadros e escolha a velocidade. Experimente mensagens em arco-íris no iPixel.",
+    "Inicie um Pomodoro no temporizador. O widget do Android abre o temporizador, o desenho ou as mensagens com um toque."
   ],
   "ja": [
     "ja",
@@ -445,7 +473,11 @@ const copy={
     "動画を見る",
     "古い Android に新しい役目を。",
     "画面をロックしてもタイマーは動きます。天気から時間割、夜間時計へと切り替わる様子をご覧ください。",
-    "30 秒 · 表示シミュレーション"
+    "30 秒 · 表示シミュレーション",
+    "Alpha 24 の新機能",
+    "描いた絵が動き出す。",
+    "画像や GIF を読み込むか、6 種類の図柄から選んで、最大 16 コマのアニメーションを作れます。再生速度を調整し、iPixel では虹色のメッセージも試せます。",
+    "タイマーからポモドーロを開始。Android ウィジェットからタイマー、お絵描き、メッセージをワンタップで開けます。"
   ],
   "ko": [
     "ko",
@@ -501,7 +533,11 @@ const copy={
     "동영상 보기",
     "오래된 Android 폰에 새 역할을 주세요.",
     "휴대폰을 잠가도 타이머가 계속 작동합니다. 날씨에서 시간표와 야간 시계로 바뀌는 모습을 확인하세요.",
-    "30초 · 화면 시뮬레이션"
+    "30초 · 화면 시뮬레이션",
+    "Alpha 24의 새로운 기능",
+    "그림에 생기를 더하세요.",
+    "이미지나 GIF를 불러오거나 여섯 가지 도안 중 하나를 골라 보세요. 최대 16프레임으로 만들고 속도를 조절하세요. iPixel에서는 무지개색 메시지도 보낼 수 있어요.",
+    "타이머에서 뽀모도로를 시작하세요. Android 위젯으로 타이머, 그림, 메시지를 한 번에 열 수 있어요."
   ],
   "ru": [
     "ru",
@@ -557,6 +593,10 @@ const copy={
     "Смотреть видео",
     "Новая работа для старого Android.",
     "Таймер работает даже при заблокированном экране. Посмотрите, как панель переключается с погоды на расписание и ночные часы.",
-    "30 секунд · Симуляция"
+    "30 секунд · Симуляция",
+    "Новое в Alpha 24",
+    "Оживите свои рисунки.",
+    "Импортируйте изображение или GIF либо выберите один из шести узоров. Соберите до 16 кадров и выберите скорость. На iPixel попробуйте радужный текст.",
+    "Запустите Pomodoro в таймере. Виджет Android открывает таймер, рисование или сообщения одним касанием."
   ]
 };

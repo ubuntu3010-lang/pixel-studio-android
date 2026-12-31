@@ -101,6 +101,34 @@ public final class ProfilesProbe extends BroadcastReceiver {
             check(top>=2&&bottom<=12&&bottom-top>=6&&bottom-top<=9,"timer margins");
         }
     }
+    private static void creative(PanelScope panel)throws Exception{
+        // Two synthetic checker halves, 500 ms per frame.
+        byte[] gif=android.util.Base64.decode("R0lGODlhIAAQAPcfMQAAACQAAEgAAGwAAJAAALQAANgAAPwAAAAkACQkAEgkAGwkAJAkALQkANgkAPwkAABIACRIAEhIAGxIAJBIALRIANhIAPxIAABsACRsAEhsAGxsAJBsALRsANhsAPxsAACQACSQAEiQAGyQAJCQALSQANiQAPyQAAC0ACS0AEi0AGy0AJC0ALS0ANi0APy0AADYACTYAEjYAGzYAJDYALTYANjYAPzYAAD8ACT8AEj8AGz8AJD8ALT8ANj8APz8AAAAVSQAVUgAVWwAVZAAVbQAVdgAVfwAVQAkVSQkVUgkVWwkVZAkVbQkVdgkVfwkVQBIVSRIVUhIVWxIVZBIVbRIVdhIVfxIVQBsVSRsVUhsVWxsVZBsVbRsVdhsVfxsVQCQVSSQVUiQVWyQVZCQVbSQVdiQVfyQVQC0VSS0VUi0VWy0VZC0VbS0Vdi0Vfy0VQDYVSTYVUjYVWzYVZDYVbTYVdjYVfzYVQD8VST8VUj8VWz8VZD8VbT8Vdj8Vfz8VQAAqiQAqkgAqmwAqpAAqrQAqtgAqvwAqgAkqiQkqkgkqmwkqpAkqrQkqtgkqvwkqgBIqiRIqkhIqmxIqpBIqrRIqthIqvxIqgBsqiRsqkhsqmxsqpBsqrRsqthsqvxsqgCQqiSQqkiQqmyQqpCQqrSQqtiQqvyQqgC0qiS0qki0qmy0qpC0qrS0qti0qvy0qgDYqiTYqkjYqmzYqpDYqrTYqtjYqvzYqgD8qiT8qkj8qmz8qpD8qrT8qtj8qvz8qgAA/yQA/0gA/2wA/5AA/7QA/9gA//wA/wAk/yQk/0gk/2wk/5Ak/7Qk/9gk//wk/wBI/yRI/0hI/2xI/5BI/7RI/9hI//xI/wBs/yRs/0hs/2xs/5Bs/7Rs/9hs//xs/wCQ/ySQ/0iQ/2yQ/5CQ/7SQ/9iQ//yQ/wC0/yS0/0i0/2y0/5C0/7S0/9i0//y0/wDY/yTY/0jY/2zY/5DY/7TY/9jY//zY/wD8/yT8/0j8/2z8/5D8/7T8/9j8//z8/yH/C05FVFNDQVBFMi4wAwEAAAAh+QQEMgAfACwAAAAAIAAQAAAIVQB//RtI8J/AggMBKFzIsCEAhBAROpy4MKLFfxQpXoyYcWLBgwhBdnS4EeLIhiUlnqyYkuDKhSA/cnz5sGVCmjZvvsyJESfBmD9d+rRJsybRoS2LBgQAIfkEBDIAHwAsAAAAACAAEAAACFMAAQgcSLAggF//Eir8h3BhQoMQBzqc6DBiRIoY/1mEmJHiRoMLGzoU+bFgx4klCZ6smFLgyoUtBYoM6THmS4UxAdx8aHNnTpoTSfa8+dPn0JcBAQA7",0);
+        JSONArray result=new JSONArray(ImageImport.convert(new java.io.ByteArrayInputStream(gif),64,16));
+        check(result.length()==2,"GIF frame count "+result.length());
+        String first=result.getString(0),last=result.getString(1);
+        check(first.length()==1024&&first.charAt(0)=='_'&&first.charAt(20)>'8'&&last.charAt(20)<'8',"GIF scaled and centered "+first.substring(0,64)+" "+last.substring(0,64));
+        android.graphics.Bitmap still=android.graphics.Bitmap.createBitmap(10,10,android.graphics.Bitmap.Config.ARGB_8888);
+        still.eraseColor(0xffffffff);
+        java.io.ByteArrayOutputStream data=new java.io.ByteArrayOutputStream();
+        still.compress(android.graphics.Bitmap.CompressFormat.PNG,100,data);still.recycle();
+        JSONArray image=new JSONArray(ImageImport.convert(new java.io.ByteArrayInputStream(data.toByteArray()),32,32));
+        check(image.length()==1&&image.getString(0).matches("f{1024}"),"PNG image");
+        boolean invalid=false;
+        try{ImageImport.convert(new java.io.ByteArrayInputStream(new byte[5]),32,32);}
+        catch(java.io.IOException expected){invalid=true;}
+        check(invalid,"damaged image");
+        check(Direct.command(panel,"focus","")&&Direct.frame(panel).text.equals("25:00"),"focus");
+        panel.session=null;
+        check(new JSONArray(Direct.snapshot(panel)).getInt(12)==1,"restore focus");
+        String clip="500|"+first.replaceAll("[0-7_]","0").replaceAll("[89a-f]","1")+"|"+
+            last.replaceAll("[0-7_]","0").replaceAll("[89a-f]","1");
+        check(Direct.command(panel,"animation",clip),"send animation");
+        panel.session=null;
+        check(new JSONArray(Direct.snapshot(panel)).getBoolean(14)&&Direct.frame(panel).delay>0,"restore animation");
+        check(Direct.command(panel,"styled","1Test")&&Direct.frame(panel).style==1,"spectrum");
+        check(Direct.command(panel,"clock",""),"reset after creative");
+    }
     public void onReceive(Context c,Intent intent){
         try{
             PanelStore store=new PanelStore(c.getSharedPreferences("panel",0));
@@ -134,6 +162,7 @@ public final class ProfilesProbe extends BroadcastReceiver {
                 return;
             }
             check(Direct.active(a)&&Direct.active(b),"default modes");
+            creative(a);
             a.getSharedPreferences("panel",0).edit().putInt("day",65).apply();
             b.getSharedPreferences("panel",0).edit().putInt("day",15).apply();
             b.getSharedPreferences("routine",0).edit().putString("events",week("Perso#0"))
@@ -163,7 +192,7 @@ public final class ProfilesProbe extends BroadcastReceiver {
             b.alerts.reset();
             b.schedule.arm(b,System.currentTimeMillis()+4000,"Perso#0",0);
             Routine.schedule(a); // Must not cancel B's alarm.
-            setResultData("PASS modes, timer, power, brightness, seconds, fields, filters, alerts, live Android + iPhone opt-in, B armed");
+            setResultData("PASS modes, GIF, PNG, animation, focus, spectrum, timer, power, brightness, seconds, fields, filters, alerts, live Android + iPhone opt-in, B armed");
         }catch(Throwable failure){setResultData("FAIL "+failure+" "+failure.getStackTrace()[0]);}
     }
 }

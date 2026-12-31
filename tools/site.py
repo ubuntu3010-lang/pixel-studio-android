@@ -34,7 +34,7 @@ def compare_path(code):
 
 
 def render(code, words):
-    assert len(words) == 54 and words[0] == code and all(words)
+    assert len(words) == 58 and words[0] == code and all(words)
     title, summary = map(escape, words[34:36])
     meta = [
         f'<title>{title}</title>',
@@ -53,7 +53,7 @@ def render(code, words):
     app = {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication',
         'name': 'Pixel Studio', 'url': url(code), 'description': words[35],
-        'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Android 7+',
+        'softwareVersion': '1.0-alpha.24', 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Android 7+',
         'downloadUrl': apk, 'image': base + 'site/mark.png',
         'inLanguage': [locale(c) for c in languages],
         'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
@@ -110,7 +110,7 @@ def render_comparison(code, words):
 <meta property="og:description" content="{summary}"><meta property="og:url" content="{here}">
 <meta property="og:image" content="{base}site/cover.png">
 <link rel="icon" href="site/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site/style.css?v=26"></head><body>
+<link rel="stylesheet" href="site/style.css?v=28"></head><body>
 <header><nav><a class="brand" href="{home}">{mark}</a>
 <a href="#languages" lang="{locale(code)}" aria-label="{escape(words[32])}">{code.upper()}</a>
 <a class="small" href="{home}#download">{escape(words[3])}</a></nav></header>
@@ -126,7 +126,7 @@ def render_comparison(code, words):
 {''.join(rows)}
 <section class="sources"><h2>{lines[14]}</h2><p>{lines[15]}</p>
 <div class="more">
-<a href="https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23">Pixel Studio Alpha 23</a>
+<a href="https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.24">Pixel Studio Alpha 24</a>
 <a href="https://play.google.com/store/apps/details?id=com.wifiled.ipixels&amp;hl={code}">iPixel Color · Google Play</a>
 <a href="https://www.lampa.it/pdf/9/95/95780-M-01.pdf?t=1734591086#page=2">{lines[16]} · PDF</a>
 </div></section></main>
@@ -142,7 +142,7 @@ for lang, text in translations.items():
     page.write_text(render(lang, text), encoding='utf-8')
     (docs / compare_path(lang)).write_text(render_comparison(lang, text), encoding='utf-8')
     addresses.extend([url(lang), base + compare_path(lang)])
-entries = '\n'.join(f'  <url><loc>{address}</loc></url>' for address in addresses)
+entries = '\n'.join(f'  <url><loc>{address}</loc><lastmod>2026-12-31</lastmod></url>' for address in addresses)
 (docs / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

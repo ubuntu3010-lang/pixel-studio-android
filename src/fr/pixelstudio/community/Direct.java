@@ -41,9 +41,13 @@ final class Direct {
         s.tool=p.getString("tool","clock");
         s.seconds=p.getBoolean("seconds",true);
         s.pixels=p.getString("pixels","");
-        if("art".equals(s.tool)&&PanelArt.read(s.pixels)==null)s.select("clock");
+        if("art".equals(s.tool)&&PanelArt.read(s.pixels)==null
+            && !s.animation(s.pixels,SystemClock.elapsedRealtime()))s.select("clock");
+        if("timer".equals(s.tool))s.focus=p.getInt("focus",0);
         s.left=p.getInt("left",0);s.right=p.getInt("right",0);
         s.base=p.getLong("base",0);s.total=p.getLong("total",s.base);s.started=p.getLong("started",0);
+        if(s.frames!=null && (p.getInt("boot",-2)!=boot(c)||s.started>SystemClock.elapsedRealtime()))
+            s.started=SystemClock.elapsedRealtime();
         s.running=p.getBoolean("running",false);
         if(s.running && (p.getInt("boot",-2)!=boot(c)||SystemClock.elapsedRealtime()<s.started))
             s.select("clock");
@@ -79,17 +83,18 @@ final class Direct {
         return prefs(c).edit().putString("tool",s.tool).putBoolean("seconds",s.seconds)
             .putLong("total",s.total).putLong("started",s.started).putLong("base",s.base).putBoolean("running",s.running)
             .putInt("boot",boot(c)).putInt("left",s.left).putInt("right",s.right)
-            .putString("pixels",s.pixels);
+            .putInt("focus",s.focus).putString("pixels",s.pixels);
     }
     static final class Frame {
         final String tool,text,source;
         final long delay;
         final long remaining;
-        final int timerColor;
+        final int timerColor,style;
         Frame(LiveSession s,long now,PanelScope scope){
             Alerts alerts=scope.alerts;
             s.advance(now);
             AlertPriority.Alert alert=MODE.equals(alerts.mode)?alerts.visible(scope):null;
+            style=alert==null&&!s.message.isEmpty()?s.style:0;
             if(alert!=null){
                 remaining=timerColor=-1;
                 source=alert.android?"Android":"iPhone";
@@ -103,6 +108,7 @@ final class Direct {
             delay=s.nextChange(now,System.currentTimeMillis());
             remaining=tool.equals("timer")?s.value(now):-1;
             timerColor=remaining<0?-1:LiveSession.timerColor(
+                s.focus>0?(s.focus%2==0?0x55efb0:0xffae56):
                 scope.getSharedPreferences("panel",0).getInt("color",0x82dfff),remaining,s.running);
             if(remaining==0){
                 text=prefs(scope).getString("signal","00:00");
@@ -128,7 +134,8 @@ final class Direct {
         Frame frame=frame(c);
         return new JSONArray().put(frame.tool).put(frame.text).put(session.running)
             .put(session.seconds).put(session.left).put(session.right).put(session.tool).put(frame.delay).put(frame.source)
-            .put(frame.remaining).put(session.total).put(frame.timerColor).toString();
+            .put(frame.remaining).put(session.total).put(frame.timerColor)
+            .put(session.focus).put(frame.style).put(session.frames!=null).toString();
     }
     static void switchMode(Context c,boolean enabled){
         synchronized(Routine.class){

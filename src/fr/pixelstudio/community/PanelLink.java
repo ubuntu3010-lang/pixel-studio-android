@@ -55,6 +55,11 @@ final class PanelLink {
         ui.removeCallbacks(warn);
         if(prolonged){prolonged=false;owner.outageChanged();}
     }
+    private boolean initialProbe;
+    void startSaved(long delay){
+        initialProbe=store.type(address)!=0;
+        start(delay+(initialProbe?LinkPolicy.STARTUP_SETTLE_MS:0));
+    }
     void start(long delay){watch();later(delay);}
     void dispose(){active=false;restored();close();ui.removeCallbacksAndMessages(null);}
     void radio(int state){
@@ -164,14 +169,16 @@ final class PanelLink {
         ui.postDelayed(timeout,ms);
     }
     private void open(){
-        if(!active||link!=null||probe!=null)return;
+        if(!active||link!=null||probe!=null||scannedDevice!=null)return;
         releaseRetiring();
         if(!Platform.allowed(owner,"connect")){status="Accès requis";return;}
         if(adapter==null||!adapter.isEnabled()){status="Bluetooth désactivé";return;}
         if(!BluetoothAdapter.checkBluetoothAddress(address)){unsupported("adresse");return;}
         // After a timeout, refresh Android's BLE discovery for this device only.
         // Never silently switch to a different panel. Keep direct GATT as fallback.
-        if(!recovery.pending()&&retries>0&&probeSaved(address))return;
+        boolean scanFirst=initialProbe||retries>0;
+        initialProbe=false;
+        if(!recovery.pending()&&scanFirst&&probeSaved(address))return;
         connectSaved();
     }
     private boolean probeSaved(String address){
@@ -187,7 +194,9 @@ final class PanelLink {
                         seen=true;
                         Log.i(TAG,"Bandeau mémorisé détecté");
                         stopProbe();
-                        connectSaved(result.getDevice());
+                        // Let the scanner unregister before allocating a GATT client.
+                        scannedDevice=result.getDevice();
+                        ui.postDelayed(afterScan,LinkPolicy.PROBE_SETTLE_MS);
                     });
                 }
                 @Override public void onScanFailed(int code){
@@ -208,6 +217,12 @@ final class PanelLink {
         if(old!=null&&scanner!=null)try{scanner.stopScan(old);}catch(RuntimeException ignored){}
         scanner=null;
     }
+    private BluetoothDevice scannedDevice;
+    private final Runnable afterScan=()->{
+        BluetoothDevice device=scannedDevice;
+        scannedDevice=null;
+        if(device!=null)connectSaved(device);
+    };
     private void connectSaved(){connectSaved(null);}
     private void connectSaved(BluetoothDevice scanned){
         if(!active||link!=null||probe!=null)return;
@@ -235,9 +250,13 @@ final class PanelLink {
         watch();
         health.failure(ready?(disconnected?PanelHealth.LOST:PanelHealth.WRITE):
                 identifying?PanelHealth.IDENTIFY:PanelHealth.CONNECT);
-        if(identifying||(!ready&&seen))recovery.failedIdentification();
+        if(identifying||(!ready&&(seen||(!backgroundAttempt&&retries>0))))recovery.failedIdentification();
         if(backgroundAttempt&&!ready)retryWithAutoTransport=true;
+        BluetoothGatt stale=link;
         close(!disconnected,disconnected);
+        // Drop only the matching peripheral from our companion GATT server.
+        // Keep the iPhone, other displays and the system adapter running.
+        if(stale!=null&&recovery.pending())Iphone.releasePanel(stale.getDevice());
         if(!active)return;
         int seconds=LinkPolicy.retrySeconds(retries++);
         if(prolonged&&!owner.getSystemService(BatteryManager.class).isCharging())seconds=Math.max(seconds,30);
@@ -259,6 +278,8 @@ final class PanelLink {
     private void close(boolean waitForDisconnect,boolean disconnected){
         releaseRetiring();
         stopProbe();
+        ui.removeCallbacks(afterScan);
+        scannedDevice=null;
         tickAfter(0);
         ui.removeCallbacks(checkConnection);
         identifying=discovering=seen=backgroundAttempt=false;
@@ -578,7 +599,7 @@ final class PanelLink {
         if(live&&preview==0&&demoUntil==0){
             Direct.Frame f=Direct.frame(scope);
             tickAfter(f.delay,"message".equals(f.tool)||"timer".equals(f.tool));
-            output(f.text,"art".equals(f.tool),1,"clock".equals(f.tool),f.timerColor);
+            output(f.text,"art".equals(f.tool),1,"clock".equals(f.tool),f.timerColor,f.style);
             return;
         }
         String message=live?"":scope.schedule.panelText(mode);
@@ -609,20 +630,24 @@ final class PanelLink {
                 message=heldClock;
             }
         }else tickAfter(wait,brief);
-        output(message,false,NightLight.divisor(requested),isClock,-1);
+        output(message,false,NightLight.divisor(requested),isClock,-1,0);
     }
     private boolean wasArt;
     private int renderedDivisor,confirmedDivisor;
-    private int renderedFace;
+    private int renderedFace,renderedStyle;
     private boolean renderedTimer;
-    private void output(String message,boolean art,int divisor,boolean clock,int timerColor){
+    private void output(String message,boolean art,int divisor,boolean clock,int timerColor,int style){
         boolean timer=timerColor>=0;
         int face=clock?settings.getInt("face",0):0;
         int tint=clock?settings.getInt("clockTint",0):0;
         int color=timer?timerColor:NightLight.rgb(tint==0?settings.getInt("color",0x82dfff):tint,divisor), speed=settings.getInt("speed",40);
         renderedDivisor=divisor;
-        if(face!=renderedFace||timer!=renderedTimer||art!=wasArt||!message.equals(rendered)||color!=renderedColor||speed!=renderedSpeed){
+        if(style==2)speed=20;
+        if(style==3)speed=90;
+        if(style!=renderedStyle||face!=renderedFace||timer!=renderedTimer||art!=wasArt||!message.equals(rendered)||color!=renderedColor||speed!=renderedSpeed){
             raster=art?LiveSession.art(message,color,speed,profile):font.message(message,color,speed,profile,face,timer);
+            if(style==1)PixelFrame.spectrum(raster,profile);
+            renderedStyle=style;
             renderedFace=face;renderedTimer=timer;
             wasArt=art;
             rendered=message;renderedColor=color;renderedSpeed=speed;

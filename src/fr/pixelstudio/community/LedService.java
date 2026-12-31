@@ -27,7 +27,7 @@ public final class LedService extends Service {
     static String error(String address){return errors.get(address);}
     static boolean anyReady(){
         LedService s=live;
-        if(s!=null)for(PanelLink p:s.links.values())if(p.ready)return true;
+        if(s!=null)for(PanelLink p:s.links.values())if(p.ready&&p.health.since>=0)return true;
         return false;
     }
     static void resume(Context c){
@@ -54,7 +54,7 @@ public final class LedService extends Service {
     private void reconcile(){
         store.reconcile(links,(a,delay)->{
             PanelLink p=new PanelLink(this,a,settings);
-            p.start(delay);
+            p.startSaved(delay);
             return p;
         },PanelLink::dispose);
         if(links.isEmpty())stopSelf();

@@ -4,9 +4,9 @@
 
 **English** · [简体中文](README.zh.md) · [Français](README.fr.md)
 
-**[↓ Download Pixel Studio · 1.0 Alpha 23](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelStudio-1.0-alpha.23.apk)**　·　**[▶ Try the interactive demo](https://ubuntu3010-lang.github.io/pixel-studio-android/)**
+**[↓ Download Pixel Studio · 1.0 Alpha 24](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.24/PixelStudio-1.0-alpha.24.apk)**　·　**[▶ Try the interactive demo](https://ubuntu3010-lang.github.io/pixel-studio-android/)**
 
-Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.23)
+Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.24)
 
 [Offline demo (ZIP)](https://github.com/ubuntu3010-lang/pixel-studio-android/raw/refs/heads/main/downloads/Pixel-Studio-Demo.zip) · Extract the file and open the HTML page in a browser. No installation required.
 
@@ -29,6 +29,16 @@ Pixel Studio works without a PC or an account and offers ten interface languages
 
 Optional · Install [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) only on a second Android phone to share its notifications. This experimental feature still needs testing between two physical devices.
 
+## What’s new in Alpha 24
+
+- **Animate a drawing.** Start with six built-in motifs or import an image or GIF. Edit up to 16 frames and choose 0.5, 1 or 2 seconds per frame. Keep the controller within Bluetooth range during playback.
+- **Send a rainbow message** on iPixel or choose a slower or faster scroll. The clock returns after 30 seconds in Live.
+- **Run a Pomodoro.** Four 25-minute sessions alternate with three 5-minute breaks. The digits change color and the clock returns eight seconds after the last countdown.
+- **Add the Android widget** for quick access to the timer, drawing editor and messages. In Schedule it opens settings and leaves your routine running.
+- **Reconnect after a restart.** Pixel Studio looks for your saved panel before starting the automatic iPhone connection. Recovery from Bluetooth errors 133 and 22 was observed on Android 7 with an ACT1033.
+
+[Compare with iPixel Color](https://ubuntu3010-lang.github.io/pixel-studio-android/compare.html) · [Send private feedback](https://ubuntu3010-lang.github.io/pixel-studio-android/#feedback) · [Alpha 24 guide (French)](docs/alpha24.fr.md)
+
 <a id="ipixel-color"></a>
 
 ## How do I switch from iPixel Color?
@@ -45,7 +55,8 @@ Power the panel and close iPixel Color so it releases the Bluetooth connection. 
 
 GitHub feedback is public. Write in any language. Omit personal details, notification text, device addresses and backups.
 
-## What’s new in Alpha 23
+<details>
+<summary>Alpha 23</summary>
 
 - In **Settings → Android → Another phone**, tap **Link an Android phone**. You can pause and resume the connection without repeating setup. This feature is experimental.
 - New installations can choose a language, a mode and a panel, or try the preview without hardware.
@@ -57,17 +68,19 @@ GitHub feedback is public. Write in any language. Omit personal details, notific
 - **Settings → Diagnostics** groups the connection, scrolling, night and weather tests. Visual tests require the daytime clock.
 - In Live, select a timer duration and tap **Start**. **Score** shows 0–0 from the clock. Use **Show 0–0** to replace a timer or stopwatch.
 
+</details>
+
 # Setup and technical guide
 
-## Android permissions in Alpha 23
+## Android permissions in Alpha 24
 
-Alpha 23 targets Android 15 (API 35) and supports Android 7 (API 24) and later. Open **Settings → Permissions** on the controller.
+Alpha 24 targets Android 15 (API 35) and supports Android 7 (API 24) and later. Open **Settings → Permissions** on the controller.
 
 - On Android 12 and later, allow nearby devices to find a panel. Linking an iPhone also needs Bluetooth advertising. Android 7–11 requires location access for scanning. Pixel Studio does not request background location.
 - **Pixel Studio notifications** displays the app’s own notices on the phone. This permission is optional for LED output. Access to notifications from other apps stays separate and off by default.
 - In Schedule mode on Android 12 and later, allow **Exact alarms** for time-sensitive reminders. Without this permission Android can delay or skip short display periods. Return to the app after changing permissions to check the panel state.
 
-In Alpha 23, reading and bedtime prompts last up to 30 seconds. When a temporary message expires, the panel resumes the current clock, scheduled content or live tool. The forecast keeps its two-minute slot. Custom messages keep their configured durations. If Bluetooth disconnects, the panel can retain its last frame until the link recovers.
+In Alpha 24, reading and bedtime prompts last up to 30 seconds. When a temporary message expires, the panel resumes the current clock, scheduled content or live tool. The forecast keeps its two-minute slot. Custom messages keep their configured durations. If Bluetooth disconnects, the panel can retain its last frame until the link recovers.
 
 ## Control each panel independently
 
@@ -91,7 +104,7 @@ Choose **Settings → Backup → Export** and pick a private folder. The app rea
 
 **Import** checks the file and rebuilds the schedule before showing a preview. Export the current settings before choosing **Restore** to replace them. Bluetooth pairings, permissions, active sources, received alerts, mode and running timers do not transfer. Reconnect devices and enable sources separately on a new phone.
 
-The saved panel gets up to 8.5 seconds to connect before automatic iPhone reconnection starts.
+The saved panel gets up to 15 seconds to connect before automatic iPhone reconnection starts.
 
 Starting with 1.0-alpha.19, if Bluetooth connects but panel identification fails twice, Pixel Studio asks Android to reconnect that panel in the background. If Android cannot establish the link within 35 seconds, direct retries resume. Bluetooth stays on for other devices. A manually paused panel stays paused until you reconnect it from **Panels**.
 

@@ -64,10 +64,10 @@ final class PanelWire {
         }
         ByteBuffer.wrap(data).putShort(offset-2,(short)(3*plane));
         // One bit per channel. Preserve the strongest channel for very dim colors.
-        int max=Math.max(f[22]&255,Math.max(f[23]&255,f[24]&255));
-        for(int c=0;c<3;c++){
-            if(max==0||(f[22+c]&255)<Math.min(128,max))continue;
-            for(int x=0;x<width;x++)for(int y=0;y<16;y++){
+        for(int x=0;x<width;x++){
+            int at=30+(x/8)*20;
+            int max=Math.max(f[at]&255,Math.max(f[at+1]&255,f[at+2]&255));
+            for(int c=0;c<3;c++)if(max>0&&(f[at+c]&255)>=Math.min(128,max))for(int y=0;y<16;y++){
                 if((f[33+(x/8)*20+y]&(1<<(x%8)))!=0)
                     data[offset+c*plane+2*x+y/8]|=(byte)(128>>(y%8));
             }

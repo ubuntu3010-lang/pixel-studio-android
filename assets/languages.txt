@@ -418,3 +418,35 @@ La reconnexion est automatique. Arrêter suspend la connexion sans oublier le t�
 Dans Pixel Studio, ouvre Réglages → Android → Autre téléphone → Relier un Android.|In Pixel Studio, open Settings → Android → Another phone → Link an Android phone.|在 Pixel Studio 中打开设置 → Android → 另一部手机 → 连接安卓手机。|Pixel Studio で 設定 → Android → 別のスマートフォン → Android を接続 を開きます。|Pixel Studio에서 설정 → Android → 다른 휴대전화 → Android 연결을 여세요.|En Pixel Studio, abre Ajustes → Android → Otro teléfono → Vincular un Android.|Öffne in Pixel Studio Einstellungen → Android → Anderes Telefon → Android verbinden.|In Pixel Studio, apri Impostazioni → Android → Altro telefono → Collega un Android.|No Pixel Studio, abra Ajustes → Android → Outro telefone → Vincular um Android.|В Pixel Studio откройте Настройки → Android → Другой телефон → Подключить Android.
 Pixel Relay|Pixel Relay|Pixel Relay|Pixel Relay|Pixel Relay|Pixel Relay|Pixel Relay|Pixel Relay|Pixel Relay|Pixel Relay
 Sélectionne les mêmes alertes dans Pixel Relay.|Select the same alerts in Pixel Relay.|请在 Pixel Relay 中选择相同的通知类型。|Pixel Relay でも同じ通知を選んでください。|Pixel Relay에서도 같은 알림을 선택하세요.|Selecciona las mismas alertas en Pixel Relay.|Wähle in Pixel Relay dieselben Hinweise aus.|Scegli gli stessi avvisi in Pixel Relay.|Escolha os mesmos alertas no Pixel Relay.|Выберите те же оповещения в Pixel Relay.
+Pomodoro|Pomodoro|番茄钟|ポモドーロ|뽀모도로|Pomodoro|Pomodoro|Pomodoro|Pomodoro|Помодоро
+Concentration|Focus|专注|集中|집중|Concentración|Fokus|Concentrazione|Foco|Фокус
+Normal|Normal|普通|標準|기본|Normal|Normal|Normale|Normal|Обычный
+Arc-en-ciel|Rainbow|彩虹|虹色|무지개|Arcoíris|Regenbogen|Arcobaleno|Arco-íris|Радуга
+Lent|Slow|慢速|低速|느리게|Lento|Langsam|Lento|Lento|Медленно
+Rapide|Fast|快速|高速|빠르게|Rápido|Schnell|Veloce|Rápido|Быстро
+Image ou GIF|Image or GIF|图片或 GIF|画像・GIF|이미지 또는 GIF|Imagen o GIF|Bild oder GIF|Immagine o GIF|Imagem ou GIF|Фото или GIF
+Motifs|Patterns|图案|模様|패턴|Patrones|Motive|Motivi|Padrões|Узоры
+Contraste|Contrast|对比度|コントラスト|대비|Contraste|Kontrast|Contrasto|Contraste|Контраст
+Inverser|Invert|反色|反転|반전|Invertir|Umkehren|Inverti|Inverter|Инверсия
+Animation|Animation|动画|アニメ|애니메이션|Animación|Animation|Animazione|Animação|Анимация
++ Image|+ Frame|+ 帧|+ コマ|+ 프레임|+ Cuadro|+ Bild|+ Fotogramma|+ Quadro|+ Кадр
+Remplacer|Replace|替换|置換|바꾸기|Reemplazar|Ersetzen|Sostituisci|Substituir|Заменить
+Cœur|Heart|爱心|ハート|하트|Corazón|Herz|Cuore|Coração|Сердце
+Étoile|Star|星星|星|별|Estrella|Stern|Stella|Estrela|Звезда
+Sourire|Smile|笑脸|笑顔|미소|Sonrisa|Lächeln|Sorriso|Sorriso|Улыбка
+Éclair|Bolt|闪电|稲妻|번개|Rayo|Blitz|Fulmine|Raio|Молния
+Note|Note|音符|音符|음표|Nota|Note|Nota|Nota|Нота
+Flèche|Arrow|箭头|矢印|화살표|Flecha|Pfeil|Freccia|Seta|Стрелка
+Importation…|Importing…|导入中…|読み込み中…|불러오는 중…|Importando…|Import läuft…|Importazione…|Importando…|Импорт…
+Image incompatible ou trop grande|Unsupported or oversized image|图片不支持或过大|非対応または大きすぎる画像|지원되지 않거나 너무 큰 이미지|Imagen incompatible o demasiado grande|Bild zu groß oder nicht unterstützt|Immagine non supportata o troppo grande|Imagem incompatível ou muito grande|Формат не поддерживается или файл слишком большой
+Ces images remplaceront l’animation.|These frames will replace the animation.|这些帧将替换当前动画。|現在のアニメを置き換えます。|현재 애니메이션을 대체합니다.|Estos cuadros reemplazarán la animación.|Diese Bilder ersetzen die Animation.|Questi fotogrammi sostituiranno l’animazione.|Estes quadros substituirão a animação.|Эти кадры заменят анимацию.
+Aucun pixel allumé|No lit pixels|没有亮起的像素|点灯ピクセルなし|켜진 픽셀 없음|Sin píxeles encendidos|Keine leuchtenden Pixel|Nessun pixel acceso|Sem pixels acesos|Нет светящихся пикселей
+4 × 25 min|4 × 25 min|4 × 25 分钟|4 × 25 分|4 × 25분|4 × 25 min|4 × 25 Min.|4 × 25 min|4 × 25 min|4 × 25 мин
+3 × 5 min|3 × 5 min|3 × 5 分钟|3 × 5 分|3 × 5분|3 × 5 min|3 × 5 Min.|3 × 5 min|3 × 5 min|3 × 5 мин
+Envoyer l’animation|Send animation|发送动画|アニメを送信|애니메이션 전송|Enviar animación|Animation senden|Invia animazione|Enviar animação|Отправить анимацию
+Envoyer le dessin|Send drawing|发送图画|絵を送信|그림 전송|Enviar dibujo|Bild senden|Invia disegno|Enviar desenho|Отправить рисунок
+Annuler le montage|Undo frame edit|撤销帧编辑|コマ編集を元に戻す|프레임 편집 취소|Deshacer edición|Bildänderung zurück|Annulla modifica|Desfazer edição|Отменить правку
+Une couleur · 4 Mo max. · GIF de 8 s max.|One color · Up to 4 MB · GIF up to 8 s|单色 · 最大 4 MB · GIF 最长 8 秒|単色 · 最大 4 MB · GIF は最大 8 秒|단색 · 최대 4 MB · GIF 최대 8초|Un color · Máx. 4 MB · GIF hasta 8 s|Einfarbig · Bis 4 MB · GIF bis 8 s|Un colore · Max 4 MB · GIF fino a 8 s|Uma cor · Até 4 MB · GIF até 8 s|Один цвет · До 4 МБ · GIF до 8 с
+0,5 s|0.5 s|0.5 秒|0.5 秒|0.5초|0,5 s|0,5 s|0,5 s|0,5 s|0,5 с
+1 s|1 s|1 秒|1 秒|1초|1 s|1 s|1 s|1 s|1 с
+2 s|2 s|2 秒|2 秒|2초|2 s|2 s|2 s|2 s|2 с

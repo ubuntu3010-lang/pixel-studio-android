@@ -91,8 +91,13 @@ public class Main extends Activity {
         preview.addJavascriptInterface(backups,"Backups");
         preview.addJavascriptInterface(panel,"Panel");
         preview.addJavascriptInterface(new Settings(), "Planning");
+        final String shortcut=state==null?getIntent().getStringExtra("tool"):null;
         preview.setWebViewClient(new android.webkit.WebViewClient(){
-            @Override public void onPageFinished(WebView view, String url){ publish(); }
+            @Override public void onPageFinished(WebView view, String url){
+                publish();
+                if(shortcut!=null&&java.util.Arrays.asList(StudioWidget.TOOLS).contains(shortcut))
+                    view.evaluateJavascript("if(window.widgetTool)widgetTool("+org.json.JSONObject.quote(shortcut)+")",null);
+            }
         });
         preview.loadUrl("file:///android_asset/index.html"+(state!=null&&state.getBoolean("panels")?"#panels":""));
         if(Build.VERSION.SDK_INT>=35)fitSystemBars();
@@ -161,6 +166,17 @@ public class Main extends Activity {
             runOnUiThread(()->changeAccess(action));
         }
         @android.webkit.JavascriptInterface public boolean newInstall(){return newInstall;}
+        @android.webkit.JavascriptInterface public void chooseImage(int width,int height){
+            runOnUiThread(()->{
+                if(picking||isDestroyed()||!Direct.active(scope))return;
+                picking=true;imageW=width;imageH=height;
+                Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*")
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/png","image/jpeg","image/gif","image/webp"});
+                try{startActivityForResult(i,ImageImport.REQUEST);}
+                catch(RuntimeException e){imageResult("null");}
+            });
+        }
         @android.webkit.JavascriptInterface public boolean direct(){return Direct.active(scope);}
         @android.webkit.JavascriptInterface public boolean directNotifications(){return Direct.notifications(scope);}
         @android.webkit.JavascriptInterface public boolean setDirectNotifications(boolean enabled){return Direct.setNotifications(scope,enabled);}
@@ -181,6 +197,7 @@ public class Main extends Activity {
         @android.webkit.JavascriptInterface public String location(){return Weather.location(scope);}
         @android.webkit.JavascriptInterface public boolean languageSet(String code){
             if(!Strings.set(Main.this,code))return false;
+            StudioWidget.refresh(Main.this);
             runOnUiThread(Main.this::recreate);
             return true;
         }
@@ -306,8 +323,27 @@ public class Main extends Activity {
             }
         }
     }
+    private boolean picking;
+    private int imageW,imageH;
+    private void imageResult(String frames){
+        picking=false;
+        if(!isDestroyed()&&!reopenPanels&&!scope.retired)
+            preview.evaluateJavascript("if(window.imageResult)imageResult("+frames+","+imageW+","+imageH+")",null);
+    }
     @Override public void onActivityResult(int request,int result,android.content.Intent data) {
         super.onActivityResult(request,result,data);
+        if(request==ImageImport.REQUEST&&picking){
+            if(result!=RESULT_OK||data==null){imageResult("[]");return;}
+            new Thread(()->{
+                try{
+                    String frames=ImageImport.decode(getContentResolver(),data.getData(),imageW,imageH);
+                    runOnUiThread(()->imageResult(frames));
+                }catch(java.io.IOException|RuntimeException|OutOfMemoryError problem){
+                    runOnUiThread(()->imageResult("null"));
+                }
+            },"PixelImage").start();
+            return;
+        }
         if(request==BackupFiles.EXPORT||request==BackupFiles.IMPORT)backups.result(request,result,data);
         if(request==Panel.ENABLE){
             if(result==RESULT_OK)panel.begin();else panel.stopDisabled();

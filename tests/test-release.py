@@ -45,10 +45,11 @@ for path, digest in reviewed.items():
 assets = {"assets/" + s for s in """
 Lato-Bold.ttf Lato-Regular.ttf Lato-LICENSE.txt backup.js bluetooth.js categories.js diagnostics.js
 direct.js display.js drawing.js filters.js i18n.js index.html languages.txt lessons.json
-workspace.js navigation.js planning.js priorities.js settings.js studio.css studio.js transitions.json
+creative.js workspace.js navigation.js planning.js priorities.js settings.js studio.css studio.js transitions.json
 """.split()}
 expected = assets | {"classes.dex", "resources.arsc", "AndroidManifest.xml",
-                     "res/drawable/pixel.xml", "res/raw/isrg_x1.pem", "res/xml/network_security.xml"}
+                     "res/drawable/pixel.xml", "res/layout/studio_widget.xml",
+                     "res/drawable/widget_bg.xml", "res/xml/studio_widget.xml", "res/raw/isrg_x1.pem", "res/xml/network_security.xml"}
 signature = re.compile(r"META-INF/(?:MANIFEST\.MF|[A-Z0-9_-]+\.(?:SF|RSA|EC|DSA))")
 with zipfile.ZipFile(apk) as z:
     names = z.namelist()

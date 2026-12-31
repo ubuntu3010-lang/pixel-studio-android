@@ -163,6 +163,7 @@ final class Panel {
     @JavascriptInterface public void cancel() { main.post(() -> stop("Recherche arrêtée")); }
     private PanelText renderer;
     private PanelProfile previewProfile=PanelProfile.DEFAULT;
+    @JavascriptInterface public boolean blockColors(){return previewProfile!=PanelProfile.IDOT;}
     @JavascriptInterface public String dimensions(){
         PanelProfile p=PanelProfile.stored(store.type(store.selected()));
         previewProfile=p==null?PanelProfile.DEFAULT:p;

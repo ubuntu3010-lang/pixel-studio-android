@@ -3,7 +3,11 @@ package fr.pixelstudio.community;
 // A short window for panel discovery before starting a second GATT connection.
 // A missing panel must never prevent an otherwise usable iPhone connection.
 final class LinkPolicy {
-    static final int PANEL_WINDOW_MS=8500;
+    // Allow the previous process to release its GATT registrations before
+    // opening a saved panel. Never wait indefinitely for an absent display.
+    static final int STARTUP_SETTLE_MS=3500;
+    static final int PANEL_WINDOW_MS=15000;
+    static final int PROBE_SETTLE_MS=450;
     static int phoneDelay(boolean panelWanted,boolean ready,long remaining){
         return panelWanted&&!ready&&remaining>0?(int)Math.min(250,remaining):0;
     }

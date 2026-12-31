@@ -487,6 +487,27 @@ for(let [n,lang] of languages.entries()){
  el('firstRoutine').click();assert(!direct&&!el('welcomePanel').hidden);
  el('firstBack').click();el('firstDirect').click();el('firstPreview').click();
  assert(direct&&el('welcome').hidden&&!w.localStorage.getItem('firstSteps'));
+ const before24=commands.length;
+ w.widgetTool('art');assert.equal(w.tool,'art');
+ el('patterns').click();assert.equal(el('motifs').children.length,6);
+ el('motifs').children[0].click();el('appendFrame').click();
+ el('patterns').click();el('motifs').children[1].click();el('appendFrame').click();
+ assert.equal(el('filmstrip').children.length,2);
+ el('removeFrame').click();assert(el('playback').hidden);el('undoFrames').click();
+ assert(!el('playback').hidden);
+ el('localPlay').click();assert(!el('animPreview').hidden);el('localPlay').click();
+ const width=w.screenCols,height=w.screenRows===20?16:w.screenRows;
+ const dark='0'.repeat(width*height),white='f'.repeat(width*height);
+ w.imageResult([white,dark],width,height);assert(!el('importBox').hidden);
+ el('useImport').click();assert.equal(commands.length,before24);
+ el('sendFrames').click();assert.equal(commands.at(-1)[0],'animation');
+ assert.equal(commands.at(-1)[1],'500|'+width+'x'+height+':'+'1'.repeat(width*height)+'|'+width+'x'+height+':'+dark);
+ w.imageResult([white],width,height);el('cancelImport').click();assert(el('importBox').hidden);
+ el('undoFrames').click();assert.equal(el('filmstrip').children.length,2);
+ w.widgetTool('message');el('styles24').children[1].click();
+ el('quickText').value='ABC';el('flash').click();assert.deepEqual(commands.at(-1),['styled','1ABC']);
+ w.widgetTool('timer');el('focusTabs').children[1].click();assert(!el('pomodoro').hidden);
+ assert.equal(commands.length,before24+2);el('startFocus').click();assert.equal(commands.at(-1)[0],'focus');
  assert.deepEqual(errors,[]);console.log('OK',lang,words.Réglages,words.Météo);
  w.close();
 }

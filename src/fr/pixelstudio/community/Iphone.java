@@ -115,16 +115,17 @@ public final class Iphone extends Service implements Ancs.Sink {
     private void startRadios(){
         waitUntil=SystemClock.elapsedRealtime()+LinkPolicy.PANEL_WINDOW_MS;
         ui.removeCallbacks(initialLink);
-        post(()->{
-            // Register local services before the outgoing panel is established.
-            // Delay the actual iPhone link and advertisement until the panel window ends.
-            if(automatic&&LedService.automatic(this)&&!LedService.anyReady()&&server==null){
-                BluetoothManager manager=getSystemService(BluetoothManager.class);
-                BluetoothAdapter adapter=manager.getAdapter();
-                if(adapter!=null&&adapter.isEnabled())registerService(manager,adapter);
-            }
-            waitForPanel();
-        });
+        // A server also sees outbound GATT connections on some Android stacks.
+        // Defer server registration itself until the panel has had its window.
+        post(this::waitForPanel);
+    }
+    static void releasePanel(BluetoothDevice device){
+        Iphone service=active;
+        if(service==null||service.server==null||service.closed||device.equals(service.peer))return;
+        try{
+            if(LedService.isPanel(service,device.getAddress()))
+                service.server.cancelConnection(device);
+        }catch(RuntimeException ignored){ /* The radio may already be down. */ }
     }
     private void waitForPanel(){
         int delay=LinkPolicy.phoneDelay(automatic&&LedService.automatic(this),LedService.anyReady(),

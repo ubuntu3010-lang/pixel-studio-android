@@ -27,25 +27,49 @@
 <button id="showClock" class="primary">Afficher l’heure</button>
 </div>
 <div data-view="timer" hidden>
-<div id="lengths"><button>1</button><button>5</button><button>10</button><button>15</button></div>
+<div class="tabs" id="focusTabs"><button class="active">Minuteur</button><button>Pomodoro</button></div>
+<div id="simpleTimer"><div id="lengths"><button>1</button><button>5</button><button>10</button><button>15</button></div>
 <div class="pair"><label>Minutes<input id="mm" type="number" step="1" min="0" max="1439" value="5"></label>
 <label>Secondes<input id="ss" type="number" step="1" min="0" max="59" value="0"></label></div>
 <button class="primary" id="count">Démarrer</button>
+</div>
+<div id="pomodoro" hidden>
+<div class="sessions"><span>4 × 25 min</span><span>3 × 5 min</span></div>
+<div class="sessions"><small>Concentration</small><small>Pause</small></div>
+<button id="startFocus" class="primary">Démarrer</button>
+</div>
 <button id="signalChoice" class="push"><span>Signal de fin</span><small id="signalValue"></small></button>
 <p class="note">À zéro, l’heure revient après 8 s.</p>
 </div>
 <div data-view="stopwatch" hidden><button class="primary" id="measure">Démarrer</button></div>
 <div data-view="message" hidden><textarea rows="2" placeholder="Texte à afficher" aria-label="Message" maxlength="100" id="quickText"></textarea>
+<div class="tabs" id="styles24"><button class="active">Normal</button><button>Arc-en-ciel</button><button>Lent</button><button>Rapide</button></div>
 <div class="pair"><button id="saveMessage">Enregistrer</button><button id="flash" class="primary">Afficher 30 s</button></div></div>
 <div data-view="score" hidden>
 <button class="primary" id="startScore">Afficher 0 – 0</button>
 <div class="pair" id="teams"></div><button id="resetScore">Remise à zéro</button>
 </div>
 <div data-view="art" hidden>
+<div class="pair"><button id="chooseImage">Image ou GIF</button><button id="patterns" aria-expanded="false">Motifs</button></div>
+<div id="motifs" hidden></div>
+<div class="import24" id="importBox" hidden>
+<canvas id="sampleImport"></canvas>
+<label for="threshold">Contraste</label><input id="threshold" type="range" min="1" max="15" value="8">
+<div class="pair"><button id="invert24" aria-pressed="false">Inverser</button><button id="cancelImport">Annuler</button></div>
+<button class="primary" id="useImport">Importer</button></div>
+<small class="note" role="status" id="imageHint"></small>
+<p class="note mediaLimits">Une couleur · 4 Mo max. · GIF de 8 s max.</p>
 <div class="row"><strong id="artSize"></strong><button id="zoom">2×</button></div>
 <div id="paper"><canvas id="drawing" aria-label="Dessin pixel"></canvas></div><input id="pan" type="range" min="0" max="100" aria-label="Défilement" hidden>
 <div class="pair"><button id="erase" aria-pressed="false">Gomme</button><button id="undo">Annuler</button><button id="clearArt">Effacer</button></div>
-<div class="pair"><button id="saveArt">Enregistrer</button><button id="sendArt" class="primary">Afficher sur le bandeau</button></div>
+<div class="pair"><button id="saveArt">Enregistrer</button><button id="sendArt" class="primary">Envoyer le dessin</button></div>
+<div class="row animTitle"><strong>Animation</strong><button id="undoFrames" hidden>Annuler le montage</button><small id="frameCount"></small></div>
+<div id="filmstrip"></div>
+<div class="pair"><button id="appendFrame">+ Image</button><button id="updateFrame">Remplacer</button><button id="removeFrame">Supprimer</button></div>
+<div id="playback" hidden>
+<canvas id="animPreview"></canvas>
+<div class="tabs" id="interval24"><button>0,5 s</button><button>1 s</button><button>2 s</button></div>
+<div class="pair"><button id="localPlay">Aperçu</button><button class="primary" id="sendFrames">Envoyer l’animation</button></div></div>
 </div>
 </div>
 <small id="liveError" role="alert"></small>
@@ -105,7 +129,7 @@
 <button class="push" data-route="languages"><i class="tile globe"></i><span>Langue</span><small id="languageValue"></small></button>
 <label class="filterRow"><span><i class="tile moon"></i>Mode sombre</span><input id="theme" type="checkbox" role="switch"></label>
 <button class="push" data-route="backup"><i class="tile archive"></i><span>Sauvegarde</span></button></section>
-<p class="note version">Pixel Studio · α23</p>
+<p class="note version">Pixel Studio · α24</p>
 </div>
 <div class="screen" id="permissions" data-title="Autorisations" hidden>
 <section class="group">
@@ -450,4 +474,4 @@ function el(id){return document.getElementById(id);}
 </script><script src="i18n.js"></script><script src="filters.js"></script><script src="bluetooth.js"></script><script src="settings.js"></script><script src="categories.js"></script><script src="diagnostics.js"></script><script src="navigation.js"></script><script src="priorities.js"></script><script>
 var now=new Date(),sim=false,selected=now,m=morning(now),returned=false,timer=null,phase=0;
 var panel=el('led').getContext('2d');
-</script><script src="display.js"></script><script src="direct.js"></script><script src="drawing.js"></script><script src="backup.js"></script><script src="studio.js"></script><script src="workspace.js"></script></body></html>
+</script><script src="display.js"></script><script src="direct.js"></script><script src="drawing.js"></script><script src="backup.js"></script><script src="studio.js"></script><script src="workspace.js"></script><script src="creative.js"></script></body></html>

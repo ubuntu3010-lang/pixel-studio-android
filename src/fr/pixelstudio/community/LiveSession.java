@@ -9,6 +9,27 @@ final class LiveSession {
     boolean running, seconds=true;
     long base,started,until,total;
     int left,right;
+    // 1,3,5,7 are focus periods. Even periods are short breaks.
+    int focus,style;
+    String[] frames;
+    int period;
+    boolean animation(String data,long now){
+        if(data.length()>230000)return false;
+        String[] parts=data.split("[|]",-1);
+        if(parts.length<3||parts.length>17||!parts[0].matches("500|1000|2000"))return false;
+        boolean lit=false;
+        for(int i=1;i<parts.length;i++){
+            PanelArt frame=PanelArt.read(parts[i]);
+            if(frame==null)return false;
+            lit|=!frame.empty();
+        }
+        if(!lit)return false;
+        select("art");
+        period=Integer.parseInt(parts[0]);
+        frames=java.util.Arrays.copyOfRange(parts,1,parts.length);
+        pixels=data;started=now;
+        return true;
+    }
 
     long value(long now){
         long passed=running?Math.max(0,now-started):0;
@@ -17,6 +38,13 @@ final class LiveSession {
     void advance(long now){
         if(now>=until)message="";
         if(!running)return;
+        // Catch up after sleep without stretching any phase or accumulating drift.
+        while(focus>0 && focus<7 && now-started>=base){
+            started+=base;
+            focus++;
+            total=base=focus%2==0?300000L:1500000L;
+            message="";
+        }
         if(tool.equals("timer") && now-started>=base){
             // A finishing countdown takes precedence over the quick message.
             message="";
@@ -38,7 +66,9 @@ final class LiveSession {
     }
     long nextChange(long now,long wall){
         long delay=0;
-        if(tool.equals("clock")){
+        if(frames!=null && message.isEmpty()){
+            delay=period-Math.max(0,now-started)%period;
+        }else if(tool.equals("clock")){
             delay=clockDelay(seconds,wall);
         }else if(running && tool.equals("timer")){
             long remaining=base-(now-started);
@@ -63,6 +93,9 @@ final class LiveSession {
         running=false;
         base=started=until=total=0;
         message="";
+        focus=style=period=0;
+        frames=null;
+        if(!next.equals("art"))pixels="";
         tool=next;
     }
     boolean command(String action,String input,long now){
@@ -70,6 +103,9 @@ final class LiveSession {
         switch(action){
             case "clock":select("clock");break;
             case "seconds":seconds=!seconds;break;
+            case "focus":
+                select("timer");focus=1;total=base=1500000;started=now;running=true;break;
+            case "animation":return animation(input,now);
             case "timer":
                 if(!input.matches("[0-9]{1,5}"))return false;
                 long length=Long.parseLong(input)*1000;
@@ -83,9 +119,15 @@ final class LiveSession {
                 if(!tool.equals("timer")&&!tool.equals("stopwatch"))return false;
                 if(tool.equals("timer")&&value(now)==0)return false;
                 base=value(now);started=now;running=!running;break;
+            case "styled":
             case "message":
+                int effect=0;
+                if(action.equals("styled")){
+                    if(input.length()<2||input.charAt(0)<'1'||input.charAt(0)>'3')return false;
+                    effect=input.charAt(0)-'0';input=input.substring(1);
+                }
                 if(input.trim().isEmpty()||input.length()>100)return false;
-                message=input.trim();until=now+DisplayWindow.BRIEF_MS;break;
+                style=effect;message=input.trim();until=now+DisplayWindow.BRIEF_MS;break;
             case "dismiss":message="";until=0;break;
             case "art":
                 PanelArt art=PanelArt.read(input);
@@ -123,6 +165,7 @@ final class LiveSession {
     static int hour(int h,boolean twelve){return twelve?(h+11)%12+1:h;}
     String text(long now,String clock){
         if(!message.isEmpty())return message;
+        if(frames!=null)return frames[(int)(Math.max(0,now-started)/period%frames.length)];
         if(tool.equals("art"))return pixels;
         if(tool.equals("score"))return left+" - "+right;
         if(tool.equals("clock"))return seconds?clock:clock.substring(0,5);

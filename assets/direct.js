@@ -20,6 +20,7 @@ var toolIcons={
 var toolNames={};
 function eachLive(selector,fn){Array.prototype.forEach.call(document.querySelectorAll(selector),fn);}
 function selectTool(name){
+ if(name!==tool&&window.stopCreative)stopCreative();
  tool=name;
  el('liveError').textContent='';
  eachLive('[data-tool]',function(b){b.setAttribute('aria-pressed',String(b.dataset.tool===name));});
@@ -77,6 +78,11 @@ function renderLive(){
  el('powerState').textContent=window.liveConnection||tr('Déconnecté');
  el('status').textContent=state[8]||toolNames[name];
  el('status').dataset.mode=name;
+ var focus=name==='timer'&&state[12]>0;
+ if(focus)el('status').textContent=(state[12]%2?tr('Concentration'):tr('Pause'))+' · '+Math.ceil(state[12]/2)+'/4';
+ if(name==='art'&&state[14])el('status').textContent=tr('Animation');
+ el('led').getContext('2d').effect=name==='message'?(state[13]||0):0;
+ if(window.updateCreative)updateCreative(state);
  var timed=name==='timer'||name==='stopwatch',done=name==='timer'&&(state[9]===undefined?value==='00:00':state[9]===0);
  el('extend').hidden=name!=='timer'||done;
  el('extend').disabled=state[10]>86369000;
@@ -129,7 +135,8 @@ eachLive('#lengths button',function(b){
 markDuration();
 el('flash').onclick=function(){
  if(!el('quickText').value.trim()){el('quickText').focus();return;}
- if(sendLive('message',el('quickText').value))el('quickText').value='';
+ var style=Number(el('styles24').dataset.style||0);
+ if(sendLive(style?'styled':'message',(style?String(style):'')+el('quickText').value))el('quickText').value='';
 };
 function score(team,delta){
  var pair=lastFrame.slice(4,6);

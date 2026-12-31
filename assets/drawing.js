@@ -29,6 +29,7 @@ function validDraft(data){
    el('artSize').textContent=w+' × '+h;
    zoom=Math.max(2,Math.ceil(w/40));
    resetZoom();paintDraft();
+   if(window.refreshFrames)refreshFrames();
  };
  function cell(i,color){
    ctx.fillStyle=color==='1'?display.color:'#293550';

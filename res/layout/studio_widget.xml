@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="horizontal"
+ android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical"
+ android:background="@drawable/widget_bg" android:padding="5dp">
+ <TextView android:id="@+id/timer_tool" android:layout_width="0dp" android:layout_height="match_parent"
+  android:layout_weight="1" android:gravity="center" android:textSize="13sp" android:textStyle="bold"
+  android:textColor="#87EADF" android:maxLines="2"/>
+ <TextView android:id="@+id/art_tool" android:layout_width="0dp" android:layout_height="match_parent"
+  android:layout_weight="1" android:gravity="center" android:textSize="13sp" android:textStyle="bold"
+  android:textColor="#FFDA82" android:maxLines="2"/>
+ <TextView android:id="@+id/message_tool" android:layout_width="0dp" android:layout_height="match_parent"
+  android:layout_weight="1" android:gravity="center" android:textSize="13sp" android:textStyle="bold"
+  android:textColor="#A7CCFF" android:maxLines="2"/>
+</LinearLayout>

@@ -19,6 +19,20 @@ public final class PixelFrame {
     private static void rgb(ByteBuffer b,int color){
         b.put((byte)(color>>16)).put((byte)(color>>8)).put((byte)color);
     }
+    // The text protocol stores one RGB triple per 8- or 16-column block.
+    static final int[] SPECTRUM={0xff6060,0xffb536,0xffed63,0x50ed99,0x54d8ff,0xa893ff,0xff80ca};
+    static void spectrum(byte[] frame,PanelProfile p){
+        if(p==PanelProfile.IDOT)return; // This driver only supports a global tint.
+        int stride=4+p.rows*p.block/8;
+        ByteBuffer b=ByteBuffer.wrap(frame).order(ByteOrder.LITTLE_ENDIAN);
+        for(int i=0;i<(frame[15]&255);i++){
+            b.position(30+i*stride);
+            rgb(b,SPECTRUM[i%SPECTRUM.length]);
+        }
+        CRC32 crc=new CRC32();
+        crc.update(frame,15,frame.length-15);
+        b.putInt(9,(int)crc.getValue());
+    }
     public static byte[] text(int[] pixels,int width,int color,int speed){
         return text(pixels,width,color,speed,PanelProfile.DEFAULT);
     }

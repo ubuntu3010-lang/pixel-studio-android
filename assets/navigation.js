@@ -92,6 +92,7 @@ function setSelected(button,active){
  button.setAttribute('aria-pressed',String(active));
 }
 function navigate(target){
+ if(window.stopCreative)stopCreative();
  // The first tab always represents the active mode.
  if(target==='direct'||target==='studio'||target==='calendar'){
    if(direct)target='direct';else if(target==='direct')target='studio';

@@ -103,8 +103,10 @@ function paintMask(target,mask,color,offset,screenCols,screenRows){
  var w=mask.length;
  var start=w>screenCols?Math.floor(offset)%(w+16)-3:0;
  target.fillStyle=color;
+ var colors=target.effect===1?[0xff6060,0xffb536,0xffed63,0x50ed99,0x54d8ff,0xa893ff,0xff80ca].map(function(c){return ledColor(false,false,c);}):null;
  for(var x=0;x<screenCols;x++){
-   var bits=mask[(x+start+w+16)%(w+16)]||0;
+   var column=(x+start+w+16)%(w+16),bits=mask[column]||0;
+   if(colors)target.fillStyle=colors[Math.floor(column/(screenRows===32?16:8))%7];
    for(var y=0;y<screenRows;y++)if(bits&(1<<y))target.fillRect(x*8+1,y*8+1,6,6);
  }
 }
@@ -294,6 +296,6 @@ function animate(){
  halfTick=!halfTick;
  if(!bulletin && !halfTick)return;
  var old=Math.floor(phase);
- phase+=display.speed*(bulletin && sim && timer ? 2 : 1);
+ phase+=(panel.effect===2?0.4:panel.effect===3?1.8:display.speed)*(bulletin && sim && timer ? 2 : 1);
  if(old!==Math.floor(phase))paint(panel,previousMessage,lastColor,phase);
 }
