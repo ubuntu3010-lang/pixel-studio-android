@@ -40,10 +40,16 @@ final class PanelLink {
     private void warnIfMissing(){
         if(!active||missingSince<0||prolonged)return;
         prolonged=true;
+        Log.i(TAG,"Déconnexion prolongée · 5 min");
         health.prolonged();
         owner.outageChanged();
     }
     long outage(){return missingSince<0?-1:SystemClock.elapsedRealtime()-missingSince;}
+    // Handler delays use uptime, which excludes deep sleep. Check real
+    // elapsed time on wake without scheduling a wake-up for an absent panel.
+    private void catchUpOutage(){
+        if(!prolonged&&outage()>=LONG_LOSS)warnIfMissing();
+    }
     private void watch(){
         if(missingSince>=0||!active)return;
         missingSince=SystemClock.elapsedRealtime();
@@ -51,9 +57,13 @@ final class PanelLink {
     }
     private void restored(){
         if(missingSince<0)return;
+        retries=0;
         missingSince=-1;
         ui.removeCallbacks(warn);
-        if(prolonged){prolonged=false;owner.outageChanged();}
+        if(prolonged){
+            if(active)Log.i(TAG,"Fin de déconnexion prolongée · affichage rétabli");
+            prolonged=false;owner.outageChanged();
+        }
     }
     private boolean initialProbe;
     void startSaved(long delay){
@@ -63,7 +73,12 @@ final class PanelLink {
     void start(long delay){watch();later(delay);}
     void dispose(){active=false;restored();close();ui.removeCallbacksAndMessages(null);}
     void radio(int state){
-        if(state==BluetoothAdapter.STATE_ON){retries=0;retryWithAutoTransport=false;recovery.reset();later(1500);}
+        if(!active)return;
+        if(state==BluetoothAdapter.STATE_ON && link==null && probe==null && scannedDevice==null){
+            catchUpOutage();
+            if(prolonged)initialProbe=true;
+            retries=0;retryWithAutoTransport=false;recovery.reset();later(1500);
+        }
         if(state==BluetoothAdapter.STATE_TURNING_OFF||state==BluetoothAdapter.STATE_OFF){
             watch();
             if(link!=null||probe!=null)health.failure(PanelHealth.RADIO);
@@ -176,6 +191,7 @@ final class PanelLink {
         if(!BluetoothAdapter.checkBluetoothAddress(address)){unsupported("adresse");return;}
         // After a timeout, refresh Android's BLE discovery for this device only.
         // Never silently switch to a different panel. Keep direct GATT as fallback.
+        catchUpOutage();
         boolean scanFirst=initialProbe||retries>0;
         initialProbe=false;
         if(!recovery.pending()&&scanFirst&&probeSaved(address))return;
@@ -419,7 +435,9 @@ final class PanelLink {
         identifying=false;
         recovery.reset();
         backgroundAttempt=retryWithAutoTransport=false;
-        ready=true;retries=0;
+        // Identified is not displayed. Preserve the retry budget if the
+        // brightness or first display command subsequently times out.
+        ready=true;
         if(cpu.isHeld())cpu.release();
     }
     private void driverReady(){

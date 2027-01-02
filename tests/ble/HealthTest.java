@@ -33,6 +33,18 @@ public class HealthTest extends Reconnect {
         assert restored.events.split(",").length==20&&restored.events.matches("[0-9:,]+");
         assert restored.since<0&&restored.latency<0&&restored.test==0;
         assert new PanelHealth(new SharedPreferences()).events.isEmpty();
+        SharedPreferences second=new SharedPreferences();
+        PanelHealth link=new PanelHealth(second);
+        assert link.lastRecoveryMs==-1;
+        link.received(true,0);link.failure(PanelHealth.LOST);
+        advance(5012);link.failure(PanelHealth.CONNECT);
+        advance(500);link.received(true,1);link.received(true,4);
+        assert link.lastRecoveryMs==-1;
+        advance(273);link.received(true,0);
+        assert link.lastRecoveryMs==5785 && link.recoveries==1;
+        advance(1000);link.received(true,7);
+        assert new PanelHealth(second).lastRecoveryMs==5785;
+        assert new PanelHealth(new SharedPreferences()).lastRecoveryMs==-1;
         System.out.println("PASS: real ACK required, no duplicate checks, separate profiles, bounded numeric history and restart");
     }
 }

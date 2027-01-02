@@ -126,8 +126,8 @@ public class Reconnect {
                 case 8:discovery(1);services();subscribe();g.written(0);g.ack(1,0x83);g.written(0);g.ack(4,0);break;
                 case 9:discovery(1);services();subscribe();g.written(0);g.ack(1,0x83);g.written(0);g.ack(4,1);g.written(0);state(g,8,0);break;
             }
-            advance(0);retry(i%10>=8?0:1,i+1);
-            succeed(i%10>=8?1:2);
+            advance(0);retry(1,i+1);
+            succeed(2);
         }
         System.out.println("PASS: 200 drops and retries across 10 failures, scan fallback, both notification/write orders");
         owner.permission=0;

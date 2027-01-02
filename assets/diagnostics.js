@@ -64,6 +64,10 @@ function showHealth(d){
    el('weatherResult').textContent=window.weatherBulletin||'';
  }
  el('healthCount').textContent=String(d.count);
+ var measured=typeof d.recoveryMs==='number'&&d.recoveryMs>=0;
+ el('recoveryRow').hidden=!measured;
+ el('recoveryTime').textContent=!measured?'':d.recoveryMs<1000?d.recoveryMs+' ms':
+   d.recoveryMs<60000?(d.recoveryMs/1000).toLocaleString(lang,{maximumFractionDigits:2})+' s':healthDuration(d.recoveryMs);
  healthRows(d.events);
  el('runHealth').disabled=!ready||testing;
  var result=tr('Le test conserve l’affichage actuel.');

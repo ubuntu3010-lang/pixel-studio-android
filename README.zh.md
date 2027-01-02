@@ -4,9 +4,9 @@
 
 [English](README.md) · **简体中文** · [Français](README.fr.md)
 
-**[↓ 下载 Pixel Studio · 1.0 Alpha 24](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.24/PixelStudio-1.0-alpha.24.apk)**　·　**[▶ 体验互动演示](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html)**
+**[↓ 下载 Pixel Studio · 1.0 Alpha 25](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.25/PixelStudio-1.0-alpha.25.apk)**　·　**[▶ 体验互动演示](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html)**
 
-Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.24)
+Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.25)
 
 [离线演示（ZIP）](https://github.com/ubuntu3010-lang/pixel-studio-android/raw/refs/heads/main/downloads/Pixel-Studio-Demo.zip) · 解压后用浏览器打开 HTML 文件，无需安装。
 
@@ -29,7 +29,15 @@ Pixel Studio 支持包括简体中文在内的十种界面语言，无需电脑�
 
 可选 · 只需在另一部安卓手机上安装 [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) 以共享其通知。该实验功能仍需双机实测。
 
-## Alpha 24 新功能
+## Alpha 25 新功能
+
+长时间断开后，蓝牙恢复时 Pixel Studio 会自动查找已保存的屏幕，无需重新打开应用。 诊断页面显示上次重连耗时。显示失败时，应用会延长重试间隔。
+
+[免费 LED 屏动图](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html#gifs) · 64 × 16 · 单色
+
+手动 → 像素画 → 图片或 GIF → 导入 → 预览 → 发送动画
+
+### 更多功能
 
 - **制作像素动画。** 从六种图案中选择，或导入图片和 GIF。最多可编辑 16 帧，每帧可选 0.5、1 或 2 秒。播放时请让手机保持在蓝牙范围内。
 - **在 iPixel 上发送彩虹文字**，或选择慢速或快速滚动。手动模式下，30 秒后自动恢复时钟。
@@ -37,7 +45,7 @@ Pixel Studio 支持包括简体中文在内的十种界面语言，无需电脑�
 - **添加安卓桌面小组件。** 快速打开计时器、绘图或消息。日程模式下会打开设置，日程继续运行。
 - **重新连接。** 应用重启后优先查找已保存的屏幕，再自动连接 iPhone。在 Android 7 和 ACT1033 上遇到蓝牙错误 133 和 22 后，连接均已自动恢复。
 
-[与 iPixel Color 对比](https://ubuntu3010-lang.github.io/pixel-studio-android/compare-zh.html) · [私密反馈](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html#feedback) · [Alpha 24 法语指南](docs/alpha24.fr.md)
+[与 iPixel Color 对比](https://ubuntu3010-lang.github.io/pixel-studio-android/compare-zh.html) · [私密反馈](https://ubuntu3010-lang.github.io/pixel-studio-android/zh.html#feedback) · [Alpha 25 法语指南](docs/alpha25.fr.md)
 
 <a id="ipixel-color"></a>
 
@@ -73,15 +81,15 @@ GitHub 反馈公开可见，可使用任何语言。请勿提供个人资料、�
 
 # 安装与技术指南
 
-## Alpha 24 的 Android 权限
+## Alpha 25 的 Android 权限
 
-Alpha 24 面向 Android 15（API 35），最低支持 Android 7（API 24）。请在控制手机上打开 **设置 → 权限**。
+Alpha 25 面向 Android 15（API 35），最低支持 Android 7（API 24）。请在控制手机上打开 **设置 → 权限**。
 
 - Android 12 及以上版本需要允许访问附近的设备才能搜索屏幕。连接 iPhone 还需要蓝牙广播权限。Android 7 至 11 扫描时需要定位权限。Pixel Studio 不请求后台定位权限。
 - **Pixel Studio 通知** 控制本应用在手机上显示的提醒。关闭它不影响 LED 屏幕。读取其他应用通知是独立的功能，默认关闭。
 - 在 Android 12 及以上版本中，使用自动日程时请允许 **精确闹钟**。否则，Android 可能延迟提醒或错过较短的显示时段。更改权限后，请返回应用检查设备连接。
 
-在 Alpha 24 中，阅读和就寝提醒最多显示 30 秒。临时消息结束后，屏幕会恢复当前时钟、日程内容或手动工具。天气预报仍显示两分钟，自定义消息沿用设置的时长。蓝牙断开时，屏幕可能会保留最后的内容，直到重新连接。
+在 Alpha 25 中，阅读和就寝提醒最多显示 30 秒。临时消息结束后，屏幕会恢复当前时钟、日程内容或手动工具。天气预报仍显示两分钟，自定义消息沿用设置的时长。蓝牙断开时，屏幕可能会保留最后的内容，直到重新连接。
 
 ## 独立控制每块屏幕
 

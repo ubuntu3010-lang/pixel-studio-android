@@ -4,9 +4,9 @@
 
 **English** · [简体中文](README.zh.md) · [Français](README.fr.md)
 
-**[↓ Download Pixel Studio · 1.0 Alpha 24](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.24/PixelStudio-1.0-alpha.24.apk)**　·　**[▶ Try the interactive demo](https://ubuntu3010-lang.github.io/pixel-studio-android/)**
+**[↓ Download Pixel Studio · 1.0 Alpha 25](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.25/PixelStudio-1.0-alpha.25.apk)**　·　**[▶ Try the interactive demo](https://ubuntu3010-lang.github.io/pixel-studio-android/)**
 
-Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.24)
+Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.25)
 
 [Offline demo (ZIP)](https://github.com/ubuntu3010-lang/pixel-studio-android/raw/refs/heads/main/downloads/Pixel-Studio-Demo.zip) · Extract the file and open the HTML page in a browser. No installation required.
 
@@ -29,7 +29,15 @@ Pixel Studio works without a PC or an account and offers ten interface languages
 
 Optional · Install [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) only on a second Android phone to share its notifications. This experimental feature still needs testing between two physical devices.
 
-## What’s new in Alpha 24
+## What’s new in Alpha 25
+
+After a long interruption, Pixel Studio looks for your saved panel when Bluetooth returns. No need to reopen the app. Diagnostics shows how long your last reconnection took. Failed display attempts are spaced out.
+
+[Free GIFs for your panel](https://ubuntu3010-lang.github.io/pixel-studio-android/#gifs) · 64 × 16 · One color
+
+Live → Pixel art → Image or GIF → Import → Preview → Send animation
+
+### Also available
 
 - **Animate a drawing.** Start with six built-in motifs or import an image or GIF. Edit up to 16 frames and choose 0.5, 1 or 2 seconds per frame. Keep the controller within Bluetooth range during playback.
 - **Send a rainbow message** on iPixel or choose a slower or faster scroll. The clock returns after 30 seconds in Live.
@@ -37,7 +45,7 @@ Optional · Install [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studi
 - **Add the Android widget** for quick access to the timer, drawing editor and messages. In Schedule it opens settings and leaves your routine running.
 - **Reconnect after a restart.** Pixel Studio looks for your saved panel before starting the automatic iPhone connection. Recovery from Bluetooth errors 133 and 22 was observed on Android 7 with an ACT1033.
 
-[Compare with iPixel Color](https://ubuntu3010-lang.github.io/pixel-studio-android/compare.html) · [Send private feedback](https://ubuntu3010-lang.github.io/pixel-studio-android/#feedback) · [Alpha 24 guide (French)](docs/alpha24.fr.md)
+[Compare with iPixel Color](https://ubuntu3010-lang.github.io/pixel-studio-android/compare.html) · [Send private feedback](https://ubuntu3010-lang.github.io/pixel-studio-android/#feedback) · [Alpha 25 guide (French)](docs/alpha25.fr.md)
 
 <a id="ipixel-color"></a>
 
@@ -72,15 +80,15 @@ GitHub feedback is public. Write in any language. Omit personal details, notific
 
 # Setup and technical guide
 
-## Android permissions in Alpha 24
+## Android permissions in Alpha 25
 
-Alpha 24 targets Android 15 (API 35) and supports Android 7 (API 24) and later. Open **Settings → Permissions** on the controller.
+Alpha 25 targets Android 15 (API 35) and supports Android 7 (API 24) and later. Open **Settings → Permissions** on the controller.
 
 - On Android 12 and later, allow nearby devices to find a panel. Linking an iPhone also needs Bluetooth advertising. Android 7–11 requires location access for scanning. Pixel Studio does not request background location.
 - **Pixel Studio notifications** displays the app’s own notices on the phone. This permission is optional for LED output. Access to notifications from other apps stays separate and off by default.
 - In Schedule mode on Android 12 and later, allow **Exact alarms** for time-sensitive reminders. Without this permission Android can delay or skip short display periods. Return to the app after changing permissions to check the panel state.
 
-In Alpha 24, reading and bedtime prompts last up to 30 seconds. When a temporary message expires, the panel resumes the current clock, scheduled content or live tool. The forecast keeps its two-minute slot. Custom messages keep their configured durations. If Bluetooth disconnects, the panel can retain its last frame until the link recovers.
+In Alpha 25, reading and bedtime prompts last up to 30 seconds. When a temporary message expires, the panel resumes the current clock, scheduled content or live tool. The forecast keeps its two-minute slot. Custom messages keep their configured durations. If Bluetooth disconnects, the panel can retain its last frame until the link recovers.
 
 ## Control each panel independently
 

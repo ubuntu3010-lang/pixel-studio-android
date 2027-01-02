@@ -402,6 +402,13 @@ for(let [n,lang] of languages.entries()){
  sendHealth({test:3,testMs:27,testAt:Date.now()});
  assert(el('healthResult').textContent.includes('27 ms')&&!el('runHealth').disabled);
  assert.equal(el('healthCount').textContent,'1');
+ assert(el('recoveryRow').hidden);
+ sendHealth({recoveryMs:5785});
+ assert(!el('recoveryRow').hidden);
+ assert.equal(el('recoveryTime').textContent,(5.785).toLocaleString(lang,{maximumFractionDigits:2})+' s');
+ sendHealth({recoveryMs:295});assert.equal(el('recoveryTime').textContent,'295 ms');
+ sendHealth({recoveryMs:305127});assert.equal(el('recoveryTime').textContent,'00:05:05');
+ sendHealth({recoveryMs:-1});assert(el('recoveryRow').hidden&&el('recoveryTime').textContent==='');
  el('health').querySelector('[data-route="healthLog"]').click();sendHealth();
  assert.equal(el('healthEvents').children.length,2);
  assert(el('healthEvents').firstChild.textContent.includes(w.tr('Connexion rétablie')));

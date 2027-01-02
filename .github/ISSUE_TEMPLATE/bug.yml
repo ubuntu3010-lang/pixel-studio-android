@@ -13,7 +13,7 @@ body:
     id: version
     attributes:
       label: "App and version · Appli et version · 应用及版本"
-      placeholder: "Pixel Studio 1.0 Alpha 24 / Pixel Relay 1.0 Alpha 23"
+      placeholder: "Pixel Studio 1.0 Alpha 25 / Pixel Relay 1.0 Alpha 23"
   - type: input
     id: equipment
     attributes:

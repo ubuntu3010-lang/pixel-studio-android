@@ -9,7 +9,8 @@ final class PanelHealth {
     static final int LOST=1, CONNECT=2, IDENTIFY=3, WRITE=4, RADIO=5, RESTORED=6, UNSUPPORTED=7, PROLONGED=8;
     static final int LIMIT=20;
     private final SharedPreferences stats;
-    long lastLoss, recoveries;
+    long lastLoss, recoveries, lastRecoveryMs;
+    private long lossElapsed;
     String events;
     long since=-1, latency=-1;
     boolean awaitingRecovery;
@@ -21,6 +22,7 @@ final class PanelHealth {
         stats=prefs;
         lastLoss=stats.getLong("loss",0);
         recoveries=stats.getLong("count",0);
+        lastRecoveryMs=stats.getLong("recoveryMs",-1);
         events=stats.getString("events","");
     }
     private void record(int code,long now){
@@ -32,13 +34,18 @@ final class PanelHealth {
             if(cut<0)break;
         }
         if(cut>=0)events=events.substring(0,cut);
-        stats.edit().putString("events",events).putLong("loss",lastLoss).putLong("count",recoveries).apply();
+        stats.edit().putString("events",events).putLong("loss",lastLoss).putLong("count",recoveries)
+            .putLong("recoveryMs",lastRecoveryMs).apply();
     }
     void prolonged(){record(PROLONGED,System.currentTimeMillis());}
     void failure(int reason){
         long now=System.currentTimeMillis();
         boolean wasConnected=since>=0;
-        if(wasConnected){lastLoss=now;awaitingRecovery=true;}
+        if(wasConnected){
+            lastLoss=now;
+            lossElapsed=SystemClock.elapsedRealtime();
+            awaitingRecovery=true;
+        }
         since=latency=-1;
         if(test==QUEUED||test==IN_FLIGHT){test=FAILED;testMs=-1;testAt=now;}
         else test=0;
@@ -58,6 +65,9 @@ final class PanelHealth {
             since=now;
             if(awaitingRecovery){
                 awaitingRecovery=false;
+                // Only completed outages from the same live session can be
+                // timed reliably. A wall clock change must not skew this value.
+                lastRecoveryMs=now-lossElapsed;
                 recoveries++;
                 record(RESTORED,System.currentTimeMillis());
             }else if(events.split(",",2)[0].endsWith(":"+PROLONGED)){

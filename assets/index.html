@@ -129,7 +129,7 @@
 <button class="push" data-route="languages"><i class="tile globe"></i><span>Langue</span><small id="languageValue"></small></button>
 <label class="filterRow"><span><i class="tile moon"></i>Mode sombre</span><input id="theme" type="checkbox" role="switch"></label>
 <button class="push" data-route="backup"><i class="tile archive"></i><span>Sauvegarde</span></button></section>
-<p class="note version">Pixel Studio · α24</p>
+<p class="note version">Pixel Studio · α25 dev</p>
 </div>
 <div class="screen" id="permissions" data-title="Autorisations" hidden>
 <section class="group">
@@ -365,6 +365,7 @@
 <div class="line"><span>Durée de connexion</span><output id="healthSince"></output></div>
 <div class="line"><span>Depuis la dernière coupure</span><output id="healthLoss"></output></div>
 <div class="line"><span>Reconnexions automatiques</span><output id="healthCount"></output></div>
+<div class="line" id="recoveryRow" hidden><span>Durée de la dernière reconnexion</span><output id="recoveryTime"></output></div>
 </section>
 <section class="group">
 <button class="push" data-route="healthLog"><span>Historique</span><small id="healthTotal"></small></button>

@@ -211,3 +211,18 @@ nav{column-gap:5px}
 .release-art i:last-child{transform:translateY(8%);background:radial-gradient(circle at 50% 46%,#36223e,#111321 80%)}
 .release-art i:last-child::before{content:"";width:72%;aspect-ratio:11/9;background:linear-gradient(115deg,#ff595c,#ff69c5 45%,#bd8bff 74%,#81e0ff);mask:radial-gradient(circle,#000 52%,transparent 57%) 0 0/9.09091% 11.11111%;clip-path:polygon(0 22%,9% 22%,9% 11%,18% 11%,18% 0,36% 0,36% 11%,45% 11%,45% 22%,55% 22%,55% 11%,64% 11%,64% 0,82% 0,82% 11%,91% 11%,91% 22%,100% 22%,100% 44%,91% 44%,91% 56%,82% 56%,82% 67%,73% 67%,73% 78%,64% 78%,64% 89%,55% 89%,55% 100%,45% 100%,45% 89%,36% 89%,36% 78%,27% 78%,27% 67%,18% 67%,18% 56%,9% 56%,9% 44%,0 44%)}
 @media(max-width:720px){.update{grid-template-columns:1fr;gap:32px;text-align:center}.release-art{width:min(56vw,260px);margin:auto}.update p{margin-inline:auto}.release-link{margin-top:-22px}}
+/* Downloadable single-colour artwork. */
+.gif-jump{display:block;width:fit-content;margin:12px auto 0;color:var(--blue);font-size:17px;font-weight:600;padding:10px 15px}
+.gif-jump:hover,.gif-grid a:hover .save-gif{text-decoration:underline;text-underline-offset:4px}
+#gifs{width:min(1020px,89vw);text-align:center;margin:0 auto clamp(56px,8vw,110px)}
+#gifs h2{font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.045em;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}
+#gifs p{max-width:48rem;margin:14px auto;color:var(--muted);font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+#gifs .gif-steps{font-weight:600;color:inherit;text-wrap:balance}
+.gif-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:32px auto}
+.gif-grid a{padding:24px 20px 21px;border-radius:22px;background:#141721;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;overflow-wrap:anywhere}
+.gif-grid a:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.gif-grid img{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;padding:5%;border-radius:11px;margin-bottom:10px;filter:sepia(1) saturate(3)}
+.gif-grid a:last-child img{filter:sepia(1) saturate(5) hue-rotate(285deg)}
+.gif-grid b{font-size:19px;letter-spacing:-.02em}
+.save-gif{display:block;color:#96cdff;font-weight:600}
+@media(max-width:620px){.gif-grid{grid-template-columns:1fr;gap:12px}.gif-grid a{padding:16px}.gif-grid img{max-width:420px}}

@@ -137,6 +137,7 @@ final class Panel {
             fields.put("outage",p==null?-1:p.outage());
             fields.put("prolonged",p!=null&&p.prolonged);
             fields.put("count",h.recoveries);
+            fields.put("recoveryMs",h.lastRecoveryMs);
             fields.put("events",h.events);
             fields.put("test",h.test);
             fields.put("testMs",h.testMs);

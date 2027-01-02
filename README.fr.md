@@ -4,9 +4,9 @@
 
 [English](README.md) · [简体中文](README.zh.md) · **Français**
 
-**[↓ Télécharger Pixel Studio · 1.0 Alpha 24](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.24/PixelStudio-1.0-alpha.24.apk)**　·　**[▶ Essayer la démo interactive](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html)**
+**[↓ Télécharger Pixel Studio · 1.0 Alpha 25](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.25/PixelStudio-1.0-alpha.25.apk)**　·　**[▶ Essayer la démo interactive](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html)**
 
-Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.24)
+Android 7+　·　Bluetooth　·　[SHA-256](SHA256SUMS)　·　[GitHub Releases](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/tag/v1.0-alpha.25)
 
 [Démo hors ligne (ZIP)](https://github.com/ubuntu3010-lang/pixel-studio-android/raw/refs/heads/main/downloads/Pixel-Studio-Demo.zip) · Décompresse le fichier et ouvre la page HTML dans ton navigateur, sans installation.
 
@@ -29,7 +29,15 @@ Pixel Studio fonctionne sans PC ni compte et propose dix langues. L’horloge et
 
 Facultatif · Installe [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-studio-android/releases/download/v1.0-alpha.23/PixelRelay-1.0-alpha.23.apk) uniquement sur le second Android pour partager ses notifications. Le test entre deux appareils physiques reste à faire.
 
-## Nouveautés de l’Alpha 24
+## Nouveautés de l’Alpha 25
+
+Après une longue coupure, Pixel Studio recherche ton panneau mémorisé au retour du Bluetooth, sans rouvrir l’appli. Le diagnostic indique la durée de la dernière reconnexion. Si l’affichage échoue, l’appli espace les essais.
+
+[Des GIF gratuits pour ton panneau](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html#gifs) · 64 × 16 · Une couleur
+
+Direct → Dessin pixel → Image ou GIF → Importer → Aperçu → Envoyer l’animation
+
+### Autres fonctions
 
 - **Anime tes dessins.** Pars de l’un des six motifs, d’une image ou d’un GIF. Modifie jusqu’à 16 images et choisis 0,5, 1 ou 2 secondes par image. Garde le téléphone à portée Bluetooth pendant la lecture.
 - **Envoie un message arc-en-ciel** sur iPixel ou choisis un défilement lent ou rapide. En Direct, l’horloge revient après 30 secondes.
@@ -37,7 +45,7 @@ Facultatif · Installe [Pixel Relay](https://github.com/ubuntu3010-lang/pixel-st
 - **Ajoute le widget Android** pour ouvrir le minuteur, le dessin ou les messages. En mode Programme, il ouvre les réglages et laisse la routine active.
 - **Retrouve ton panneau après une relance.** Pixel Studio recherche le panneau mémorisé avant la reconnexion automatique de l’iPhone. Sur un ACT1033 sous Android 7, la liaison a repris seule après les erreurs Bluetooth 133 et 22.
 
-[Comparer avec iPixel Color](https://ubuntu3010-lang.github.io/pixel-studio-android/compare-fr.html) · [Envoyer un retour privé](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html#feedback) · [Guide de l’Alpha 24](docs/alpha24.fr.md)
+[Comparer avec iPixel Color](https://ubuntu3010-lang.github.io/pixel-studio-android/compare-fr.html) · [Envoyer un retour privé](https://ubuntu3010-lang.github.io/pixel-studio-android/fr.html#feedback) · [Guide de l’Alpha 25](docs/alpha25.fr.md)
 
 <a id="ipixel-color"></a>
 
@@ -72,15 +80,15 @@ Les retours sur GitHub sont publics. Écris dans ta langue. Évite les données 
 
 # Installation et guide technique
 
-## Autorisations Android dans l’Alpha 24
+## Autorisations Android dans l’Alpha 25
 
-L’Alpha 24 cible Android 15 (API 35) et conserve Android 7 (API 24) comme minimum. Ouvre **Réglages → Autorisations** sur le téléphone qui pilote le panneau.
+L’Alpha 25 cible Android 15 (API 35) et conserve Android 7 (API 24) comme minimum. Ouvre **Réglages → Autorisations** sur le téléphone qui pilote le panneau.
 
 - Sur Android 12 ou plus récent, autorise les appareils à proximité pour rechercher un panneau. Relier un iPhone nécessite aussi la diffusion Bluetooth. Sur Android 7 à 11, la recherche demande la localisation. Pixel Studio ne demande aucun accès à la localisation en arrière-plan.
 - **Notifications Pixel Studio** permet d’afficher les alertes de l’application sur le téléphone. Le panneau peut fonctionner sans cet accès. La lecture des notifications des autres applications reste séparée et désactivée par défaut.
 - En mode Programme sur Android 12 ou plus récent, autorise les **Alarmes précises** pour respecter les horaires. Sinon, Android peut décaler un rappel ou faire manquer un créneau court. Après avoir changé les autorisations, reviens dans Pixel Studio pour vérifier la connexion.
 
-Dans l’Alpha 24, les rappels de lecture et de coucher durent au maximum 30 secondes. Après un message temporaire, le panneau reprend l’heure, le programme ou l’outil Direct en cours. La météo conserve ses deux minutes et les messages personnalisés gardent leur durée configurée. Si la liaison Bluetooth se coupe, le dernier affichage peut rester visible jusqu’à la reconnexion.
+Dans l’Alpha 25, les rappels de lecture et de coucher durent au maximum 30 secondes. Après un message temporaire, le panneau reprend l’heure, le programme ou l’outil Direct en cours. La météo conserve ses deux minutes et les messages personnalisés gardent leur durée configurée. Si la liaison Bluetooth se coupe, le dernier affichage peut rester visible jusqu’à la reconnexion.
 
 ## Piloter chaque panneau séparément
 

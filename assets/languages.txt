@@ -450,3 +450,4 @@ Une couleur · 4 Mo max. · GIF de 8 s max.|One color · Up to 4 MB · GIF up to
 0,5 s|0.5 s|0.5 秒|0.5 秒|0.5초|0,5 s|0,5 s|0,5 s|0,5 s|0,5 с
 1 s|1 s|1 秒|1 秒|1초|1 s|1 s|1 s|1 s|1 с
 2 s|2 s|2 秒|2 秒|2초|2 s|2 s|2 s|2 s|2 с
+Durée de la dernière reconnexion|Last reconnection time|上次重连耗时|前回の再接続所要時間|마지막 재연결 소요 시간|Duración de la última reconexión|Dauer der letzten Wiederverbindung|Durata dell’ultima riconnessione|Duração da última reconexão|Время последнего переподключения
